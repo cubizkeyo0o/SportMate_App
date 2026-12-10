@@ -8,6 +8,9 @@ import com.sportmate.app.presentation.booking.BookCourtViewModel;
 import com.sportmate.app.presentation.booking.BookingDetailViewModel;
 import com.sportmate.app.presentation.booking.BookingSummaryViewModel;
 import com.sportmate.app.presentation.courts.CourtDetailViewModel;
+import com.sportmate.app.presentation.management.CourtBookingsViewModel;
+import com.sportmate.app.presentation.management.CourtFormViewModel;
+import com.sportmate.app.presentation.management.ManageCourtViewModel;
 import com.sportmate.app.presentation.playrequest.EditPlayRequestViewModel;
 import com.sportmate.app.presentation.playrequest.PlayRequestDetailViewModel;
 
@@ -115,6 +118,37 @@ public class NavigationGraphTest {
         // Back from editing returns to the detail, which reloads the request.
         assertFalse(childAction(destination(main, "@+id/playRequestDetailFragment"), "@+id/action_play_request_detail_to_edit")
                 .hasAttributeNS(APP, "popUpTo"));
+    }
+
+    @Test
+    public void courtManagementIsOnlyInTheMainGraphAndPassesIdsExplicitly() throws Exception {
+        for (String graph : new String[] {"auth_nav_graph.xml", "nav_graph.xml"}) {
+            for (String id : new String[] {"@+id/managedCourtsFragment", "@+id/manageCourtFragment",
+                    "@+id/courtFormFragment", "@+id/courtBookingsFragment"}) {
+                assertFalse(destinationIds(graph).contains(id));
+            }
+        }
+        Document main = parse("main_nav_graph.xml");
+        assertAction(main, "@+id/homeFragment", "@+id/action_home_to_managed_courts", "@id/managedCourtsFragment");
+        assertAction(main, "@+id/managedCourtsFragment", "@+id/action_managed_courts_to_manage_court", "@id/manageCourtFragment");
+        assertAction(main, "@+id/managedCourtsFragment", "@+id/action_managed_courts_to_court_form", "@id/courtFormFragment");
+        assertAction(main, "@+id/manageCourtFragment", "@+id/action_manage_court_to_court_form", "@id/courtFormFragment");
+        assertAction(main, "@+id/manageCourtFragment", "@+id/action_manage_court_to_court_bookings", "@id/courtBookingsFragment");
+        assertAction(main, "@+id/courtFormFragment", "@+id/action_court_form_to_manage_court", "@id/manageCourtFragment");
+
+        assertRequiredStrings(destination(main, "@+id/manageCourtFragment"), ManageCourtViewModel.ARG_COURT_ID);
+        assertRequiredStrings(destination(main, "@+id/courtBookingsFragment"),
+                CourtBookingsViewModel.ARG_COURT_ID, CourtBookingsViewModel.ARG_COURT_NAME);
+
+        // The form creates without a court id, so its argument is optional.
+        Element formArgument = childElement(destination(main, "@+id/courtFormFragment"), "argument");
+        assertEquals(CourtFormViewModel.ARG_COURT_ID, formArgument.getAttributeNS(ANDROID, "name"));
+        assertEquals("true", formArgument.getAttributeNS(APP, "nullable"));
+
+        // After creating, the form is replaced by the new court: Back returns to the list, not the form.
+        Element created = childAction(destination(main, "@+id/courtFormFragment"), "@+id/action_court_form_to_manage_court");
+        assertEquals("@id/courtFormFragment", created.getAttributeNS(APP, "popUpTo"));
+        assertEquals("true", created.getAttributeNS(APP, "popUpToInclusive"));
     }
 
     @Test

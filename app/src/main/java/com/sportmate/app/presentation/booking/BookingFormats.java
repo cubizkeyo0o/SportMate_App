@@ -15,8 +15,8 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
-/** Display helpers for bookings. */
-final class BookingFormats {
+/** Display helpers for bookings (also used by court management). */
+public final class BookingFormats {
     private static final BigDecimal MINUTES_PER_HOUR = BigDecimal.valueOf(60);
 
     private BookingFormats() {
@@ -35,7 +35,7 @@ final class BookingFormats {
 
     /** A court-local {@code "yyyy-MM-dd"} as a readable date, e.g. "Monday, October 5, 2026". */
     @NonNull
-    static String date(@NonNull String localDate, int style, @NonNull Locale locale) {
+    public static String date(@NonNull String localDate, int style, @NonNull Locale locale) {
         // The date carries no time zone; parse and format it in UTC so it never shifts.
         SimpleDateFormat parser = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         parser.setTimeZone(TimeZone.getTimeZone("UTC"));
@@ -61,7 +61,7 @@ final class BookingFormats {
     }
 
     @StringRes
-    static int statusLabel(@NonNull BookingStatus status) {
+    public static int statusLabel(@NonNull BookingStatus status) {
         switch (status) {
             case PENDING:
                 return R.string.booking_status_pending;

@@ -239,6 +239,56 @@ public class BookingRepositoryImplTest {
         assertEquals(AppError.Kind.VALIDATION, started.await().error().getKind());
     }
 
+    // --- Court management ---
+
+    @Test
+    public void courtBookingsAreListedForTheCourt() throws Exception {
+        server.enqueue(json(200, "[" + BookingJson.confirmed() + "]"));
+
+        BlockingCallback<List<Booking>> callback = new BlockingCallback<>();
+        repository.getCourtBookings(BookingJson.COURT_ID, callback);
+        List<Booking> bookings = callback.await().result();
+
+        RecordedRequest request = server.takeRequest();
+        assertEquals("GET", request.getMethod());
+        assertEquals("/api/v1/courts/" + BookingJson.COURT_ID + "/bookings", request.getPath());
+        assertEquals(1, bookings.size());
+        assertEquals(BookingStatus.CONFIRMED, bookings.get(0).getStatus());
+    }
+
+    @Test
+    public void completeAndNoShowPostWithoutBody() throws Exception {
+        server.enqueue(json(200, BookingJson.booking("completed", "null", "null", "null")));
+        server.enqueue(json(200, BookingJson.booking("no_show", "null", "null", "null")));
+
+        BlockingCallback<Booking> completed = new BlockingCallback<>();
+        repository.complete(BookingJson.BOOKING_ID, completed);
+        assertEquals(BookingStatus.COMPLETED, completed.await().result().getStatus());
+        BlockingCallback<Booking> noShow = new BlockingCallback<>();
+        repository.markNoShow(BookingJson.BOOKING_ID, noShow);
+        assertEquals(BookingStatus.NO_SHOW, noShow.await().result().getStatus());
+
+        RecordedRequest first = server.takeRequest();
+        assertEquals("POST", first.getMethod());
+        assertEquals("/api/v1/bookings/" + BookingJson.BOOKING_ID + "/complete", first.getPath());
+        RecordedRequest second = server.takeRequest();
+        assertEquals("POST", second.getMethod());
+        assertEquals("/api/v1/bookings/" + BookingJson.BOOKING_ID + "/no-show", second.getPath());
+    }
+
+    @Test
+    public void completingBeforeTheEndReportsTheBackendRule() throws Exception {
+        server.enqueue(problem(400, "{\"title\":\"One or more validation errors occurred.\",\"status\":400,"
+                + "\"errors\":{\"status\":[\"Booking has not ended yet.\"]}}"));
+
+        BlockingCallback<Booking> callback = new BlockingCallback<>();
+        repository.complete(BookingJson.BOOKING_ID, callback);
+        AppError error = callback.await().error();
+
+        assertEquals(AppError.Kind.VALIDATION, error.getKind());
+        assertEquals("Booking has not ended yet.", error.getFieldErrors().get("status").get(0));
+    }
+
     private BlockingCallback<Booking> create() throws InterruptedException {
         BlockingCallback<Booking> callback = new BlockingCallback<>();
         repository.createBooking(BookingJson.COURT_SPORT_ID, START, END, callback);

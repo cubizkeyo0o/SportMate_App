@@ -52,6 +52,16 @@
         android:layout_marginTop="@dimen/spacing_sm"
         android:text="@string/action_profile" />
 
+    <!-- Admin and CourtOwner only. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/manage_courts_button"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_sm"
+        android:text="@string/action_manage_courts"
+        android:visibility="gone" />
+
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/progress"
         android:layout_width="wrap_content"

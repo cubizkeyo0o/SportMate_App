@@ -14,7 +14,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/** Display helpers for court discovery screens (also used by booking for day names). */
+/** Display helpers for court screens (also used by booking and court management). */
 public final class CourtFormats {
     private CourtFormats() {
     }
@@ -73,7 +73,7 @@ public final class CourtFormats {
     }
 
     @StringRes
-    static int statusLabel(@NonNull CourtStatus status) {
+    public static int statusLabel(@NonNull CourtStatus status) {
         switch (status) {
             case ACTIVE:
                 return R.string.court_status_active;

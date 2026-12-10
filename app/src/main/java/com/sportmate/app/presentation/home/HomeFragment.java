@@ -17,6 +17,7 @@ import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.User;
 import com.sportmate.app.presentation.common.ErrorMessages;
 import com.sportmate.app.presentation.common.UiState;
+import com.sportmate.app.presentation.management.ManagementAccess;
 import com.sportmate.app.presentation.session.SessionViewModel;
 
 import dagger.hilt.android.AndroidEntryPoint;
@@ -49,6 +50,8 @@ public final class HomeFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.action_home_to_my_bookings));
         binding.profileButton.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_home_to_profile));
+        binding.manageCourtsButton.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.action_home_to_managed_courts));
 
         // Logging out makes MainActivity return to the auth flow.
         SessionViewModel sessionViewModel = new ViewModelProvider(requireActivity()).get(SessionViewModel.class);
@@ -56,6 +59,8 @@ public final class HomeFragment extends Fragment {
         sessionViewModel.getAuthState().observe(getViewLifecycleOwner(), state -> {
             User user = state.getUser();
             binding.signedInAs.setText(user == null ? null : getString(R.string.home_signed_in_as, user.getDisplayName()));
+            binding.manageCourtsButton.setVisibility(
+                    ManagementAccess.canManageCourts(user) ? View.VISIBLE : View.GONE);
         });
     }
 

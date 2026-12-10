@@ -5,6 +5,10 @@ import androidx.annotation.Nullable;
 
 import com.sportmate.app.data.remote.UtcTimestamps;
 import com.sportmate.app.data.remote.dto.BookingResponseDto;
+import com.sportmate.app.data.remote.dto.CourtOwnerResponseDto;
+import com.sportmate.app.data.remote.dto.ManagedCourtResponseDto;
+import com.sportmate.app.data.remote.dto.ManagedCourtSportResponseDto;
+import com.sportmate.app.data.remote.dto.ManagedOperatingHourResponseDto;
 import com.sportmate.app.data.remote.dto.PlayRequestPageResponseDto;
 import com.sportmate.app.data.remote.dto.PlayRequestParticipantResponseDto;
 import com.sportmate.app.data.remote.dto.PlayRequestResponseDto;
@@ -18,8 +22,12 @@ import com.sportmate.app.data.remote.dto.UserSportProfileResponseDto;
 import com.sportmate.app.domain.model.Booking;
 import com.sportmate.app.domain.model.BookingStatus;
 import com.sportmate.app.domain.model.Court;
+import com.sportmate.app.domain.model.CourtOwner;
 import com.sportmate.app.domain.model.CourtSport;
 import com.sportmate.app.domain.model.CourtStatus;
+import com.sportmate.app.domain.model.ManagedCourt;
+import com.sportmate.app.domain.model.ManagedCourtSport;
+import com.sportmate.app.domain.model.ManagedOperatingHour;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.model.ParticipantStatus;
 import com.sportmate.app.domain.model.PlayRequest;
@@ -294,6 +302,107 @@ public final class DtoMapper {
                     localTime(dto.closesAt, "closes_at")));
         }
         return Collections.unmodifiableList(hours);
+    }
+
+    @NonNull
+    public static List<ManagedCourt> toManagedCourts(@NonNull List<ManagedCourtResponseDto> dtos) {
+        List<ManagedCourt> courts = new ArrayList<>(dtos.size());
+        for (ManagedCourtResponseDto dto : dtos) {
+            courts.add(toManagedCourt(dto));
+        }
+        return Collections.unmodifiableList(courts);
+    }
+
+    @NonNull
+    public static ManagedCourt toManagedCourt(@Nullable ManagedCourtResponseDto dto) {
+        if (dto == null || dto.latitude == null || dto.longitude == null) {
+            throw new IllegalStateException("court is incomplete");
+        }
+        Court court = new Court(
+                required(dto.id, "id"),
+                required(dto.name, "name"),
+                dto.description,
+                required(dto.address, "address"),
+                required(dto.city, "city"),
+                dto.latitude,
+                dto.longitude,
+                required(dto.timeZoneId, "time_zone_id"),
+                toCourtStatus(dto.status));
+        return new ManagedCourt(court, required(dto.ownerId, "owner_id"));
+    }
+
+    @NonNull
+    public static List<CourtOwner> toCourtOwners(@NonNull List<CourtOwnerResponseDto> dtos) {
+        List<CourtOwner> owners = new ArrayList<>(dtos.size());
+        for (CourtOwnerResponseDto dto : dtos) {
+            if (dto == null) {
+                throw new IllegalStateException("court owner is missing");
+            }
+            owners.add(new CourtOwner(
+                    required(dto.id, "id"),
+                    required(dto.displayName, "display_name"),
+                    required(dto.email, "email")));
+        }
+        return Collections.unmodifiableList(owners);
+    }
+
+    @NonNull
+    public static List<ManagedCourtSport> toManagedCourtSports(@NonNull List<ManagedCourtSportResponseDto> dtos) {
+        List<ManagedCourtSport> sports = new ArrayList<>(dtos.size());
+        for (ManagedCourtSportResponseDto dto : dtos) {
+            sports.add(toManagedCourtSport(dto));
+        }
+        return Collections.unmodifiableList(sports);
+    }
+
+    @NonNull
+    public static ManagedCourtSport toManagedCourtSport(@Nullable ManagedCourtSportResponseDto dto) {
+        if (dto == null || dto.sport == null || dto.sport.isActive == null
+                || dto.pricePerHour == null || dto.isActive == null) {
+            throw new IllegalStateException("court sport is incomplete");
+        }
+        return new ManagedCourtSport(
+                new Sport(required(dto.sport.id, "sport.id"), required(dto.sport.name, "sport.name"),
+                        required(dto.sport.slug, "sport.slug")),
+                dto.sport.isActive,
+                dto.pricePerHour,
+                required(dto.currency, "currency"),
+                dto.isActive);
+    }
+
+    @NonNull
+    public static List<ManagedOperatingHour> toManagedOperatingHours(
+            @NonNull List<ManagedOperatingHourResponseDto> dtos) {
+        List<ManagedOperatingHour> hours = new ArrayList<>(dtos.size());
+        for (ManagedOperatingHourResponseDto dto : dtos) {
+            hours.add(toManagedOperatingHour(dto));
+        }
+        return Collections.unmodifiableList(hours);
+    }
+
+    @NonNull
+    public static ManagedOperatingHour toManagedOperatingHour(@Nullable ManagedOperatingHourResponseDto dto) {
+        if (dto == null || dto.dayOfWeek == null) {
+            throw new IllegalStateException("operating hour is incomplete");
+        }
+        return new ManagedOperatingHour(
+                required(dto.id, "id"),
+                toWeekday(dto.dayOfWeek),
+                localTime(dto.opensAt, "opens_at"),
+                localTime(dto.closesAt, "closes_at"));
+    }
+
+    /** Snake_case CourtStatus name the backend accepts. */
+    @NonNull
+    public static String toApiValue(@NonNull CourtStatus status) {
+        switch (status) {
+            case ACTIVE:
+                return "active";
+            case INACTIVE:
+                return "inactive";
+            default:
+                throw new IllegalArgumentException("unmapped court status");
+        }
     }
 
     /** Backend day numbers: 0 = Sunday ... 6 = Saturday. */

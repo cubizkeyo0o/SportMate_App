@@ -7,7 +7,8 @@ import com.sportmate.app.domain.model.Booking;
 import java.util.List;
 
 /**
- * The signed-in user's bookings. The backend decides availability, price and every status change;
+ * Bookings: the signed-in user's own, and for Admin or a CourtOwner the bookings of courts they
+ * manage. The backend decides availability, price and every status change;
  * a booking the caller may not see is reported as NOT_FOUND.
  */
 public interface BookingRepository {
@@ -31,4 +32,13 @@ public interface BookingRepository {
 
     /** Cancels a Pending or Confirmed booking before it starts. */
     Cancellable cancel(String bookingId, ResultCallback<Booking> callback);
+
+    /** Every booking of a court the caller manages, ordered by start time. */
+    Cancellable getCourtBookings(String courtId, ResultCallback<List<Booking>> callback);
+
+    /** Marks a Confirmed booking Completed after it ended. The court's CourtOwner or Admin. */
+    Cancellable complete(String bookingId, ResultCallback<Booking> callback);
+
+    /** Marks a Confirmed booking NoShow after it ended. The court's CourtOwner or Admin. */
+    Cancellable markNoShow(String bookingId, ResultCallback<Booking> callback);
 }

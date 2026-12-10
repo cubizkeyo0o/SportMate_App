@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Main flow after sign-in; reachable only through MainActivity once the session is authenticated.
-    Bookings and play request destinations are added here as those features are built.
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -24,6 +23,10 @@
         <action
             android:id="@+id/action_home_to_play_requests"
             app:destination="@id/playRequestsFragment" />
+        <!-- Shown to Admin and CourtOwner only; the backend checks the role and ownership. -->
+        <action
+            android:id="@+id/action_home_to_managed_courts"
+            app:destination="@id/managedCourtsFragment" />
     </fragment>
 
     <fragment
@@ -150,4 +153,62 @@
         android:id="@+id/createPlayRequestFragment"
         android:name="com.sportmate.app.presentation.playrequest.CreatePlayRequestFragment"
         android:label="@string/play_create_title" />
+    <!-- Court management (Admin and CourtOwner). Screens receive ids only and load their own data. -->
+    <fragment
+        android:id="@+id/managedCourtsFragment"
+        android:name="com.sportmate.app.presentation.management.ManagedCourtsFragment"
+        android:label="@string/manage_courts_title">
+        <action
+            android:id="@+id/action_managed_courts_to_manage_court"
+            app:destination="@id/manageCourtFragment" />
+        <!-- Admin only: create a court. -->
+        <action
+            android:id="@+id/action_managed_courts_to_court_form"
+            app:destination="@id/courtFormFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/manageCourtFragment"
+        android:name="com.sportmate.app.presentation.management.ManageCourtFragment"
+        android:label="@string/manage_court_title">
+        <argument
+            android:name="courtId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_manage_court_to_court_form"
+            app:destination="@id/courtFormFragment" />
+        <action
+            android:id="@+id/action_manage_court_to_court_bookings"
+            app:destination="@id/courtBookingsFragment" />
+    </fragment>
+
+    <!-- Without a court id the form creates a court (Admin); with one it edits that court. -->
+    <fragment
+        android:id="@+id/courtFormFragment"
+        android:name="com.sportmate.app.presentation.management.CourtFormFragment"
+        android:label="@string/manage_edit_court_title">
+        <argument
+            android:name="courtId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+        <!-- After creating, the form is replaced by the new court, so Back returns to the list. -->
+        <action
+            android:id="@+id/action_court_form_to_manage_court"
+            app:destination="@id/manageCourtFragment"
+            app:popUpTo="@id/courtFormFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/courtBookingsFragment"
+        android:name="com.sportmate.app.presentation.management.CourtBookingsFragment"
+        android:label="@string/manage_court_bookings_title">
+        <argument
+            android:name="courtId"
+            app:argType="string" />
+        <argument
+            android:name="courtName"
+            app:argType="string" />
+    </fragment>
 </navigation>

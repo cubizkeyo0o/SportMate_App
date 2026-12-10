@@ -20,6 +20,10 @@ public final class ControllableBookingRepository implements BookingRepository {
     public int listCalls;
     public int payCalls;
     public int cancelCalls;
+    public int courtListCalls;
+    public int completeCalls;
+    public int noShowCalls;
+    public String lastCourtId;
     public int cancelled;
     public String lastCourtSportId;
     public long lastStart;
@@ -31,6 +35,9 @@ public final class ControllableBookingRepository implements BookingRepository {
     public ResultCallback<List<Booking>> listCallback;
     public ResultCallback<Booking> payCallback;
     public ResultCallback<Booking> cancelCallback;
+    public ResultCallback<List<Booking>> courtListCallback;
+    public ResultCallback<Booking> completeCallback;
+    public ResultCallback<Booking> noShowCallback;
 
     public static Booking booking(String id, BookingStatus status, long start, long end) {
         return new Booking(id, BookingJson.COURT_ID, BookingJson.COURT_SPORT_ID, new Sport("s-1", "Badminton", "badminton"),
@@ -81,6 +88,30 @@ public final class ControllableBookingRepository implements BookingRepository {
         cancelCalls++;
         lastBookingId = bookingId;
         cancelCallback = callback;
+        return () -> cancelled++;
+    }
+
+    @Override
+    public Cancellable getCourtBookings(String courtId, ResultCallback<List<Booking>> callback) {
+        courtListCalls++;
+        lastCourtId = courtId;
+        courtListCallback = callback;
+        return () -> cancelled++;
+    }
+
+    @Override
+    public Cancellable complete(String bookingId, ResultCallback<Booking> callback) {
+        completeCalls++;
+        lastBookingId = bookingId;
+        completeCallback = callback;
+        return () -> cancelled++;
+    }
+
+    @Override
+    public Cancellable markNoShow(String bookingId, ResultCallback<Booking> callback) {
+        noShowCalls++;
+        lastBookingId = bookingId;
+        noShowCallback = callback;
         return () -> cancelled++;
     }
 }

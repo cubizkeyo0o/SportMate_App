@@ -58,4 +58,19 @@ public final class BookingRepositoryImpl implements BookingRepository {
     public Cancellable cancel(String bookingId, ResultCallback<Booking> callback) {
         return executor.execute(api.cancel(bookingId), DtoMapper::toBooking, callback);
     }
+
+    @Override
+    public Cancellable getCourtBookings(String courtId, ResultCallback<List<Booking>> callback) {
+        return executor.execute(api.getCourtBookings(courtId), DtoMapper::toBookings, callback);
+    }
+
+    @Override
+    public Cancellable complete(String bookingId, ResultCallback<Booking> callback) {
+        return executor.execute(api.complete(bookingId), DtoMapper::toBooking, callback);
+    }
+
+    @Override
+    public Cancellable markNoShow(String bookingId, ResultCallback<Booking> callback) {
+        return executor.execute(api.markNoShow(bookingId), DtoMapper::toBooking, callback);
+    }
 }

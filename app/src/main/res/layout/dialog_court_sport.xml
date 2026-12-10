@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/screen_padding"
+    android:paddingTop="@dimen/spacing_md">
+
+    <!-- Adding only. -->
+    <Spinner
+        android:id="@+id/sport"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/list_item_min_height" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/price_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_sm"
+        android:hint="@string/manage_field_price">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/price_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberDecimal"
+            android:maxLength="12" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/currency_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_sm"
+        android:hint="@string/manage_field_currency">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/currency_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapCharacters"
+            android:maxLength="3" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Editing only. -->
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/active_switch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_sm"
+        android:text="@string/manage_field_sport_offered" />
+
+    <TextView
+        android:id="@+id/inactive_sport_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/manage_sport_inactive_note"
+        android:textAppearance="@style/TextAppearance.SportMate.Label"
+        android:visibility="gone" />
+</LinearLayout>

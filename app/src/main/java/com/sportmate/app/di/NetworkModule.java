@@ -6,6 +6,7 @@ import com.sportmate.app.BuildConfig;
 import com.sportmate.app.data.remote.api.AuthApi;
 import com.sportmate.app.data.remote.api.BookingApi;
 import com.sportmate.app.data.remote.api.CourtDiscoveryApi;
+import com.sportmate.app.data.remote.api.CourtManagementApi;
 import com.sportmate.app.data.remote.api.HealthApi;
 import com.sportmate.app.data.remote.api.PlayRequestApi;
 import com.sportmate.app.data.remote.api.SportApi;
@@ -122,5 +123,11 @@ public final class NetworkModule {
     @Singleton
     public static PlayRequestApi providePlayRequestApi(Retrofit retrofit) {
         return retrofit.create(PlayRequestApi.class);
+    }
+
+    @Provides
+    @Singleton
+    public static CourtManagementApi provideCourtManagementApi(Retrofit retrofit) {
+        return retrofit.create(CourtManagementApi.class);
     }
 }

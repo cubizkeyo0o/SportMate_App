@@ -11,7 +11,10 @@ import retrofit2.http.GET;
 import retrofit2.http.POST;
 import retrofit2.http.Path;
 
-/** The signed-in user's bookings. Bookings the caller may not see are 404. */
+/**
+ * Bookings. A user sees their own; Admin and the court's CourtOwner also see the court's bookings.
+ * Bookings the caller may not see are 404.
+ */
 public interface BookingApi {
     /** 201 with a Pending booking that holds the court until {@code hold_expires_at_utc}. */
     @POST("api/v1/bookings")
@@ -31,4 +34,16 @@ public interface BookingApi {
     /** No body (the reason is optional): Pending or Confirmed to Cancelled before the start. */
     @POST("api/v1/bookings/{id}/cancel")
     Call<BookingResponseDto> cancel(@Path("id") String id);
+
+    /** Confirmed to Completed after the booking ended. The court's CourtOwner or Admin. */
+    @POST("api/v1/bookings/{id}/complete")
+    Call<BookingResponseDto> complete(@Path("id") String id);
+
+    /** Confirmed to NoShow after the booking ended. The court's CourtOwner or Admin. */
+    @POST("api/v1/bookings/{id}/no-show")
+    Call<BookingResponseDto> markNoShow(@Path("id") String id);
+
+    /** Every booking of a court, ordered by start time. Admin or the court's CourtOwner. */
+    @GET("api/v1/courts/{courtId}/bookings")
+    Call<List<BookingResponseDto>> getCourtBookings(@Path("courtId") String courtId);
 }
