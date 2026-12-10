@@ -62,6 +62,11 @@ public final class PlayRequestDetailFragment extends Fragment
         binding.withdrawButton.setOnClickListener(v -> viewModel.performAction(PlayRequestDetailViewModel.Action.WITHDRAW, null));
         binding.cancelButton.setOnClickListener(v -> confirmCancel());
         binding.completeButton.setOnClickListener(v -> confirmComplete());
+        binding.editButton.setOnClickListener(v -> {
+            Bundle args = new Bundle();
+            args.putString(EditPlayRequestViewModel.ARG_REQUEST_ID, requestId);
+            NavHostFragment.findNavController(this).navigate(R.id.action_play_request_detail_to_edit, args);
+        });
         viewModel.getRequest().observe(getViewLifecycleOwner(), this::renderRequest);
         viewModel.getParticipants().observe(getViewLifecycleOwner(), this::renderParticipants);
         viewModel.getAction().observe(getViewLifecycleOwner(), this::renderAction);
@@ -127,6 +132,7 @@ public final class PlayRequestDetailFragment extends Fragment
         ParticipantStatus mine = request.getMyParticipantStatus();
         binding.participantsTitle.setVisibility(host ? View.VISIBLE : View.GONE);
         binding.participantsList.setVisibility(host ? View.VISIBLE : View.GONE);
+        binding.editButton.setVisibility(EditPlayRequestViewModel.canEdit(request) ? View.VISIBLE : View.GONE);
         binding.completeButton.setVisibility(host && activeRequest ? View.VISIBLE : View.GONE);
         binding.cancelButton.setVisibility(host && activeRequest ? View.VISIBLE : View.GONE);
         binding.joinButton.setVisibility(View.GONE);
@@ -173,6 +179,7 @@ public final class PlayRequestDetailFragment extends Fragment
     private void renderAction(UiState<PlayRequest> state) {
         boolean loading = state.getStatus() == UiState.Status.LOADING;
         binding.joinButton.setEnabled(!loading);
+        binding.editButton.setEnabled(!loading);
         binding.withdrawButton.setEnabled(!loading);
         binding.completeButton.setEnabled(!loading);
         binding.cancelButton.setEnabled(!loading);

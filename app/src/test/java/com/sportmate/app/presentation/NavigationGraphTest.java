@@ -8,6 +8,8 @@ import com.sportmate.app.presentation.booking.BookCourtViewModel;
 import com.sportmate.app.presentation.booking.BookingDetailViewModel;
 import com.sportmate.app.presentation.booking.BookingSummaryViewModel;
 import com.sportmate.app.presentation.courts.CourtDetailViewModel;
+import com.sportmate.app.presentation.playrequest.EditPlayRequestViewModel;
+import com.sportmate.app.presentation.playrequest.PlayRequestDetailViewModel;
 
 import org.junit.Test;
 import org.w3c.dom.Document;
@@ -91,6 +93,28 @@ public class NavigationGraphTest {
                 BookingSummaryViewModel.ARG_COURT_ID, BookingSummaryViewModel.ARG_COURT_SPORT_ID,
                 BookingSummaryViewModel.ARG_DATE, BookingSummaryViewModel.ARG_START_TIME, BookingSummaryViewModel.ARG_END_TIME);
         assertRequiredStrings(destination(main, "@+id/bookingDetailFragment"), BookingDetailViewModel.ARG_BOOKING_ID);
+    }
+
+    @Test
+    public void playRequestFlowPassesIdsExplicitly() throws Exception {
+        for (String graph : new String[] {"auth_nav_graph.xml", "nav_graph.xml"}) {
+            for (String id : new String[] {"@+id/playRequestsFragment", "@+id/playRequestDetailFragment",
+                    "@+id/createPlayRequestFragment", "@+id/editPlayRequestFragment"}) {
+                assertFalse(destinationIds(graph).contains(id));
+            }
+        }
+        Document main = parse("main_nav_graph.xml");
+        assertAction(main, "@+id/homeFragment", "@+id/action_home_to_play_requests", "@id/playRequestsFragment");
+        assertAction(main, "@+id/playRequestsFragment", "@+id/action_play_requests_to_detail", "@id/playRequestDetailFragment");
+        assertAction(main, "@+id/playRequestsFragment", "@+id/action_play_requests_to_create", "@id/createPlayRequestFragment");
+        assertAction(main, "@+id/playRequestDetailFragment", "@+id/action_play_request_detail_to_edit",
+                "@id/editPlayRequestFragment");
+
+        assertRequiredStrings(destination(main, "@+id/playRequestDetailFragment"), PlayRequestDetailViewModel.ARG_REQUEST_ID);
+        assertRequiredStrings(destination(main, "@+id/editPlayRequestFragment"), EditPlayRequestViewModel.ARG_REQUEST_ID);
+        // Back from editing returns to the detail, which reloads the request.
+        assertFalse(childAction(destination(main, "@+id/playRequestDetailFragment"), "@+id/action_play_request_detail_to_edit")
+                .hasAttributeNS(APP, "popUpTo"));
     }
 
     @Test

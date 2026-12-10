@@ -38,7 +38,7 @@ final class PlayRequestParticipantsAdapter
                 public boolean areContentsTheSame(
                         @NonNull PlayRequestParticipant oldItem,
                         @NonNull PlayRequestParticipant newItem) {
-                    return oldItem.getStatus() == newItem.getStatus();
+                    return oldItem.getStatus().equals(newItem.getStatus());
                 }
             };
 

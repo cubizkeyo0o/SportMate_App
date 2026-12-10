@@ -6,6 +6,7 @@ import com.sportmate.app.data.remote.ApiCallExecutor;
 import com.sportmate.app.data.remote.UtcTimestamps;
 import com.sportmate.app.data.remote.api.PlayRequestApi;
 import com.sportmate.app.data.remote.dto.CreatePlayRequestRequestDto;
+import com.sportmate.app.data.remote.dto.UpdatePlayRequestRequestDto;
 import com.sportmate.app.data.remote.mapper.DtoMapper;
 import com.sportmate.app.domain.common.Cancellable;
 import com.sportmate.app.domain.common.ResultCallback;
@@ -66,6 +67,28 @@ public final class PlayRequestRepositoryImpl implements PlayRequestRepository {
                 UtcTimestamps.format(endsAtUtcMillis), spotsNeeded, latitude, longitude,
                 minSkillLevel, maxSkillLevel, locationName);
         return executor.execute(api.create(request), DtoMapper::toPlayRequest, callback);
+    }
+
+    @Override
+    public Cancellable update(
+            String id,
+            String sportId,
+            String title,
+            @Nullable String description,
+            long startsAtUtcMillis,
+            long endsAtUtcMillis,
+            int spotsNeeded,
+            double latitude,
+            double longitude,
+            @Nullable String minSkillLevel,
+            @Nullable String maxSkillLevel,
+            @Nullable String locationName,
+            ResultCallback<PlayRequest> callback) {
+        UpdatePlayRequestRequestDto request = new UpdatePlayRequestRequestDto(
+                sportId, title, description, UtcTimestamps.format(startsAtUtcMillis),
+                UtcTimestamps.format(endsAtUtcMillis), spotsNeeded, latitude, longitude,
+                minSkillLevel, maxSkillLevel, locationName);
+        return executor.execute(api.update(id, request), DtoMapper::toPlayRequest, callback);
     }
 
     @Override

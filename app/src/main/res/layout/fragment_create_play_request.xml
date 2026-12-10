@@ -65,10 +65,21 @@
                 android:padding="@dimen/screen_padding">
 
                 <TextView
+                    android:id="@+id/profile_note"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/play_create_profile_note"
                     android:textAppearance="@style/TextAppearance.SportMate.Body" />
+
+                <!-- Editing only: explains why the matching details cannot be changed. -->
+                <TextView
+                    android:id="@+id/locked_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:text="@string/play_edit_locked_note"
+                    android:textAppearance="@style/TextAppearance.SportMate.Body"
+                    android:visibility="gone" />
 
                 <Spinner
                     android:id="@+id/sport"

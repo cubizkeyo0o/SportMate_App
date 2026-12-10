@@ -251,6 +251,12 @@
     <string name="play_choose_any_max_skill">No maximum</string>
     <string name="play_start_in_future">Start time must be in the future.</string>
     <string name="play_end_after_start">End time must be later than start time.</string>
+    <string name="play_edit_action">Edit play request</string>
+    <string name="play_edit_title">Edit play request</string>
+    <string name="play_edit_save">Save changes</string>
+    <string name="play_edit_profile_note">The sport can be changed to another active sport in My Profile.</string>
+    <string name="play_edit_locked_note">Someone has already asked to join, so only the description and location name can be changed.</string>
+    <string name="play_edit_not_editable">Only open or full play requests can be edited.</string>
     <string name="play_date_selection_hint">Choose a local date and time. It will be sent to the server as a UTC instant.</string>
 
     <!-- Home -->

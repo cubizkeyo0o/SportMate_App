@@ -4,6 +4,7 @@ import com.sportmate.app.data.remote.dto.CreatePlayRequestRequestDto;
 import com.sportmate.app.data.remote.dto.PlayRequestPageResponseDto;
 import com.sportmate.app.data.remote.dto.PlayRequestParticipantResponseDto;
 import com.sportmate.app.data.remote.dto.PlayRequestResponseDto;
+import com.sportmate.app.data.remote.dto.UpdatePlayRequestRequestDto;
 
 import java.util.List;
 
@@ -11,6 +12,7 @@ import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
@@ -31,6 +33,10 @@ public interface PlayRequestApi {
 
     @GET("api/v1/play-requests/{id}")
     Call<PlayRequestResponseDto> get(@Path("id") String id);
+
+    /** Host only, while Open or Full. Replaces every editable field; see UpdatePlayRequestRequestDto. */
+    @PUT("api/v1/play-requests/{id}")
+    Call<PlayRequestResponseDto> update(@Path("id") String id, @Body UpdatePlayRequestRequestDto request);
 
     @GET("api/v1/play-requests/me")
     Call<PlayRequestPageResponseDto> getMine(

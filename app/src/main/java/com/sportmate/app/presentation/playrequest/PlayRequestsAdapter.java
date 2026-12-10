@@ -28,7 +28,7 @@ final class PlayRequestsAdapter extends ListAdapter<PlayRequest, PlayRequestsAda
 
         @Override
         public boolean areContentsTheSame(@NonNull PlayRequest oldItem, @NonNull PlayRequest newItem) {
-            return oldItem.getStatus() == newItem.getStatus()
+            return oldItem.getStatus().equals(newItem.getStatus())
                     && oldItem.getAcceptedCount() == newItem.getAcceptedCount()
                     && oldItem.getTitle().equals(newItem.getTitle())
                     && oldItem.getStartsAtUtcMillis() == newItem.getStartsAtUtcMillis();

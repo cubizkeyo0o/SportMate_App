@@ -36,6 +36,22 @@ public interface PlayRequestRepository {
             @Nullable String locationName,
             ResultCallback<PlayRequest> callback);
 
+    /** Replaces every editable field of the host's request; unchanged values must be passed as they are. */
+    Cancellable update(
+            String id,
+            String sportId,
+            String title,
+            @Nullable String description,
+            long startsAtUtcMillis,
+            long endsAtUtcMillis,
+            int spotsNeeded,
+            double latitude,
+            double longitude,
+            @Nullable String minSkillLevel,
+            @Nullable String maxSkillLevel,
+            @Nullable String locationName,
+            ResultCallback<PlayRequest> callback);
+
     Cancellable get(String id, ResultCallback<PlayRequest> callback);
     Cancellable getMine(int page, int pageSize, ResultCallback<PlayRequestPage> callback);
     Cancellable getMyParticipations(int page, int pageSize, ResultCallback<PlayRequestPage> callback);

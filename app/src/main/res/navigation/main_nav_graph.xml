@@ -130,6 +130,20 @@
         <argument
             android:name="playRequestId"
             app:argType="string" />
+        <action
+            android:id="@+id/action_play_request_detail_to_edit"
+            app:destination="@id/editPlayRequestFragment" />
+    </fragment>
+
+    <!-- Host only. Loads the request itself from its id; Back (or saving) returns to the detail,
+         which reloads it. -->
+    <fragment
+        android:id="@+id/editPlayRequestFragment"
+        android:name="com.sportmate.app.presentation.playrequest.EditPlayRequestFragment"
+        android:label="@string/play_edit_title">
+        <argument
+            android:name="playRequestId"
+            app:argType="string" />
     </fragment>
 
     <fragment
