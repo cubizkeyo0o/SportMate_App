@@ -10,6 +10,7 @@ import com.sportmate.app.data.remote.api.UserApi;
 import com.sportmate.app.data.remote.dto.LoginRequestDto;
 import com.sportmate.app.data.remote.dto.RefreshTokenRequestDto;
 import com.sportmate.app.data.remote.dto.RegisterRequestDto;
+import com.sportmate.app.data.remote.interceptor.TokenRefresher;
 import com.sportmate.app.data.remote.mapper.DtoMapper;
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.common.Cancellable;
@@ -26,17 +27,20 @@ public final class AuthRepositoryImpl implements AuthRepository {
     private final UserApi userApi;
     private final TokenStorage tokenStorage;
     private final ApiCallExecutor executor;
+    private final TokenRefresher tokenRefresher;
 
     @Inject
     public AuthRepositoryImpl(
             AuthApi authApi,
             UserApi userApi,
             TokenStorage tokenStorage,
-            ApiCallExecutor executor) {
+            ApiCallExecutor executor,
+            TokenRefresher tokenRefresher) {
         this.authApi = authApi;
         this.userApi = userApi;
         this.tokenStorage = tokenStorage;
         this.executor = executor;
+        this.tokenRefresher = tokenRefresher;
     }
 
     @Override
@@ -45,6 +49,13 @@ public final class AuthRepositoryImpl implements AuthRepository {
         return accessToken != null && !accessToken.isEmpty();
     }
 
+    @Override
+    public void addSessionExpiredListener(Runnable listener) {
+        tokenRefresher.addSessionExpiredListener(listener);
+    }
+
+    // An expired access token is refreshed by TokenAuthenticator before the 401 reaches here, so
+    // a 401 means the refresh token was rejected too.
     @Override
     public Cancellable restoreSession(ResultCallback<User> callback) {
         return executor.execute(userApi.getMe(), DtoMapper::toUser, new ResultCallback<User>() {

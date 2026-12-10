@@ -60,7 +60,8 @@ public class ProfileFlowIntegrationTest {
         tokenStorage = new FakeTokenStorage("access-1", "refresh-1");
         retrofit = TestNetwork.retrofit(server, tokenStorage);
         sessionManager = new SessionManager(new AuthRepositoryImpl(
-                retrofit.create(AuthApi.class), retrofit.create(UserApi.class), tokenStorage, TestNetwork.executor()));
+                retrofit.create(AuthApi.class), retrofit.create(UserApi.class), tokenStorage, TestNetwork.executor(),
+                TestNetwork.tokenRefresher(server, tokenStorage)));
     }
 
     @After

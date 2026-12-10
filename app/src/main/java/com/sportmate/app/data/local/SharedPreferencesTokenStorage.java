@@ -40,8 +40,10 @@ public final class SharedPreferencesTokenStorage implements TokenStorage {
         return preferences.getString(KEY_REFRESH_TOKEN, null);
     }
 
+    // Writes are synchronized so the compare-and-set methods below are atomic. apply() updates the
+    // in-memory values at once, so reads right after a write see it.
     @Override
-    public void saveTokens(String accessToken, String refreshToken) {
+    public synchronized void saveTokens(String accessToken, String refreshToken) {
         preferences.edit()
                 .putString(KEY_ACCESS_TOKEN, accessToken)
                 .putString(KEY_REFRESH_TOKEN, refreshToken)
@@ -49,7 +51,25 @@ public final class SharedPreferencesTokenStorage implements TokenStorage {
     }
 
     @Override
-    public void clear() {
+    public synchronized void clear() {
         preferences.edit().clear().apply();
+    }
+
+    @Override
+    public synchronized boolean replaceTokens(String expectedRefreshToken, String accessToken, String refreshToken) {
+        if (expectedRefreshToken == null || !expectedRefreshToken.equals(getRefreshToken())) {
+            return false;
+        }
+        saveTokens(accessToken, refreshToken);
+        return true;
+    }
+
+    @Override
+    public synchronized boolean clearIfRefreshToken(String expectedRefreshToken) {
+        if (expectedRefreshToken == null || !expectedRefreshToken.equals(getRefreshToken())) {
+            return false;
+        }
+        clear();
+        return true;
     }
 }

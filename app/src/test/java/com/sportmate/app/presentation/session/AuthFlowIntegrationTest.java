@@ -47,7 +47,8 @@ public class AuthFlowIntegrationTest {
                 retrofit.create(AuthApi.class),
                 retrofit.create(UserApi.class),
                 tokenStorage,
-                TestNetwork.executor()));
+                TestNetwork.executor(),
+                TestNetwork.tokenRefresher(server, tokenStorage)));
     }
 
     @After

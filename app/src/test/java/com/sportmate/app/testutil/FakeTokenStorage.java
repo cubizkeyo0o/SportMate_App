@@ -25,14 +25,32 @@ public final class FakeTokenStorage implements TokenStorage {
     }
 
     @Override
-    public void saveTokens(String accessToken, String refreshToken) {
+    public synchronized void saveTokens(String accessToken, String refreshToken) {
         this.accessToken = accessToken;
         this.refreshToken = refreshToken;
     }
 
     @Override
-    public void clear() {
+    public synchronized void clear() {
         accessToken = null;
         refreshToken = null;
+    }
+
+    @Override
+    public synchronized boolean replaceTokens(String expectedRefreshToken, String accessToken, String refreshToken) {
+        if (expectedRefreshToken == null || !expectedRefreshToken.equals(this.refreshToken)) {
+            return false;
+        }
+        saveTokens(accessToken, refreshToken);
+        return true;
+    }
+
+    @Override
+    public synchronized boolean clearIfRefreshToken(String expectedRefreshToken) {
+        if (expectedRefreshToken == null || !expectedRefreshToken.equals(refreshToken)) {
+            return false;
+        }
+        clear();
+        return true;
     }
 }

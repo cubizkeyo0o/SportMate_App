@@ -1,5 +1,8 @@
 package com.sportmate.app.presentation.session;
 
+import android.os.Handler;
+import android.os.Looper;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -9,6 +12,8 @@ import com.sportmate.app.domain.common.Cancellable;
 import com.sportmate.app.domain.common.ResultCallback;
 import com.sportmate.app.domain.model.User;
 import com.sportmate.app.domain.repository.AuthRepository;
+
+import java.util.concurrent.Executor;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -22,11 +27,19 @@ import javax.inject.Singleton;
 public final class SessionManager {
     private final AuthRepository authRepository;
     private final MutableLiveData<AuthState> authState = new MutableLiveData<>(AuthState.loading());
+    private final Executor mainThread;
     private boolean restoreStarted;
 
     @Inject
     public SessionManager(AuthRepository authRepository) {
+        this(authRepository, SessionManager::postToMainThread);
+    }
+
+    /** {@code mainThread} runs work on the main thread; tests pass {@code Runnable::run}. */
+    SessionManager(AuthRepository authRepository, Executor mainThread) {
         this.authRepository = authRepository;
+        this.mainThread = mainThread;
+        authRepository.addSessionExpiredListener(() -> this.mainThread.execute(this::onSessionExpired));
     }
 
     public LiveData<AuthState> getAuthState() {
@@ -87,6 +100,20 @@ public final class SessionManager {
             }
         });
         authState.setValue(AuthState.unauthenticated());
+    }
+
+    /**
+     * The refresh token was rejected, so the stored tokens are gone: sign out locally. Skipped if
+     * the user is not signed in or has already signed in again since the tokens were cleared.
+     */
+    private void onSessionExpired() {
+        if (currentStatus() == AuthState.Status.AUTHENTICATED && !authRepository.hasStoredSession()) {
+            authState.setValue(AuthState.unauthenticated());
+        }
+    }
+
+    private static void postToMainThread(Runnable runnable) {
+        new Handler(Looper.getMainLooper()).post(runnable);
     }
 
     private void restore() {

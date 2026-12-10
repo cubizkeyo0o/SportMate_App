@@ -38,4 +38,11 @@ public interface AuthRepository {
      * best-effort call, and its failure does not undo the local sign-out.
      */
     Cancellable logout(ResultCallback<Void> callback);
+
+    /**
+     * Expired access tokens are refreshed automatically. {@code listener} runs, on a background
+     * thread, when the backend rejected the refresh token too: the stored tokens are already
+     * cleared and the user has to sign in again.
+     */
+    void addSessionExpiredListener(Runnable listener);
 }

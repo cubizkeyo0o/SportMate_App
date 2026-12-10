@@ -21,7 +21,7 @@ public class SessionManagerTest {
     public InstantTaskExecutorRule instantTaskExecutorRule = new InstantTaskExecutorRule();
 
     private final ControllableAuthRepository repository = new ControllableAuthRepository();
-    private final SessionManager sessionManager = new SessionManager(repository);
+    private final SessionManager sessionManager = new SessionManager(repository, Runnable::run);
 
     @Test
     public void startsLoadingBeforeRestore() {
@@ -152,6 +152,37 @@ public class SessionManagerTest {
         sessionManager.logout();
         sessionManager.onCurrentUserUpdated(ControllableAuthRepository.user());
         assertEquals(AuthState.Status.UNAUTHENTICATED, status());
+    }
+
+    @Test
+    public void rejectedRefreshTokenSignsOut() {
+        sessionManager.login("a@example.com", "secret-pass1", new RecordingCallback());
+        repository.loginCallback.onSuccess(ControllableAuthRepository.user());
+
+        repository.expireSession();
+
+        assertEquals(AuthState.Status.UNAUTHENTICATED, status());
+    }
+
+    @Test
+    public void expiryAfterSigningInAgainIsIgnored() {
+        sessionManager.login("a@example.com", "secret-pass1", new RecordingCallback());
+        repository.loginCallback.onSuccess(ControllableAuthRepository.user());
+        repository.storedSession = true; // new tokens from the second sign-in
+
+        repository.sessionExpiredListener.run();
+
+        assertEquals(AuthState.Status.AUTHENTICATED, status());
+    }
+
+    @Test
+    public void expiryWhileRestoringLeavesRestoreInCharge() {
+        repository.storedSession = true;
+        sessionManager.restoreIfNeeded();
+
+        repository.expireSession();
+
+        assertEquals(AuthState.Status.LOADING, status());
     }
 
     private AuthState.Status status() {

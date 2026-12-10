@@ -18,7 +18,7 @@ import okhttp3.Response;
 /**
  * Adds {@code Authorization: Bearer <access token>} when a token is stored. The token is only sent
  * to the configured API origin, and an explicitly set Authorization header is left untouched.
- * Expired tokens are not refreshed here yet; the backend answers 401.
+ * When the backend answers 401, {@link TokenAuthenticator} refreshes the token and retries.
  */
 @Singleton
 public final class AuthInterceptor implements Interceptor {
@@ -37,7 +37,7 @@ public final class AuthInterceptor implements Interceptor {
     @Override
     public Response intercept(@NonNull Chain chain) throws IOException {
         Request request = chain.request();
-        if (request.header(HEADER_AUTHORIZATION) != null || !isApiOrigin(request.url())) {
+        if (request.header(HEADER_AUTHORIZATION) != null || !isApiOrigin(request.url(), apiBaseUrl)) {
             return chain.proceed(request);
         }
 
@@ -51,7 +51,8 @@ public final class AuthInterceptor implements Interceptor {
                 .build());
     }
 
-    private boolean isApiOrigin(HttpUrl url) {
+    /** Whether {@code url} has the configured API's scheme, host and port. */
+    static boolean isApiOrigin(HttpUrl url, HttpUrl apiBaseUrl) {
         return url.scheme().equals(apiBaseUrl.scheme())
                 && url.host().equals(apiBaseUrl.host())
                 && url.port() == apiBaseUrl.port();

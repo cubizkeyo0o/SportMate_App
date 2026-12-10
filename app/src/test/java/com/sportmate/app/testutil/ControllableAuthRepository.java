@@ -29,6 +29,7 @@ public final class ControllableAuthRepository implements AuthRepository {
     public ResultCallback<User> restoreCallback;
     public ResultCallback<User> loginCallback;
     public ResultCallback<User> registerCallback;
+    public Runnable sessionExpiredListener;
 
     public static User user() {
         return new User("4f1c2d7e-8a8b-4d8e-9d52-2b1f0c1a7e11", "a@example.com", "Alex", null,
@@ -79,6 +80,17 @@ public final class ControllableAuthRepository implements AuthRepository {
         storedSession = false;
         callback.onSuccess(null);
         return () -> { };
+    }
+
+    @Override
+    public void addSessionExpiredListener(Runnable listener) {
+        sessionExpiredListener = listener;
+    }
+
+    /** Simulates the backend rejecting the refresh token: tokens cleared, listener notified. */
+    public void expireSession() {
+        storedSession = false;
+        sessionExpiredListener.run();
     }
 
     private void cancel() {

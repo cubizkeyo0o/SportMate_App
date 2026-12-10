@@ -12,6 +12,7 @@ import com.sportmate.app.data.remote.api.PlayRequestApi;
 import com.sportmate.app.data.remote.api.SportApi;
 import com.sportmate.app.data.remote.api.UserApi;
 import com.sportmate.app.data.remote.interceptor.AuthInterceptor;
+import com.sportmate.app.data.remote.interceptor.TokenAuthenticator;
 
 import java.util.concurrent.TimeUnit;
 
@@ -49,14 +50,39 @@ public final class NetworkModule {
         return HttpUrl.get(BuildConfig.API_BASE_URL);
     }
 
+    /** Client for every API call: attaches the access token and refreshes it on 401. */
     @Provides
     @Singleton
-    public static OkHttpClient provideOkHttpClient(AuthInterceptor authInterceptor) {
-        OkHttpClient.Builder builder = new OkHttpClient.Builder()
-                .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(15, TimeUnit.SECONDS)
-                .addInterceptor(authInterceptor);
+    public static OkHttpClient provideOkHttpClient(
+            AuthInterceptor authInterceptor,
+            TokenAuthenticator tokenAuthenticator) {
+        OkHttpClient.Builder builder = baseClientBuilder()
+                .addInterceptor(authInterceptor)
+                .authenticator(tokenAuthenticator);
+        addDebugLogging(builder);
+        return builder.build();
+    }
 
+    /**
+     * Client for {@code POST api/v1/auth/refresh} only: no token and no authenticator, so a
+     * rejected refresh is never refreshed again.
+     */
+    @Provides
+    @Singleton
+    @Named("refresh")
+    public static OkHttpClient provideRefreshOkHttpClient() {
+        OkHttpClient.Builder builder = baseClientBuilder();
+        addDebugLogging(builder);
+        return builder.build();
+    }
+
+    private static OkHttpClient.Builder baseClientBuilder() {
+        return new OkHttpClient.Builder()
+                .connectTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(15, TimeUnit.SECONDS);
+    }
+
+    private static void addDebugLogging(OkHttpClient.Builder builder) {
         if (BuildConfig.DEBUG) {
             // BASIC logs only the request line and status: no headers, no bodies (which carry
             // tokens and passwords). Redaction guards against the level being raised to HEADERS.
@@ -67,7 +93,6 @@ public final class NetworkModule {
             logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
             builder.addInterceptor(logging);
         }
-        return builder.build();
     }
 
     @Provides
@@ -93,6 +118,22 @@ public final class NetworkModule {
     @Singleton
     public static AuthApi provideAuthApi(Retrofit retrofit) {
         return retrofit.create(AuthApi.class);
+    }
+
+    /** AuthApi on the refresh client; used only by TokenRefresher. */
+    @Provides
+    @Singleton
+    @Named("refresh")
+    public static AuthApi provideRefreshAuthApi(
+            @Named("apiBaseUrl") HttpUrl apiBaseUrl,
+            @Named("refresh") OkHttpClient refreshClient,
+            Gson gson) {
+        return new Retrofit.Builder()
+                .baseUrl(apiBaseUrl)
+                .client(refreshClient)
+                .addConverterFactory(GsonConverterFactory.create(gson))
+                .build()
+                .create(AuthApi.class);
     }
 
     @Provides

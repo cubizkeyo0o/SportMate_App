@@ -20,6 +20,16 @@ public interface AuthApi {
     Call<AuthResponseDto> login(@Body LoginRequestDto request);
 
     /**
+     * Exchanges a refresh token for a new token pair; the old refresh token is revoked (rotation).
+     * 401 when the refresh token is unknown, expired, revoked or its user is suspended. Presenting
+     * an already revoked token makes the backend revoke every session of the user, so a refresh
+     * token must never be sent twice. Called only by
+     * {@link com.sportmate.app.data.remote.interceptor.TokenRefresher}.
+     */
+    @POST("api/v1/auth/refresh")
+    Call<AuthResponseDto> refresh(@Body RefreshTokenRequestDto request);
+
+    /**
      * Requires the access token, passed explicitly because local tokens are cleared before the call.
      * 204 on success.
      */
