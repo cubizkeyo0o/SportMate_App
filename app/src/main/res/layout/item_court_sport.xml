@@ -6,6 +6,12 @@
     android:minHeight="@dimen/list_item_min_height"
     android:orientation="horizontal">
 
+    <ImageView
+        android:id="@+id/sport_icon"
+        style="@style/Widget.SportMate.IconBadge.Small"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_sports" />
+
     <TextView
         android:id="@+id/sport_name"
         android:layout_width="0dp"
@@ -19,5 +25,6 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/spacing_md"
         android:gravity="end"
-        android:textAppearance="@style/TextAppearance.SportMate.Body" />
+        android:textAppearance="@style/TextAppearance.SportMate.LabelLarge"
+        android:textColor="?attr/colorPrimary" />
 </LinearLayout>

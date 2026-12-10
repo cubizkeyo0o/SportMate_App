@@ -8,6 +8,12 @@
     android:orientation="horizontal"
     android:paddingVertical="@dimen/spacing_sm">
 
+    <ImageView
+        android:id="@+id/sport_icon"
+        style="@style/Widget.SportMate.IconBadge.Small"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_sports" />
+
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -38,7 +44,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/remove_button"
-        style="@style/Widget.Material3.Button.TextButton"
+        style="@style/Widget.SportMate.Button.Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/action_remove" />

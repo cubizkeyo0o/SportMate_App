@@ -41,11 +41,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:textAppearance="@style/TextAppearance.SportMate.Body" />
+                android:textAppearance="@style/TextAppearance.SportMate.Body"
+                android:drawablePadding="@dimen/spacing_md"
+                app:drawableTint="?attr/colorOutline"
+                app:drawableTopCompat="@drawable/ic_wifi_off_large" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/retry_button"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.SportMate.Button.Tonal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_md"
@@ -73,12 +76,9 @@
                     android:textAppearance="@style/TextAppearance.SportMate.Title" />
 
                 <TextView
+                    style="@style/Widget.SportMate.Pill"
                     android:id="@+id/court_status"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_sm"
-                    android:textAppearance="@style/TextAppearance.SportMate.Label"
-                    android:textColor="@color/sportmate_green" />
+                    android:layout_marginTop="@dimen/spacing_sm" />
 
                 <TextView
                     android:id="@+id/court_description"
@@ -150,7 +150,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_xl"
                     android:text="@string/court_sports_section"
-                    android:textAppearance="@style/TextAppearance.SportMate.Section" />
+                    android:textAppearance="@style/TextAppearance.SportMate.SectionHeader" />
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
                     android:id="@+id/sports_progress"
@@ -185,7 +185,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/sports_retry_button"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/Widget.SportMate.Button.Tonal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/action_retry" />
@@ -204,7 +204,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_xl"
                     android:text="@string/court_hours_section"
-                    android:textAppearance="@style/TextAppearance.SportMate.Section" />
+                    android:textAppearance="@style/TextAppearance.SportMate.SectionHeader" />
 
                 <TextView
                     android:id="@+id/hours_time_zone"
@@ -246,7 +246,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/hours_retry_button"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/Widget.SportMate.Button.Tonal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/action_retry" />

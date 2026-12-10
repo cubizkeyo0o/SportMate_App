@@ -10,7 +10,7 @@
     <Spinner
         android:id="@+id/day"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/list_item_min_height" />
+        android:layout_height="wrap_content" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/opens_layout"

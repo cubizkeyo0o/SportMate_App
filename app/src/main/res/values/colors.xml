@@ -1,13 +1,41 @@
 <resources>
-    <!-- Brand -->
-    <color name="sportmate_green">#287653</color>
-    <color name="sportmate_amber">#E7A93B</color>
+    <!--
+        "Night court" palette: deep court green for structure, volt (tennis-ball lime) for the
+        main call to action on dark surfaces, and a ball-orange accent for highlights.
+    -->
 
-    <!-- Neutrals -->
-    <color name="sportmate_background">#F4F7F4</color>
-    <color name="sportmate_surface">#FFFFFF</color>
-    <color name="sportmate_text">#18352B</color>
-    <color name="sportmate_text_secondary">#4F665C</color>
-    <color name="sportmate_on_primary">#FFFFFF</color>
-    <color name="sportmate_error">#B3261E</color>
+    <!-- Brand -->
+    <color name="sm_court">#0F5C3E</color>
+    <color name="sm_court_light">#1E8A5C</color>
+    <color name="sm_volt">#C8F135</color>
+    <color name="sm_volt_pressed">#B4DC20</color>
+    <color name="sm_orange">#FF7A1A</color>
+
+    <!-- Dark hero surfaces (splash, welcome, home header) -->
+    <color name="sm_night">#0B1A14</color>
+    <color name="sm_night_end">#123527</color>
+    <color name="sm_night_card">#1A3A2D</color>
+    <color name="sm_on_night">#FFFFFF</color>
+    <color name="sm_on_night_muted">#A9C2B6</color>
+
+    <!-- Light content surfaces -->
+    <color name="sm_background">#F3F6F2</color>
+    <color name="sm_surface">#FFFFFF</color>
+    <color name="sm_surface_variant">#E7EDE8</color>
+    <color name="sm_text">#0F1F18</color>
+    <color name="sm_text_secondary">#55665D</color>
+    <color name="sm_outline">#C3CEC7</color>
+    <color name="sm_outline_variant">#E0E7E2</color>
+
+    <!-- Containers -->
+    <color name="sm_court_container">#D5F2E0</color>
+    <color name="sm_on_court_container">#062A1B</color>
+    <color name="sm_volt_container">#EEF9C8</color>
+    <color name="sm_on_volt_container">#2F3D00</color>
+    <color name="sm_orange_container">#FFE4D1</color>
+    <color name="sm_on_orange_container">#5A2500</color>
+
+    <color name="sm_error">#BA1A1A</color>
+    <color name="sm_error_container">#FFDAD6</color>
+    <color name="sm_on_error_container">#410002</color>
 </resources>

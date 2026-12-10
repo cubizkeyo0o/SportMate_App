@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Table tennis paddle and ball, drawn to match the Material Symbols Rounded icons. Tint where used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <!-- Handle -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@android:color/white"
+        android:strokeLineCap="round"
+        android:strokeWidth="120"
+        android:pathData="M560,580 L790,810" />
+    <!-- Paddle face -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M390,400 m-260,0 a260,260 0 1,0 520,0 a260,260 0 1,0 -520,0" />
+    <!-- Ball -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M790,200 m-85,0 a85,85 0 1,0 170,0 a85,85 0 1,0 -170,0" />
+</vector>

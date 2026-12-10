@@ -3,6 +3,6 @@
     android:id="@+id/header"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="@dimen/spacing_md"
-    android:paddingBottom="@dimen/spacing_sm"
-    android:textAppearance="@style/TextAppearance.SportMate.Section" />
+    android:paddingTop="@dimen/spacing_lg"
+    android:paddingBottom="@dimen/spacing_xs"
+    android:textAppearance="@style/TextAppearance.SportMate.SectionHeader" />

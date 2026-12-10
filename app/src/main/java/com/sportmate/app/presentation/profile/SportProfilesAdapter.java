@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.sportmate.app.databinding.ItemSportProfileBinding;
 import com.sportmate.app.domain.model.UserSportProfile;
+import com.sportmate.app.presentation.common.SportIcons;
 
 /** The user's sport profiles; tapping a row changes the skill level, the button removes it. */
 final class SportProfilesAdapter extends ListAdapter<UserSportProfile, SportProfilesAdapter.ViewHolder> {
@@ -61,6 +62,7 @@ final class SportProfilesAdapter extends ListAdapter<UserSportProfile, SportProf
         UserSportProfile profile = getItem(position);
         ItemSportProfileBinding binding = holder.binding;
         binding.sportName.setText(profile.getSport().getName());
+        binding.sportIcon.setImageResource(SportIcons.forSlug(profile.getSport().getSlug()));
         binding.skillLevel.setText(ProfileLabels.of(profile.getSkillLevel()));
         binding.inactiveLabel.setVisibility(profile.isSportActive() ? View.GONE : View.VISIBLE);
 

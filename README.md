@@ -60,6 +60,16 @@ Court management (Home → Manage courts, shown to Admin and CourtOwner only): t
 
 Tokens are stored in app-private SharedPreferences and excluded from backup and device transfer. Network logging is debug-only at `BASIC` level (request line and status, no headers or bodies); do not raise it to `BODY`, which would log passwords and tokens. When the backend answers 401, `TokenAuthenticator` refreshes the access token with `POST /api/v1/auth/refresh` and retries the request once. Refreshes are serialized in `TokenRefresher`, so concurrent 401s share one refresh: the backend rotates refresh tokens and revokes every session when one is reused. If the refresh token is rejected, the tokens are cleared and `SessionManager` signs out; on a network or server error the tokens are kept. The refresh call uses its own OkHttp client with no authenticator.
 
+## Design system
+
+Everything visual lives in `res/values/themes.xml` (colour roles, type scale, shapes and component styles) and `res/values/colors.xml`; layouts reference these styles instead of raw values.
+
+- **Palette "night court"**: deep court green (`sm_court`) for structure and filled buttons, volt lime (`sm_volt`) for the main action on dark surfaces, ball orange (`sm_orange`) as a highlight. Splash, Welcome and the Home header use the dark gradient `bg_hero`; `MainActivity` switches the status bar to light icons on those screens.
+- **Type**: Barlow for text and Barlow Condensed for headlines, bundled in `res/font` (SIL Open Font License, see `licenses/OFL-Barlow.txt`).
+- **Components**: pill buttons (`Widget.SportMate.Button`, `.Tonal`, `.Outlined`, `.Volt`), flat outlined cards with 24dp corners (`Widget.SportMate.Card`), rounded text fields and spinners, status pills (`Widget.SportMate.Pill`), icon badges (`Widget.SportMate.IconBadge`) and info rows with a small leading icon (`Widget.SportMate.InfoRow`).
+- **Icons**: Material Symbols Rounded (Apache License 2.0) as vector drawables in `res/drawable/ic_*`. Each seeded sport has its own icon (`ic_sport_<slug>`; table tennis is drawn to match), chosen by slug in `SportIcons`; a sport without one gets the generic `ic_sports`. The brand mark is `ic_brand_mark` (a sprinting player).
+- **Hero art**: `art_sport_pattern` draws running-track lanes and faint balls from several sports over the dark hero screens, so no single sport stands for the app.
+
 ## Build
 
 From this directory in PowerShell:

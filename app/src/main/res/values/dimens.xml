@@ -4,7 +4,18 @@
     <dimen name="spacing_md">16dp</dimen>
     <dimen name="spacing_lg">24dp</dimen>
     <dimen name="spacing_xl">32dp</dimen>
+    <dimen name="spacing_xxl">48dp</dimen>
 
     <dimen name="screen_padding">@dimen/spacing_lg</dimen>
     <dimen name="list_item_min_height">48dp</dimen>
+
+    <dimen name="corner_sm">12dp</dimen>
+    <dimen name="corner_md">16dp</dimen>
+    <dimen name="corner_lg">24dp</dimen>
+    <dimen name="corner_xl">32dp</dimen>
+
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="icon_badge_size">44dp</dimen>
+    <dimen name="icon_badge_large">56dp</dimen>
+    <dimen name="icon_badge_small">36dp</dimen>
 </resources>

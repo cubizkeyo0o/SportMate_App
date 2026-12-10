@@ -22,6 +22,7 @@ import com.sportmate.app.domain.model.PlayRequest;
 import com.sportmate.app.domain.model.PlayRequestParticipant;
 import com.sportmate.app.domain.model.PlayRequestStatus;
 import com.sportmate.app.presentation.common.ErrorMessages;
+import com.sportmate.app.presentation.common.SportIcons;
 import com.sportmate.app.presentation.common.UiState;
 
 import java.util.List;
@@ -104,6 +105,8 @@ public final class PlayRequestDetailFragment extends Fragment
         Locale locale = ConfigurationCompat.getLocales(getResources().getConfiguration()).get(0);
         binding.title.setText(request.getTitle());
         binding.sport.setText(request.getSportName());
+        binding.sport.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                SportIcons.forSlug(request.getSportSlug()), 0, 0, 0);
         binding.status.setText(PlayRequestFormats.statusLabel(requireContext(), request.getStatus()));
         binding.when.setText(PlayRequestFormats.when(
                 request.getStartsAtUtcMillis(), request.getEndsAtUtcMillis(), locale));

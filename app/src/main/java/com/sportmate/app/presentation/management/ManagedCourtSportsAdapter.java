@@ -13,6 +13,7 @@ import com.sportmate.app.R;
 import com.sportmate.app.databinding.ItemManagedCourtSportBinding;
 import com.sportmate.app.domain.model.ManagedCourtSport;
 import com.sportmate.app.presentation.common.MoneyFormats;
+import com.sportmate.app.presentation.common.SportIcons;
 
 import java.util.Locale;
 
@@ -66,6 +67,7 @@ final class ManagedCourtSportsAdapter extends ListAdapter<ManagedCourtSport, Man
         ItemManagedCourtSportBinding binding = holder.binding;
         Context context = binding.getRoot().getContext();
         binding.sportName.setText(sport.getSport().getName());
+        binding.sportIcon.setImageResource(SportIcons.forSlug(sport.getSport().getSlug()));
         binding.sportState.setText(stateLabel(sport));
         binding.sportPrice.setText(context.getString(R.string.court_sport_price,
                 MoneyFormats.amount(sport.getPricePerHour(), sport.getCurrency(), locale), sport.getCurrency()));

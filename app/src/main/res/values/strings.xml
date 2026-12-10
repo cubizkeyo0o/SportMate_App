@@ -5,16 +5,25 @@
     <string name="action_retry">Retry</string>
 
     <!-- Welcome -->
+    <string name="welcome_kicker">Your game starts here</string>
+    <string name="welcome_headline">Play more.\nFind your team.</string>
+    <string name="welcome_highlight_courts">Book courts</string>
+    <string name="welcome_highlight_players">Find players</string>
+    <string name="welcome_highlight_sports">Any sport</string>
     <string name="welcome_message">Find players, join games and book courts for the sports you love.</string>
     <string name="action_login">Log in</string>
     <string name="action_register">Create account</string>
 
     <!-- Login -->
     <string name="login_title">Log in</string>
+    <string name="login_kicker">Welcome back</string>
+    <string name="login_subtitle">Log in to book courts and jump into games.</string>
     <string name="login_registered">Account created. Log in to continue.</string>
 
     <!-- Register -->
     <string name="register_title">Create account</string>
+    <string name="register_kicker">Join the game</string>
+    <string name="register_subtitle">It takes less than a minute. Then find players and courts near you.</string>
 
     <!-- Auth fields -->
     <string name="field_email">Email</string>
@@ -260,8 +269,16 @@
     <string name="play_date_selection_hint">Choose a local date and time. It will be sent to the server as a UTC instant.</string>
 
     <!-- Home -->
-    <string name="home_signed_in_as">Signed in as %1$s</string>
-    <string name="action_courts">Courts</string>
+    <string name="home_signed_in_as">Hi, %1$s</string>
+    <string name="home_kicker">Ready to play?</string>
+    <string name="home_headline">Let\'s get you on court.</string>
+    <string name="home_courts_title">Book a court</string>
+    <string name="home_courts_subtitle">Find a court and grab a time slot</string>
+    <string name="home_section_quick">Quick actions</string>
+    <string name="home_find_players_subtitle">Join or host a game</string>
+    <string name="home_my_bookings_subtitle">Upcoming and past games</string>
+    <string name="home_profile_subtitle">Sports and skill levels</string>
+    <string name="home_manage_courts_subtitle">Courts, opening hours and bookings</string>
     <string name="action_find_players">Find players</string>
     <string name="action_profile">My profile</string>
     <string name="home_backend_checking">Checking backend connection…</string>

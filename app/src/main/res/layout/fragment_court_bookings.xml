@@ -52,7 +52,10 @@
             android:padding="@dimen/screen_padding"
             android:text="@string/manage_court_bookings_empty"
             android:textAppearance="@style/TextAppearance.SportMate.Body"
-            android:visibility="gone" />
+            android:visibility="gone"
+            android:drawablePadding="@dimen/spacing_md"
+            app:drawableTint="?attr/colorOutline"
+            app:drawableTopCompat="@drawable/ic_calendar_month_large" />
 
         <LinearLayout
             android:id="@+id/error_group"
@@ -69,11 +72,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:textAppearance="@style/TextAppearance.SportMate.Body" />
+                android:textAppearance="@style/TextAppearance.SportMate.Body"
+                android:drawablePadding="@dimen/spacing_md"
+                app:drawableTint="?attr/colorOutline"
+                app:drawableTopCompat="@drawable/ic_wifi_off_large" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/retry_button"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.SportMate.Button.Tonal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_md"

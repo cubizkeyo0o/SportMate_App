@@ -14,6 +14,7 @@ import com.sportmate.app.databinding.ItemCourtBookingBinding;
 import com.sportmate.app.domain.model.Booking;
 import com.sportmate.app.presentation.booking.BookingFormats;
 import com.sportmate.app.presentation.common.MoneyFormats;
+import com.sportmate.app.presentation.common.SportIcons;
 
 import java.text.DateFormat;
 import java.util.Locale;
@@ -69,6 +70,7 @@ final class CourtBookingsAdapter extends ListAdapter<Booking, CourtBookingsAdapt
                 BookingFormats.date(booking.getLocalDate(), DateFormat.MEDIUM, locale),
                 booking.getLocalStartTime(), booking.getLocalEndTime()));
         binding.sportName.setText(booking.getSport().getName());
+        binding.sportIcon.setImageResource(SportIcons.forSlug(booking.getSport().getSlug()));
         binding.status.setText(BookingFormats.statusLabel(booking.getStatus()));
         binding.price.setText(context.getString(R.string.booking_total_value,
                 MoneyFormats.amount(booking.getTotalPrice(), booking.getCurrency(), locale), booking.getCurrency()));

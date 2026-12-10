@@ -22,6 +22,7 @@ import com.sportmate.app.domain.model.CourtSport;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.presentation.common.ErrorMessages;
 import com.sportmate.app.presentation.common.MoneyFormats;
+import com.sportmate.app.presentation.common.SportIcons;
 import com.sportmate.app.presentation.booking.BookCourtViewModel;
 import com.sportmate.app.presentation.common.UiState;
 
@@ -143,6 +144,7 @@ public final class CourtDetailFragment extends Fragment {
         for (CourtSport sport : sports) {
             ItemCourtSportBinding row = ItemCourtSportBinding.inflate(inflater, binding.sportsContainer, false);
             row.sportName.setText(sport.getSport().getName());
+            row.sportIcon.setImageResource(SportIcons.forSlug(sport.getSport().getSlug()));
             row.sportPrice.setText(getString(R.string.court_sport_price,
                     MoneyFormats.amount(sport.getPricePerHour(), sport.getCurrency(), locale), sport.getCurrency()));
             binding.sportsContainer.addView(row.getRoot());

@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.sportmate.app.R;
 import com.sportmate.app.databinding.ItemPlayRequestBinding;
 import com.sportmate.app.domain.model.PlayRequest;
+import com.sportmate.app.presentation.common.SportIcons;
 
 import java.util.Date;
 import java.util.Locale;
@@ -31,6 +32,7 @@ final class PlayRequestsAdapter extends ListAdapter<PlayRequest, PlayRequestsAda
             return oldItem.getStatus().equals(newItem.getStatus())
                     && oldItem.getAcceptedCount() == newItem.getAcceptedCount()
                     && oldItem.getTitle().equals(newItem.getTitle())
+                    && oldItem.getSportSlug().equals(newItem.getSportSlug())
                     && oldItem.getStartsAtUtcMillis() == newItem.getStartsAtUtcMillis();
         }
     };
@@ -58,6 +60,7 @@ final class PlayRequestsAdapter extends ListAdapter<PlayRequest, PlayRequestsAda
         String status = PlayRequestFormats.statusLabel(binding.getRoot().getContext(), request.getStatus());
         binding.title.setText(request.getTitle());
         binding.sport.setText(request.getSportName());
+        binding.sportIcon.setImageResource(SportIcons.forSlug(request.getSportSlug()));
         binding.when.setText(PlayRequestFormats.when(
                 request.getStartsAtUtcMillis(), request.getEndsAtUtcMillis(), locale));
         binding.host.setText(binding.getRoot().getContext().getString(

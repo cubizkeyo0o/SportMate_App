@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/Widget.Material3.CardView.Outlined"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="@dimen/spacing_sm"
+    android:layout_marginTop="12dp"
     android:clickable="true"
     android:focusable="true">
 
@@ -13,37 +13,57 @@
         android:orientation="vertical"
         android:padding="@dimen/spacing_md">
 
-        <TextView
-            android:id="@+id/when"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.SportMate.Section" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/sport_name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xs"
-            android:textAppearance="@style/TextAppearance.SportMate.Value" />
+            <TextView
+                android:id="@+id/when"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawablePadding="@dimen/spacing_sm"
+                android:gravity="center_vertical"
+                android:textAppearance="@style/TextAppearance.SportMate.Section"
+                app:drawableStartCompat="@drawable/ic_schedule"
+                app:drawableTint="?attr/colorPrimary" />
+
+            <TextView
+                android:id="@+id/status"
+                style="@style/Widget.SportMate.Pill"
+                android:layout_marginStart="@dimen/spacing_sm" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xs"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageView
+                android:id="@+id/sport_icon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginEnd="@dimen/spacing_sm"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_sports"
+                app:tint="?attr/colorPrimary" />
+
             <TextView
-                android:id="@+id/status"
+                android:id="@+id/sport_name"
+                style="@style/Widget.SportMate.InfoRow"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textAppearance="@style/TextAppearance.SportMate.Label" />
+                android:layout_marginTop="0dp"
+                android:layout_weight="1" />
 
             <TextView
                 android:id="@+id/price"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.SportMate.Body" />
+                android:textAppearance="@style/TextAppearance.SportMate.Figure" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

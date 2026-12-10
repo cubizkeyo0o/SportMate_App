@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Decorative hero art: running-track lanes and faint balls from several sports, so no single sport
+     stands for the app. Ball shapes are Material Symbols Rounded (Apache License 2.0). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="640dp"
+    android:viewportWidth="360"
+    android:viewportHeight="640">
+    <path
+        android:fillColor="#00000000"
+        android:strokeAlpha="0.10"
+        android:strokeColor="@color/sm_volt"
+        android:strokeWidth="3"
+        android:pathData="M470,98 a232,232 0 1,0 0.01,0 M470,64 a266,266 0 1,0 0.01,0 M470,30 a300,300 0 1,0 0.01,0 M470,-4 a334,334 0 1,0 0.01,0" />
+    <!-- Lane highlight: one bright sweep along the inner lane -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeAlpha="0.55"
+        android:strokeColor="@color/sm_volt"
+        android:strokeLineCap="round"
+        android:strokeWidth="4"
+        android:pathData="M248.6,262 A232,232 0 0,1 300.0,171.8" />
+    <group
+        android:pivotX="480"
+        android:pivotY="480"
+        android:rotation="-12"
+        android:scaleX="0.0875"
+        android:scaleY="0.0875"
+        android:translateX="-416"
+        android:translateY="-376">
+        <group android:translateY="960">
+            <path
+                android:fillAlpha="0.11"
+                android:fillColor="@color/sm_volt"
+                android:pathData="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm200-500 54-18 16-54q-32-48-77-82.5T574-786l-54 38v56l160 112Zm-400 0 160-112v-56l-54-38q-54 17-99 51.5T210-652l16 54 54 18Zm-42 308 46-4 30-54-58-174-56-20-40 30q0 65 18 118.5T238-272Zm242 112q26 0 51-4t49-12l28-60-26-44H378l-26 44 28 60q24 8 49 12t51 4Zm-90-200h180l56-160-146-102-144 102 54 160Zm332 88q42-50 60-103.5T800-494l-40-28-56 18-58 174 30 54 46 4Z" />
+        </group>
+    </group>
+    <group
+        android:pivotX="480"
+        android:pivotY="480"
+        android:rotation="0"
+        android:scaleX="0.0583"
+        android:scaleY="0.0583"
+        android:translateX="-180"
+        android:translateY="-420">
+        <group android:translateY="960">
+            <path
+                android:fillAlpha="0.11"
+                android:fillColor="@color/sm_volt"
+                android:pathData="M782-582q-31-87-101-145.5T520-798v64l262 152ZM320-434l120-70v-294q-32 3-62 14.5T320-756v322Zm-134 78 54-32v-302q-39 44-59.5 98T160-480q0 32 6.5 63.5T186-356Zm134 152 280-160-120-70-254 148q20 25 43 46t51 36Zm160 44q75 0 142-34t112-94l-54-30-264 152q16 3 32 4.5t32 1.5Zm294-196q13-29 19.5-60.5T800-480L520-642v138l254 148ZM480-480Zm0 400q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z" />
+        </group>
+    </group>
+    <group
+        android:pivotX="480"
+        android:pivotY="480"
+        android:rotation="18"
+        android:scaleX="0.0667"
+        android:scaleY="0.0667"
+        android:translateX="-174"
+        android:translateY="-218">
+        <group android:translateY="960">
+            <path
+                android:fillAlpha="0.11"
+                android:fillColor="@color/sm_volt"
+                android:pathData="M337-410q55 1 94-37.5t39-94.5q0-29-13.5-54.5T422-642q-38-38-91.5-58T223-720q-31 0-47 15.5T160-660q0 53 16.5 103.5T229-467q22 23 49 40t59 17Zm271-379 153-73q19-9 37 1.5t20 30.5l9 92q2 13-4.5 24T805-698l-95 47q-11 6-24.5 4T663-658l-66-67q-15-15-11.5-35t22.5-29Zm202 222q-16 8-33 5t-31-15q-7-6-5.5-14.5T750-604l72-34q5-2 10.5.5t6.5 8.5q2 22-6 38.5T810-567ZM337-330q-48-1-90.5-23T172-412q-45-51-68.5-115T80-660q0-66 37.5-103T223-800q71 0 139 27t119 78q31 31 49.5 70t18.5 83q0 32-9.5 62T510-425l261 260q12 12 12 28.5T771-108q-12 12-28 12t-28-12L454-369q-26 19-55.5 29.5T337-330Zm-22-235Z" />
+        </group>
+    </group>
+    <group
+        android:pivotX="480"
+        android:pivotY="480"
+        android:rotation="0"
+        android:scaleX="0.0750"
+        android:scaleY="0.0750"
+        android:translateX="-428"
+        android:translateY="-142">
+        <group android:translateY="960">
+            <path
+                android:fillAlpha="0.11"
+                android:fillColor="@color/sm_volt"
+                android:pathData="M162-520h114q-6-38-23-71t-43-59q-18 29-30.5 61.5T162-520Zm522 0h114q-5-36-17.5-68.5T750-650q-26 26-43 59t-23 71ZM210-310q26-26 43-59t23-71H162q5 36 17.5 68.5T210-310Zm540 0q18-29 30.5-61.5T798-440H684q6 38 23 71t43 59ZM358-520h82v-278q-53 8-98.5 29.5T260-712q39 38 64.5 86.5T358-520Zm162 0h82q8-57 33.5-105.5T700-712q-36-35-81.5-56.5T520-798v278Zm-80 358v-278h-82q-8 57-33.5 105.5T260-248q36 35 81.5 56.5T440-162Zm80 0q53-8 98.5-29.5T700-248q-39-38-64.5-86.5T602-440h-82v278Zm-40-318Zm0 400q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z" />
+        </group>
+    </group>
+    <group
+        android:pivotX="480"
+        android:pivotY="480"
+        android:rotation="-20"
+        android:scaleX="0.0458"
+        android:scaleY="0.0458"
+        android:translateX="-274"
+        android:translateY="-28">
+        <group android:translateY="960">
+            <path
+                android:fillAlpha="0.11"
+                android:fillColor="@color/sm_volt"
+                android:pathData="M520-378q-97 0-142 11t-77 43L165-188q-11 11-27.5 11T109-188q-12-12-12-28.5t12-28.5l135-135q31-31 42.5-77.5T298-600q0-58 26-114t74-104q91-91 201-103t181 61q72 72 60 182T738-478q-48 48-104 74t-114 26ZM412-494q47 46 127 34t143-75q64-64 76.5-143.5T724-803q-48-48-125.5-36T456-763q-63 63-76.5 142.5T412-494ZM720-40q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113T720-40Zm0-80q33 0 56.5-23.5T800-200q0-33-23.5-56.5T720-280q-33 0-56.5 23.5T640-200q0 33 23.5 56.5T720-120Zm0-80Z" />
+        </group>
+    </group>
+    <group
+        android:pivotX="480"
+        android:pivotY="480"
+        android:rotation="10"
+        android:scaleX="0.0667"
+        android:scaleY="0.0667"
+        android:translateX="-174"
+        android:translateY="86">
+        <group android:translateY="960">
+            <path
+                android:fillAlpha="0.11"
+                android:fillColor="@color/sm_volt"
+                android:pathData="M283-381q19 19 42 28t48 9q25 0 48-9t42-28l36-36q19-19 28-42t9-48q0-25-9-47.5T499-596L347-748q-12-12-28.5-12T290-748L132-589q-12 12-12 28t12 28l151 152Zm89 116q-40 0-77.5-15T227-325L75-476q-17-17-26-39.5T40-561q0-23 9-45.5T75-646l159-159q17-17 39.5-26t45.5-9q23 0 45.5 9t39.5 26l151 152q30 30 45 67.5t15 77.5q0 36-12.5 71.5T564-372l207 207q12 12 12 28.5T771-108q-12 12-28 12t-28-12L508-315q-29 26-64.5 38T372-265Zm408-335q-58 0-99-41t-41-99q0-58 41-99t99-41q58 0 99 41t41 99q0 58-41 99t-99 41Zm0-80q25 0 42.5-17.5T840-740q0-25-17.5-42.5T780-800q-25 0-42.5 17.5T720-740q0 25 17.5 42.5T780-680Zm0-60ZM326-554Z" />
+        </group>
+    </group>
+    <group
+        android:pivotX="480"
+        android:pivotY="480"
+        android:rotation="20"
+        android:scaleX="0.0417"
+        android:scaleY="0.0417"
+        android:translateX="-388"
+        android:translateY="110">
+        <group android:translateY="960">
+            <path
+                android:fillAlpha="0.11"
+                android:fillColor="@color/sm_volt"
+                android:pathData="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm200-500 54-18 16-54q-32-48-77-82.5T574-786l-54 38v56l160 112Zm-400 0 160-112v-56l-54-38q-54 17-99 51.5T210-652l16 54 54 18Zm-42 308 46-4 30-54-58-174-56-20-40 30q0 65 18 118.5T238-272Zm242 112q26 0 51-4t49-12l28-60-26-44H378l-26 44 28 60q24 8 49 12t51 4Zm-90-200h180l56-160-146-102-144 102 54 160Zm332 88q42-50 60-103.5T800-494l-40-28-56 18-58 174 30 54 46 4Z" />
+        </group>
+    </group>
+</vector>

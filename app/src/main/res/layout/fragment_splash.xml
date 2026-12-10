@@ -1,39 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="@dimen/screen_padding">
+    android:background="@drawable/bg_hero">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textAppearance="@style/TextAppearance.SportMate.Title" />
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/art_sport_pattern" />
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/progress"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_lg"
-        android:indeterminate="true" />
-
-    <TextView
-        android:id="@+id/error_message"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_lg"
+        android:layout_gravity="center"
         android:gravity="center"
-        android:textAppearance="@style/TextAppearance.SportMate.Body"
-        android:visibility="gone" />
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/retry_button"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_md"
-        android:text="@string/action_retry"
-        android:visibility="gone" />
-</LinearLayout>
+        <ImageView
+            android:layout_width="@dimen/icon_badge_large"
+            android:layout_height="@dimen/icon_badge_large"
+            android:background="@drawable/bg_icon_badge_volt"
+            android:importantForAccessibility="no"
+            android:padding="12dp"
+            android:src="@drawable/ic_brand_mark"
+            app:tint="@color/sm_night" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:text="@string/app_name"
+            android:textAppearance="@style/TextAppearance.SportMate.Hero" />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xl"
+            android:indeterminate="true"
+            app:indicatorColor="@color/sm_volt"
+            app:trackColor="@color/sm_night_card" />
+
+        <TextView
+            android:id="@+id/error_message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_lg"
+            android:drawablePadding="@dimen/spacing_sm"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.SportMate.HeroBody"
+            android:visibility="gone"
+            app:drawableTint="@color/sm_on_night_muted"
+            app:drawableTopCompat="@drawable/ic_wifi_off" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/retry_button"
+            style="@style/Widget.SportMate.Button.Volt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:text="@string/action_retry"
+            android:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>

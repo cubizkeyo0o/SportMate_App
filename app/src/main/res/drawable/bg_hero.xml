@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night-court gradient behind Splash, Welcome and the Home header. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:endColor="@color/sm_night_end"
+        android:startColor="@color/sm_night"
+        android:type="linear" />
+</shape>

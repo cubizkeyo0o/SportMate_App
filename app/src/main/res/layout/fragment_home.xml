@@ -1,96 +1,297 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="@dimen/screen_padding">
+    android:fillViewport="true">
 
-    <TextView
-        android:id="@+id/title"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textAppearance="@style/TextAppearance.SportMate.Title" />
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/signed_in_as"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_sm"
-        android:gravity="center"
-        android:textAppearance="@style/TextAppearance.SportMate.Body" />
+        <!-- ===== Dark hero header ===== -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_hero_header">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/courts_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_lg"
-        android:text="@string/action_courts" />
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:src="@drawable/art_sport_pattern" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/find_players_button"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_sm"
-        android:text="@string/action_find_players" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/screen_padding"
+                android:paddingTop="@dimen/spacing_md"
+                android:paddingBottom="@dimen/screen_padding">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/my_bookings_button"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_sm"
-        android:text="@string/action_my_bookings" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/profile_button"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_sm"
-        android:text="@string/action_profile" />
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/home_kicker"
+                        android:textAppearance="@style/TextAppearance.SportMate.Kicker.OnNight" />
 
-    <!-- Admin and CourtOwner only. -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/manage_courts_button"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_sm"
-        android:text="@string/action_manage_courts"
-        android:visibility="gone" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/logout_button"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/action_logout"
+                        android:tooltipText="@string/action_logout"
+                        app:icon="@drawable/ic_logout"
+                        app:iconTint="@color/sm_on_night_muted"
+                        tools:targetApi="o" />
+                </LinearLayout>
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/progress"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_lg"
-        android:indeterminate="true" />
+                <TextView
+                    android:id="@+id/signed_in_as"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.SportMate.Hero"
+                    android:textSize="40sp"
+                    tools:text="Hi, Alex" />
 
-    <TextView
-        android:id="@+id/backend_status"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_md"
-        android:gravity="center"
-        android:textAppearance="@style/TextAppearance.SportMate.Body" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_xs"
+                    android:text="@string/home_headline"
+                    android:textAppearance="@style/TextAppearance.SportMate.HeroBody" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/retry_button"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_md"
-        android:text="@string/action_retry"
-        android:visibility="gone" />
+                <!-- Featured action: book a court -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/courts_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_lg"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/sm_volt"
+                    app:rippleColor="@color/sm_volt_pressed"
+                    app:strokeWidth="0dp">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/logout_button"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_xl"
-        android:text="@string/action_logout" />
-</LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="@dimen/spacing_md">
+
+                        <ImageView
+                            android:layout_width="@dimen/icon_badge_large"
+                            android:layout_height="@dimen/icon_badge_large"
+                            android:background="@drawable/bg_icon_badge_night"
+                            android:importantForAccessibility="no"
+                            android:padding="14dp"
+                            android:src="@drawable/ic_stadium"
+                            app:tint="@color/sm_volt" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/spacing_md"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/home_courts_title"
+                                android:textAppearance="@style/TextAppearance.SportMate.TitleLarge"
+                                android:textColor="@color/sm_night" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/home_courts_subtitle"
+                                android:textAppearance="@style/TextAppearance.SportMate.BodyMedium"
+                                android:textColor="@color/sm_on_volt_container" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_arrow_forward"
+                            app:tint="@color/sm_night" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- ===== Quick actions ===== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_padding">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/home_section_quick"
+                android:textAppearance="@style/TextAppearance.SportMate.SectionHeader" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_md"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/find_players_button"
+                    style="@style/Widget.SportMate.ActionTile"
+                    android:layout_marginEnd="6dp">
+
+                    <LinearLayout style="@style/Widget.SportMate.ActionTileContent">
+
+                        <ImageView
+                            style="@style/Widget.SportMate.IconBadge"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_groups" />
+
+                        <TextView
+                            style="@style/Widget.SportMate.ActionTileTitle"
+                            android:text="@string/action_find_players" />
+
+                        <TextView
+                            style="@style/Widget.SportMate.ActionTileSubtitle"
+                            android:text="@string/home_find_players_subtitle" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/my_bookings_button"
+                    style="@style/Widget.SportMate.ActionTile"
+                    android:layout_marginStart="6dp">
+
+                    <LinearLayout style="@style/Widget.SportMate.ActionTileContent">
+
+                        <ImageView
+                            style="@style/Widget.SportMate.IconBadge"
+                            android:importantForAccessibility="no"
+                            android:background="@drawable/bg_icon_badge_orange"
+                            android:src="@drawable/ic_calendar_month"
+                            app:tint="@color/sm_on_orange_container" />
+
+                        <TextView
+                            style="@style/Widget.SportMate.ActionTileTitle"
+                            android:text="@string/action_my_bookings" />
+
+                        <TextView
+                            style="@style/Widget.SportMate.ActionTileSubtitle"
+                            android:text="@string/home_my_bookings_subtitle" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/profile_button"
+                    style="@style/Widget.SportMate.ActionTile"
+                    android:layout_marginEnd="6dp">
+
+                    <LinearLayout style="@style/Widget.SportMate.ActionTileContent">
+
+                        <ImageView
+                            style="@style/Widget.SportMate.IconBadge"
+                            android:importantForAccessibility="no"
+                            android:background="@drawable/bg_icon_badge_volt_soft"
+                            android:src="@drawable/ic_person"
+                            app:tint="@color/sm_on_volt_container" />
+
+                        <TextView
+                            style="@style/Widget.SportMate.ActionTileTitle"
+                            android:text="@string/action_profile" />
+
+                        <TextView
+                            style="@style/Widget.SportMate.ActionTileSubtitle"
+                            android:text="@string/home_profile_subtitle" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Admin and CourtOwner only. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/manage_courts_button"
+                    style="@style/Widget.SportMate.ActionTile"
+                    android:layout_marginStart="6dp"
+                    android:visibility="gone">
+
+                    <LinearLayout style="@style/Widget.SportMate.ActionTileContent">
+
+                        <ImageView
+                            style="@style/Widget.SportMate.IconBadge"
+                            android:importantForAccessibility="no"
+                            android:background="@drawable/bg_icon_badge_night"
+                            android:src="@drawable/ic_settings"
+                            app:tint="@color/sm_volt" />
+
+                        <TextView
+                            style="@style/Widget.SportMate.ActionTileTitle"
+                            android:text="@string/action_manage_courts" />
+
+                        <TextView
+                            style="@style/Widget.SportMate.ActionTileSubtitle"
+                            android:text="@string/home_manage_courts_subtitle" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- ===== Backend connection ===== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_lg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/progress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/spacing_sm"
+                    android:indeterminate="true"
+                    app:indicatorSize="16dp"
+                    app:trackThickness="2dp" />
+
+                <TextView
+                    android:id="@+id/backend_status"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textAppearance="@style/TextAppearance.SportMate.Label" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/retry_button"
+                    style="@style/Widget.SportMate.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/action_retry"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
