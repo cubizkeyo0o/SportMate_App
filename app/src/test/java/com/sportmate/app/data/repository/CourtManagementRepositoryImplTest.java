@@ -15,6 +15,8 @@ import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.ManagedCourt;
 import com.sportmate.app.domain.model.ManagedCourtSport;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
+import com.sportmate.app.domain.model.ManagedPricePeriod;
+import com.sportmate.app.domain.model.PricePeriod;
 import com.sportmate.app.domain.model.Weekday;
 import com.sportmate.app.testutil.BlockingCallback;
 import com.sportmate.app.testutil.FakeTokenStorage;
@@ -38,6 +40,7 @@ public class CourtManagementRepositoryImplTest {
     private static final String OTHER_OWNER_ID = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
     private static final String SPORT_ID = "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182";
     private static final String HOUR_ID = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
+    private static final String PERIOD_ID = "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e";
 
     private MockWebServer server;
     private CourtManagementRepositoryImpl repository;
@@ -255,6 +258,73 @@ public class CourtManagementRepositoryImplTest {
         assertEquals("/api/v1/courts/" + COURT_ID + "/sports/" + SPORT_ID, request.getPath());
     }
 
+    // --- Price periods ---
+
+    @Test
+    public void pricePeriodsAreListedAddedUpdatedAndDeletedOnTheSportPath() throws Exception {
+        String path = "/api/v1/courts/" + COURT_ID + "/sports/" + SPORT_ID + "/price-periods";
+        server.enqueue(json(200, "[" + pricePeriod(2, "17:00", "21:00", "160000.00") + "]"));
+        server.enqueue(json(201, pricePeriod(0, "08:00", "10:30", "90000.00")));
+        server.enqueue(json(200, pricePeriod(6, "06:00", "22:00", "180000.00")));
+        server.enqueue(new MockResponse().setResponseCode(204));
+
+        BlockingCallback<List<ManagedPricePeriod>> listed = new BlockingCallback<>();
+        repository.getPricePeriods(COURT_ID, SPORT_ID, listed);
+        ManagedPricePeriod first = listed.await().result().get(0);
+        assertEquals(PERIOD_ID, first.getId());
+        assertEquals(Weekday.TUESDAY, first.getPeriod().getDay());
+        assertEquals("17:00", first.getPeriod().getStartsAt());
+        assertEquals("21:00", first.getPeriod().getEndsAt());
+        assertEquals(new BigDecimal("160000.00"), first.getPeriod().getPricePerHour());
+
+        BlockingCallback<ManagedPricePeriod> added = new BlockingCallback<>();
+        repository.addPricePeriod(COURT_ID, SPORT_ID,
+                new PricePeriod(Weekday.SUNDAY, "08:00", "10:30", new BigDecimal("90000")), added);
+        assertEquals("10:30", added.await().result().getPeriod().getEndsAt());
+
+        BlockingCallback<ManagedPricePeriod> updated = new BlockingCallback<>();
+        repository.updatePricePeriod(COURT_ID, SPORT_ID, PERIOD_ID,
+                new PricePeriod(Weekday.SATURDAY, "06:00", "22:00", new BigDecimal("180000")), updated);
+        assertEquals(Weekday.SATURDAY, updated.await().result().getPeriod().getDay());
+
+        BlockingCallback<Void> deleted = new BlockingCallback<>();
+        repository.deletePricePeriod(COURT_ID, SPORT_ID, PERIOD_ID, deleted);
+        assertNull(deleted.await().result());
+
+        RecordedRequest get = server.takeRequest();
+        assertEquals("GET", get.getMethod());
+        assertEquals(path, get.getPath());
+        RecordedRequest post = server.takeRequest();
+        assertEquals("POST", post.getMethod());
+        assertEquals(path, post.getPath());
+        JsonObject body = body(post);
+        assertEquals(0, body.get("day_of_week").getAsInt());
+        assertEquals("08:00", body.get("starts_at").getAsString());
+        assertEquals("10:30", body.get("ends_at").getAsString());
+        assertEquals(new BigDecimal("90000"), body.get("price_per_hour").getAsBigDecimal());
+        RecordedRequest put = server.takeRequest();
+        assertEquals("PUT", put.getMethod());
+        assertEquals(path + "/" + PERIOD_ID, put.getPath());
+        assertEquals(6, body(put).get("day_of_week").getAsInt());
+        RecordedRequest delete = server.takeRequest();
+        assertEquals("DELETE", delete.getMethod());
+        assertEquals(path + "/" + PERIOD_ID, delete.getPath());
+    }
+
+    @Test
+    public void overlappingPricePeriodIsAValidationErrorOnStartsAt() throws Exception {
+        server.enqueue(problem(400, "{\"title\":\"One or more validation errors occurred.\",\"status\":400,"
+                + "\"errors\":{\"starts_at\":[\"The period overlaps 17:00-21:00 on Tuesday.\"]}}"));
+
+        BlockingCallback<ManagedPricePeriod> callback = new BlockingCallback<>();
+        repository.addPricePeriod(COURT_ID, SPORT_ID,
+                new PricePeriod(Weekday.TUESDAY, "20:00", "22:00", new BigDecimal("1")), callback);
+        AppError error = callback.await().error();
+
+        assertEquals(AppError.Kind.VALIDATION, error.getKind());
+        assertEquals("The period overlaps 17:00-21:00 on Tuesday.", error.getFieldErrors().get("starts_at").get(0));
+    }
+
     // --- Operating hours ---
 
     @Test
@@ -352,6 +422,12 @@ public class CourtManagementRepositoryImplTest {
                 + "\"is_active\":" + sportActive + "},\"price_per_hour\":150000.00,\"currency\":\"VND\","
                 + "\"is_active\":" + active + ",\"created_at_utc\":\"2026-10-01T03:00:00Z\","
                 + "\"updated_at_utc\":\"2026-10-01T03:00:00Z\"}";
+    }
+
+    private static String pricePeriod(int day, String startsAt, String endsAt, String price) {
+        return "{\"id\":\"" + PERIOD_ID + "\",\"day_of_week\":" + day + ",\"starts_at\":\"" + startsAt + "\","
+                + "\"ends_at\":\"" + endsAt + "\",\"price_per_hour\":" + price + ","
+                + "\"created_at_utc\":\"2026-10-01T03:00:00Z\",\"updated_at_utc\":\"2026-10-01T03:00:00Z\"}";
     }
 
     private static String hour(int day, String opensAt, String closesAt) {

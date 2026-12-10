@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 
 /**
  * Immediate client-side checks for court management forms, mirroring the backend's CourtInputRules,
- * CourtSportInputRules and CourtOperatingHourInputRules. The backend stays authoritative (for
+ * CourtSportInputRules, CourtOperatingHourInputRules and the price-period rules. The backend stays authoritative (for
  * example, it alone decides whether a time zone exists or two periods overlap). The limits also
  * appear in the error strings; keep them in sync. Field keys are the backend's snake_case request
  * field names, so client and backend validation errors land on the same inputs.
@@ -32,6 +32,8 @@ public final class CourtManagementInputRules {
     public static final String FIELD_CURRENCY = "currency";
     public static final String FIELD_OPENS_AT = "opens_at";
     public static final String FIELD_CLOSES_AT = "closes_at";
+    public static final String FIELD_STARTS_AT = "starts_at";
+    public static final String FIELD_ENDS_AT = "ends_at";
 
     static final int NAME_MAX_LENGTH = 150;
     static final int DESCRIPTION_MAX_LENGTH = 1000;
@@ -44,6 +46,8 @@ public final class CourtManagementInputRules {
 
     private static final Pattern CURRENCY = Pattern.compile("^[A-Za-z]{3}$");
     private static final Pattern LOCAL_TIME = Pattern.compile("^([01][0-9]|2[0-3]):[0-5][0-9]$");
+    /** Bookings are 30-minute slots, so hours and price periods start and end on :00 or :30. */
+    private static final Pattern SLOT_TIME = Pattern.compile("^([01][0-9]|2[0-3]):(00|30)$");
 
     private CourtManagementInputRules() {
     }
@@ -120,23 +124,54 @@ public final class CourtManagementInputRules {
         return trim(value).toUpperCase(java.util.Locale.ROOT);
     }
 
-    /** Errors for an operating period in court-local {@code "HH:mm"}; empty when it looks valid. */
+    /**
+     * Errors for an operating period in court-local {@code "HH:mm"}, on the hour or half hour;
+     * empty when it looks valid.
+     */
     @NonNull
     public static Map<String, UiText> validatePeriod(@Nullable String opensAt, @Nullable String closesAt) {
         Map<String, UiText> errors = new LinkedHashMap<>();
-        boolean opensValid = LOCAL_TIME.matcher(trim(opensAt)).matches();
-        boolean closesValid = LOCAL_TIME.matcher(trim(closesAt)).matches();
-        if (!opensValid) {
-            errors.put(FIELD_OPENS_AT, UiText.of(R.string.manage_error_time_format));
-        }
-        if (!closesValid) {
-            errors.put(FIELD_CLOSES_AT, UiText.of(R.string.manage_error_time_format));
-        }
-        // "HH:mm" strings compare in time order.
-        if (opensValid && closesValid && trim(opensAt).compareTo(trim(closesAt)) >= 0) {
-            errors.put(FIELD_CLOSES_AT, UiText.of(R.string.manage_error_closes_after_opens));
-        }
+        timeRange(errors, opensAt, closesAt, FIELD_OPENS_AT, FIELD_CLOSES_AT, R.string.manage_error_closes_after_opens);
         return errors;
+    }
+
+    /**
+     * Errors for a price period: court-local start and end on the hour or half hour, start before
+     * end, and an hourly price. Empty when it looks valid.
+     */
+    @NonNull
+    public static Map<String, UiText> validatePricePeriod(
+            @Nullable String startsAt,
+            @Nullable String endsAt,
+            @Nullable String pricePerHour) {
+        Map<String, UiText> errors = new LinkedHashMap<>();
+        timeRange(errors, startsAt, endsAt, FIELD_STARTS_AT, FIELD_ENDS_AT, R.string.manage_error_ends_after_starts);
+        putIfInvalid(errors, FIELD_PRICE, price(pricePerHour));
+        return errors;
+    }
+
+    private static void timeRange(
+            Map<String, UiText> errors,
+            @Nullable String start,
+            @Nullable String end,
+            String startField,
+            String endField,
+            int orderMessage) {
+        boolean startValid = putIfInvalid(errors, startField, slotTime(start));
+        boolean endValid = putIfInvalid(errors, endField, slotTime(end));
+        // "HH:mm" strings compare in time order.
+        if (startValid && endValid && trim(start).compareTo(trim(end)) >= 0) {
+            errors.put(endField, UiText.of(orderMessage));
+        }
+    }
+
+    @Nullable
+    private static UiText slotTime(@Nullable String value) {
+        String trimmed = trim(value);
+        if (!LOCAL_TIME.matcher(trimmed).matches()) {
+            return UiText.of(R.string.manage_error_time_format);
+        }
+        return SLOT_TIME.matcher(trimmed).matches() ? null : UiText.of(R.string.manage_error_time_half_hour);
     }
 
     @NonNull
@@ -178,9 +213,11 @@ public final class CourtManagementInputRules {
         return null;
     }
 
-    private static void putIfInvalid(Map<String, UiText> errors, String field, @Nullable UiText error) {
+    /** @return whether the value was valid (no error was put) */
+    private static boolean putIfInvalid(Map<String, UiText> errors, String field, @Nullable UiText error) {
         if (error != null) {
             errors.put(field, error);
         }
+        return error == null;
     }
 }

@@ -11,6 +11,8 @@ import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.ManagedCourt;
 import com.sportmate.app.domain.model.ManagedCourtSport;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
+import com.sportmate.app.domain.model.ManagedPricePeriod;
+import com.sportmate.app.domain.model.PricePeriod;
 import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.domain.model.Weekday;
 import com.sportmate.app.domain.repository.CourtManagementRepository;
@@ -200,6 +202,54 @@ public final class ControllableCourtManagementRepository implements CourtManagem
         deleteHourCalls++;
         lastHourId = hourId;
         deleteHourCallback = callback;
+        return () -> cancelled++;
+    }
+
+    public int pricePeriodsCalls;
+    public int addPriceCalls;
+    public int updatePriceCalls;
+    public int deletePriceCalls;
+    public String lastPeriodId;
+    public PricePeriod lastPeriod;
+    public ResultCallback<List<ManagedPricePeriod>> pricePeriodsCallback;
+    public ResultCallback<ManagedPricePeriod> priceChangeCallback;
+    public ResultCallback<Void> deletePriceCallback;
+
+    @Override
+    public Cancellable getPricePeriods(String courtId, String sportId, ResultCallback<List<ManagedPricePeriod>> callback) {
+        pricePeriodsCalls++;
+        lastSportId = sportId;
+        pricePeriodsCallback = callback;
+        return () -> cancelled++;
+    }
+
+    @Override
+    public Cancellable addPricePeriod(String courtId, String sportId, PricePeriod period,
+            ResultCallback<ManagedPricePeriod> callback) {
+        addPriceCalls++;
+        lastSportId = sportId;
+        lastPeriod = period;
+        priceChangeCallback = callback;
+        return () -> cancelled++;
+    }
+
+    @Override
+    public Cancellable updatePricePeriod(String courtId, String sportId, String periodId, PricePeriod period,
+            ResultCallback<ManagedPricePeriod> callback) {
+        updatePriceCalls++;
+        lastSportId = sportId;
+        lastPeriodId = periodId;
+        lastPeriod = period;
+        priceChangeCallback = callback;
+        return () -> cancelled++;
+    }
+
+    @Override
+    public Cancellable deletePricePeriod(String courtId, String sportId, String periodId, ResultCallback<Void> callback) {
+        deletePriceCalls++;
+        lastSportId = sportId;
+        lastPeriodId = periodId;
+        deletePriceCallback = callback;
         return () -> cancelled++;
     }
 }

@@ -14,6 +14,7 @@ import com.sportmate.app.domain.model.CourtSport;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.model.Weekday;
 import com.sportmate.app.presentation.common.UiState;
+import com.sportmate.app.testutil.ControllableProfileRepositories;
 import com.sportmate.app.testutil.FakeTokenStorage;
 import com.sportmate.app.testutil.LiveDataTestUtil;
 import com.sportmate.app.testutil.TestNetwork;
@@ -65,7 +66,7 @@ public class CourtsFlowIntegrationTest {
 
     @Test
     public void listThenDetail() throws Exception {
-        CourtsViewModel list = new CourtsViewModel(repository);
+        CourtsViewModel list = new CourtsViewModel(repository, new ControllableProfileRepositories.Sports());
         List<Court> courts = LiveDataTestUtil.await(list.getCourts(), s -> s.getStatus() == UiState.Status.SUCCESS).getData();
         assertEquals(1, courts.size());
         assertEquals("Court A", courts.get(0).getName());
@@ -90,7 +91,7 @@ public class CourtsFlowIntegrationTest {
     public void emptyCatalogueIsTheEmptyState() throws Exception {
         backend.courtsJson = "[]";
 
-        CourtsViewModel list = new CourtsViewModel(repository);
+        CourtsViewModel list = new CourtsViewModel(repository, new ControllableProfileRepositories.Sports());
 
         assertTrue(LiveDataTestUtil.await(list.getCourts(), s -> s.getStatus() == UiState.Status.SUCCESS).getData().isEmpty());
     }

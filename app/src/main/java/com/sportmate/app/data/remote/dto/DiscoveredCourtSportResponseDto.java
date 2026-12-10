@@ -3,6 +3,7 @@ package com.sportmate.app.data.remote.dto;
 import com.google.gson.annotations.SerializedName;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /** Backend {@code DiscoveredCourtSportResponse}: a sport the court offers now, with its hourly price. */
 public final class DiscoveredCourtSportResponseDto {
@@ -20,4 +21,7 @@ public final class DiscoveredCourtSportResponseDto {
     /** Always true in discovery: only offered sports are returned. */
     @SerializedName("is_active")
     public Boolean isActive;
+    /** Weekly prices overriding {@link #pricePerHour}; may be missing from older backends. */
+    @SerializedName("price_periods")
+    public List<PricePeriodResponseDto> pricePeriods;
 }

@@ -4,12 +4,16 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import com.sportmate.app.R;
+import com.sportmate.app.domain.model.CourtSport;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.OperatingHour;
+import com.sportmate.app.domain.model.PricePeriod;
+import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.domain.model.Weekday;
 
 import org.junit.Test;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -55,5 +59,22 @@ public class CourtFormatsTest {
         assertEquals(R.string.court_status_active, CourtFormats.statusLabel(CourtStatus.ACTIVE));
         assertEquals(R.string.court_status_inactive, CourtFormats.statusLabel(CourtStatus.INACTIVE));
         assertEquals(R.string.value_unknown, CourtFormats.statusLabel(CourtStatus.UNKNOWN));
+    }
+
+    @Test
+    public void priceRangeCoversTheDefaultAndEveryPeriod() {
+        Sport tennis = new Sport("s-1", "Tennis", "tennis");
+        BigDecimal[] flat = CourtFormats.priceRange(new CourtSport(
+                "cs-1", tennis, new BigDecimal("100000"), "VND"));
+        assertEquals(0, flat[0].compareTo(flat[1]));
+
+        BigDecimal[] varying = CourtFormats.priceRange(new CourtSport(
+                "cs-1", tennis, new BigDecimal("100000"), "VND", Arrays.asList(
+                        new PricePeriod(Weekday.MONDAY, "06:00", "08:00",
+                                new BigDecimal("80000")),
+                        new PricePeriod(Weekday.FRIDAY, "17:00", "21:00",
+                                new BigDecimal("160000")))));
+        assertEquals(new BigDecimal("80000"), varying[0]);
+        assertEquals(new BigDecimal("160000"), varying[1]);
     }
 }

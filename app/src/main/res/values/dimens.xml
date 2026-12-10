@@ -18,4 +18,12 @@
     <dimen name="icon_badge_size">44dp</dimen>
     <dimen name="icon_badge_large">56dp</dimen>
     <dimen name="icon_badge_small">36dp</dimen>
+
+    <!-- Slot grid -->
+    <dimen name="slot_cell_width">44dp</dimen>
+    <dimen name="slot_cell_height">44dp</dimen>
+    <dimen name="slot_cell_gap">3dp</dimen>
+    <dimen name="slot_court_column_width">104dp</dimen>
+    <dimen name="slot_legend_swatch">14dp</dimen>
+    <dimen name="date_chip_width">56dp</dimen>
 </resources>

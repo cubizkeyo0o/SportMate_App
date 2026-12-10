@@ -10,6 +10,8 @@ import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.ManagedCourt;
 import com.sportmate.app.domain.model.ManagedCourtSport;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
+import com.sportmate.app.domain.model.ManagedPricePeriod;
+import com.sportmate.app.domain.model.PricePeriod;
 import com.sportmate.app.domain.model.Weekday;
 
 import java.math.BigDecimal;
@@ -85,4 +87,23 @@ public interface CourtManagementRepository {
             ResultCallback<ManagedOperatingHour> callback);
 
     Cancellable deleteOperatingHour(String courtId, String hourId, ResultCallback<Void> callback);
+
+    /** Weekly prices of the court's sport, ordered by day (Sunday first) then start time. */
+    Cancellable getPricePeriods(String courtId, String sportId, ResultCallback<List<ManagedPricePeriod>> callback);
+
+    /** Times are court-local {@code "HH:mm"} on the hour or half hour. */
+    Cancellable addPricePeriod(
+            String courtId,
+            String sportId,
+            PricePeriod period,
+            ResultCallback<ManagedPricePeriod> callback);
+
+    Cancellable updatePricePeriod(
+            String courtId,
+            String sportId,
+            String periodId,
+            PricePeriod period,
+            ResultCallback<ManagedPricePeriod> callback);
+
+    Cancellable deletePricePeriod(String courtId, String sportId, String periodId, ResultCallback<Void> callback);
 }

@@ -26,6 +26,7 @@ import com.sportmate.app.presentation.common.SportIcons;
 import com.sportmate.app.presentation.booking.BookCourtViewModel;
 import com.sportmate.app.presentation.common.UiState;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 
@@ -145,8 +146,14 @@ public final class CourtDetailFragment extends Fragment {
             ItemCourtSportBinding row = ItemCourtSportBinding.inflate(inflater, binding.sportsContainer, false);
             row.sportName.setText(sport.getSport().getName());
             row.sportIcon.setImageResource(SportIcons.forSlug(sport.getSport().getSlug()));
-            row.sportPrice.setText(getString(R.string.court_sport_price,
-                    MoneyFormats.amount(sport.getPricePerHour(), sport.getCurrency(), locale), sport.getCurrency()));
+            // With price periods the price depends on the time: show the range.
+            BigDecimal[] range = CourtFormats.priceRange(sport);
+            row.sportPrice.setText(range[0].compareTo(range[1]) == 0
+                    ? getString(R.string.court_sport_price,
+                            MoneyFormats.amount(range[0], sport.getCurrency(), locale), sport.getCurrency())
+                    : getString(R.string.court_sport_price_range,
+                            MoneyFormats.amount(range[0], sport.getCurrency(), locale),
+                            MoneyFormats.amount(range[1], sport.getCurrency(), locale), sport.getCurrency()));
             binding.sportsContainer.addView(row.getRoot());
         }
     }

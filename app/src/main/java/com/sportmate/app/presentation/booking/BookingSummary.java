@@ -32,7 +32,8 @@ final class BookingSummary {
             @NonNull String startTime,
             @NonNull String endTime,
             long startsAtUtcMillis,
-            long endsAtUtcMillis) {
+            long endsAtUtcMillis,
+            @NonNull BigDecimal estimatedTotal) {
         this.courtName = courtName;
         this.timeZoneId = timeZoneId;
         this.courtSportId = courtSportId;
@@ -46,6 +47,6 @@ final class BookingSummary {
         this.endsAtUtcMillis = endsAtUtcMillis;
         // Elapsed minutes between the instants, the same basis the backend prices on.
         this.minutes = (endsAtUtcMillis - startsAtUtcMillis) / 60_000L;
-        this.estimatedTotal = BookingFormats.estimate(pricePerHour, minutes);
+        this.estimatedTotal = estimatedTotal;
     }
 }

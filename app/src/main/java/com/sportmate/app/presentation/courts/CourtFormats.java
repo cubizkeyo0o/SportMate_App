@@ -4,10 +4,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 
 import com.sportmate.app.R;
+import com.sportmate.app.domain.model.CourtSport;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.OperatingHour;
+import com.sportmate.app.domain.model.PricePeriod;
 import com.sportmate.app.domain.model.Weekday;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -48,6 +51,21 @@ public final class CourtFormats {
             result.add(new DayHours(entry.getKey(), Collections.unmodifiableList(entry.getValue())));
         }
         return Collections.unmodifiableList(result);
+    }
+
+    /**
+     * The lowest and highest hourly price of a court-sport: its default price and every price
+     * period. Equal when the price never varies.
+     */
+    @NonNull
+    static BigDecimal[] priceRange(@NonNull CourtSport sport) {
+        BigDecimal low = sport.getPricePerHour();
+        BigDecimal high = low;
+        for (PricePeriod period : sport.getPricePeriods()) {
+            low = low.min(period.getPricePerHour());
+            high = high.max(period.getPricePerHour());
+        }
+        return new BigDecimal[] {low, high};
     }
 
     @StringRes

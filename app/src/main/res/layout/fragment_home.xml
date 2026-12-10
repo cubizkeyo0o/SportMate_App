@@ -148,10 +148,41 @@
                 android:text="@string/home_section_quick"
                 android:textAppearance="@style/TextAppearance.SportMate.SectionHeader" />
 
+            <!-- Straight to the slot grid: pick a sport, a day and free slots. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_md"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/book_court_button"
+                    style="@style/Widget.SportMate.ActionTile">
+
+                    <LinearLayout style="@style/Widget.SportMate.ActionTileContent">
+
+                        <ImageView
+                            style="@style/Widget.SportMate.IconBadge"
+                            android:background="@drawable/bg_icon_badge_volt_soft"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_event_available" />
+
+                        <TextView
+                            style="@style/Widget.SportMate.ActionTileTitle"
+                            android:text="@string/action_book_court" />
+
+                        <TextView
+                            style="@style/Widget.SportMate.ActionTileSubtitle"
+                            android:text="@string/home_book_court_subtitle" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:baselineAligned="false"
                 android:orientation="horizontal">
 

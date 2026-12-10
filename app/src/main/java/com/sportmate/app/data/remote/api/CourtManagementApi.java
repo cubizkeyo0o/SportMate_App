@@ -6,6 +6,8 @@ import com.sportmate.app.data.remote.dto.ManagedCourtResponseDto;
 import com.sportmate.app.data.remote.dto.ManagedCourtSportResponseDto;
 import com.sportmate.app.data.remote.dto.ManagedOperatingHourResponseDto;
 import com.sportmate.app.data.remote.dto.OperatingHourRequestDto;
+import com.sportmate.app.data.remote.dto.PricePeriodRequestDto;
+import com.sportmate.app.data.remote.dto.PricePeriodResponseDto;
 import com.sportmate.app.data.remote.dto.SaveCourtRequestDto;
 
 import java.util.List;
@@ -81,4 +83,27 @@ public interface CourtManagementApi {
     /** 204. */
     @DELETE("api/v1/courts/{courtId}/operating-hours/{id}")
     Call<Void> deleteOperatingHour(@Path("courtId") String courtId, @Path("id") String id);
+
+    /** Weekly prices of one court sport, ordered by day then start time. */
+    @GET("api/v1/courts/{courtId}/sports/{sportId}/price-periods")
+    Call<List<PricePeriodResponseDto>> getPricePeriods(@Path("courtId") String courtId, @Path("sportId") String sportId);
+
+    @POST("api/v1/courts/{courtId}/sports/{sportId}/price-periods")
+    Call<PricePeriodResponseDto> addPricePeriod(
+            @Path("courtId") String courtId,
+            @Path("sportId") String sportId,
+            @Body PricePeriodRequestDto request);
+
+    @PUT("api/v1/courts/{courtId}/sports/{sportId}/price-periods/{id}")
+    Call<PricePeriodResponseDto> updatePricePeriod(
+            @Path("courtId") String courtId,
+            @Path("sportId") String sportId,
+            @Path("id") String id,
+            @Body PricePeriodRequestDto request);
+
+    @DELETE("api/v1/courts/{courtId}/sports/{sportId}/price-periods/{id}")
+    Call<Void> deletePricePeriod(
+            @Path("courtId") String courtId,
+            @Path("sportId") String sportId,
+            @Path("id") String id);
 }

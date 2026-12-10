@@ -3,6 +3,7 @@ package com.sportmate.app.testutil;
 import com.sportmate.app.domain.common.Cancellable;
 import com.sportmate.app.domain.common.ResultCallback;
 import com.sportmate.app.domain.model.Court;
+import com.sportmate.app.domain.model.CourtAvailability;
 import com.sportmate.app.domain.model.CourtSport;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.OperatingHour;
@@ -27,6 +28,11 @@ public final class ControllableCourtDiscoveryRepository implements CourtDiscover
     public ResultCallback<Court> courtCallback;
     public ResultCallback<List<CourtSport>> sportsCallback;
     public ResultCallback<List<OperatingHour>> hoursCallback;
+    public int courtsForSportCalls;
+    public int availabilityCalls;
+    public String lastSportId;
+    public String lastDate;
+    public ResultCallback<CourtAvailability> availabilityCallback;
 
     public static Court court(String id, String name) {
         return new Court(id, name, null, "12 Tran Hung Dao", "Hanoi",
@@ -61,6 +67,23 @@ public final class ControllableCourtDiscoveryRepository implements CourtDiscover
         hoursCalls++;
         lastCourtId = courtId;
         hoursCallback = callback;
+        return () -> cancelled++;
+    }
+
+    @Override
+    public Cancellable getCourtsForSport(String sportId, ResultCallback<List<Court>> callback) {
+        courtsForSportCalls++;
+        lastSportId = sportId;
+        courtsCallback = callback;
+        return () -> cancelled++;
+    }
+
+    @Override
+    public Cancellable getAvailability(String sportId, String date, ResultCallback<CourtAvailability> callback) {
+        availabilityCalls++;
+        lastSportId = sportId;
+        lastDate = date;
+        availabilityCallback = callback;
         return () -> cancelled++;
     }
 }

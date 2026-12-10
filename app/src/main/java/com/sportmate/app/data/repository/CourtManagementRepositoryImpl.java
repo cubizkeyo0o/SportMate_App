@@ -6,6 +6,7 @@ import com.sportmate.app.data.remote.ApiCallExecutor;
 import com.sportmate.app.data.remote.api.CourtManagementApi;
 import com.sportmate.app.data.remote.dto.CourtSportRequestDto;
 import com.sportmate.app.data.remote.dto.OperatingHourRequestDto;
+import com.sportmate.app.data.remote.dto.PricePeriodRequestDto;
 import com.sportmate.app.data.remote.dto.SaveCourtRequestDto;
 import com.sportmate.app.data.remote.mapper.DtoMapper;
 import com.sportmate.app.domain.common.Cancellable;
@@ -16,6 +17,8 @@ import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.ManagedCourt;
 import com.sportmate.app.domain.model.ManagedCourtSport;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
+import com.sportmate.app.domain.model.ManagedPricePeriod;
+import com.sportmate.app.domain.model.PricePeriod;
 import com.sportmate.app.domain.model.Weekday;
 import com.sportmate.app.domain.repository.CourtManagementRepository;
 
@@ -147,5 +150,40 @@ public final class CourtManagementRepositoryImpl implements CourtManagementRepos
                 details.getLongitude(),
                 details.getTimeZoneId(),
                 status);
+    }
+
+    @Override
+    public Cancellable getPricePeriods(
+            String courtId, String sportId, ResultCallback<List<ManagedPricePeriod>> callback) {
+        return executor.execute(api.getPricePeriods(courtId, sportId), DtoMapper::toManagedPricePeriods, callback);
+    }
+
+    @Override
+    public Cancellable addPricePeriod(
+            String courtId, String sportId, PricePeriod period, ResultCallback<ManagedPricePeriod> callback) {
+        return executor.execute(api.addPricePeriod(courtId, sportId, toRequest(period)),
+                DtoMapper::toManagedPricePeriod, callback);
+    }
+
+    @Override
+    public Cancellable updatePricePeriod(
+            String courtId,
+            String sportId,
+            String periodId,
+            PricePeriod period,
+            ResultCallback<ManagedPricePeriod> callback) {
+        return executor.execute(api.updatePricePeriod(courtId, sportId, periodId, toRequest(period)),
+                DtoMapper::toManagedPricePeriod, callback);
+    }
+
+    @Override
+    public Cancellable deletePricePeriod(
+            String courtId, String sportId, String periodId, ResultCallback<Void> callback) {
+        return executor.executeNoContent(api.deletePricePeriod(courtId, sportId, periodId), callback);
+    }
+
+    private static PricePeriodRequestDto toRequest(PricePeriod period) {
+        return new PricePeriodRequestDto(
+                period.getDay().ordinal(), period.getStartsAt(), period.getEndsAt(), period.getPricePerHour());
     }
 }

@@ -17,10 +17,12 @@ import com.sportmate.app.presentation.common.SportIcons;
 
 import java.util.Locale;
 
-/** A court's configured sports, offered or not; tapping one edits it. */
+/** A court's configured sports, offered or not; tapping one edits it, its button opens its prices by time. */
 final class ManagedCourtSportsAdapter extends ListAdapter<ManagedCourtSport, ManagedCourtSportsAdapter.ViewHolder> {
     interface Listener {
         void onSportSelected(ManagedCourtSport sport);
+
+        void onPricePeriodsSelected(ManagedCourtSport sport);
     }
 
     private static final DiffUtil.ItemCallback<ManagedCourtSport> DIFF = new DiffUtil.ItemCallback<ManagedCourtSport>() {
@@ -71,10 +73,16 @@ final class ManagedCourtSportsAdapter extends ListAdapter<ManagedCourtSport, Man
         binding.sportState.setText(stateLabel(sport));
         binding.sportPrice.setText(context.getString(R.string.court_sport_price,
                 MoneyFormats.amount(sport.getPricePerHour(), sport.getCurrency(), locale), sport.getCurrency()));
-        binding.getRoot().setEnabled(actionsEnabled);
-        binding.getRoot().setOnClickListener(v -> {
+        binding.sportRow.setEnabled(actionsEnabled);
+        binding.sportRow.setOnClickListener(v -> {
             if (actionsEnabled) {
                 listener.onSportSelected(sport);
+            }
+        });
+        binding.pricePeriodsButton.setEnabled(actionsEnabled);
+        binding.pricePeriodsButton.setOnClickListener(v -> {
+            if (actionsEnabled) {
+                listener.onPricePeriodsSelected(sport);
             }
         });
     }

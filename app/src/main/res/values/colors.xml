@@ -35,6 +35,10 @@
     <color name="sm_orange_container">#FFE4D1</color>
     <color name="sm_on_orange_container">#5A2500</color>
 
+    <!-- Slot grid: free cells are surface, selected cells court green -->
+    <color name="sm_slot_booked">#F08A5D</color>
+    <color name="sm_slot_unavailable">#D3DBD6</color>
+
     <color name="sm_error">#BA1A1A</color>
     <color name="sm_error_container">#FFDAD6</color>
     <color name="sm_on_error_container">#410002</color>

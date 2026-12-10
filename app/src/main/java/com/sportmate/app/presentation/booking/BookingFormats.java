@@ -6,8 +6,6 @@ import androidx.annotation.StringRes;
 import com.sportmate.app.R;
 import com.sportmate.app.domain.model.BookingStatus;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -17,20 +15,7 @@ import java.util.TimeZone;
 
 /** Display helpers for bookings (also used by court management). */
 public final class BookingFormats {
-    private static final BigDecimal MINUTES_PER_HOUR = BigDecimal.valueOf(60);
-
     private BookingFormats() {
-    }
-
-    /**
-     * An estimate of the booking price using the backend's documented rule (price per hour times
-     * minutes / 60, rounded to 2 decimals with halves away from zero). Only a preview: the backend
-     * calculates the real total when the booking is created.
-     */
-    @NonNull
-    static BigDecimal estimate(@NonNull BigDecimal pricePerHour, long minutes) {
-        // Prices are never negative, so HALF_UP is "away from zero".
-        return pricePerHour.multiply(BigDecimal.valueOf(minutes)).divide(MINUTES_PER_HOUR, 2, RoundingMode.HALF_UP);
     }
 
     /** A court-local {@code "yyyy-MM-dd"} as a readable date, e.g. "Monday, October 5, 2026". */

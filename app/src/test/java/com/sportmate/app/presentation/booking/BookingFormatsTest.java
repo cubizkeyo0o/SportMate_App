@@ -9,7 +9,6 @@ import com.sportmate.app.presentation.common.UiText;
 
 import org.junit.Test;
 
-import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.util.Collections;
 import java.util.Locale;
@@ -18,16 +17,6 @@ import java.util.TimeZone;
 /** Booking formatting and error texts. */
 public class BookingFormatsTest {
     private static final long START_UTC = 4_094_852_400_000L; // 2099-10-05T03:00:00Z
-
-    @Test
-    public void estimateFollowsTheBackendRule() {
-        assertEquals(new BigDecimal("225000.00"), BookingFormats.estimate(new BigDecimal("150000.00"), 90));
-        assertEquals(new BigDecimal("300000.00"), BookingFormats.estimate(new BigDecimal("150000"), 120));
-        assertEquals(new BigDecimal("0.00"), BookingFormats.estimate(BigDecimal.ZERO, 60));
-        // Rounded to 2 decimals with halves away from zero: 0.30 * 5 / 60 = 0.025.
-        assertEquals(new BigDecimal("0.03"), BookingFormats.estimate(new BigDecimal("0.30"), 5));
-        assertEquals(new BigDecimal("16.67"), BookingFormats.estimate(new BigDecimal("10.00"), 100));
-    }
 
     @Test
     public void plainDatesNeverShiftWithThePhoneZone() {

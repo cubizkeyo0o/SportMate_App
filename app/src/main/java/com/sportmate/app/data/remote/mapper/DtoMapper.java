@@ -5,6 +5,7 @@ import androidx.annotation.Nullable;
 
 import com.sportmate.app.data.remote.UtcTimestamps;
 import com.sportmate.app.data.remote.dto.BookingResponseDto;
+import com.sportmate.app.data.remote.dto.CourtAvailabilityResponseDto;
 import com.sportmate.app.data.remote.dto.CourtOwnerResponseDto;
 import com.sportmate.app.data.remote.dto.ManagedCourtResponseDto;
 import com.sportmate.app.data.remote.dto.ManagedCourtSportResponseDto;
@@ -12,6 +13,7 @@ import com.sportmate.app.data.remote.dto.ManagedOperatingHourResponseDto;
 import com.sportmate.app.data.remote.dto.PlayRequestPageResponseDto;
 import com.sportmate.app.data.remote.dto.PlayRequestParticipantResponseDto;
 import com.sportmate.app.data.remote.dto.PlayRequestResponseDto;
+import com.sportmate.app.data.remote.dto.PricePeriodResponseDto;
 import com.sportmate.app.data.remote.dto.DiscoveredCourtResponseDto;
 import com.sportmate.app.data.remote.dto.DiscoveredCourtSportResponseDto;
 import com.sportmate.app.data.remote.dto.DiscoveredOperatingHourResponseDto;
@@ -22,19 +24,25 @@ import com.sportmate.app.data.remote.dto.UserSportProfileResponseDto;
 import com.sportmate.app.domain.model.Booking;
 import com.sportmate.app.domain.model.BookingStatus;
 import com.sportmate.app.domain.model.Court;
+import com.sportmate.app.domain.model.CourtAvailability;
 import com.sportmate.app.domain.model.CourtOwner;
+import com.sportmate.app.domain.model.CourtSlots;
 import com.sportmate.app.domain.model.CourtSport;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.ManagedCourt;
 import com.sportmate.app.domain.model.ManagedCourtSport;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
+import com.sportmate.app.domain.model.ManagedPricePeriod;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.model.ParticipantStatus;
 import com.sportmate.app.domain.model.PlayRequest;
 import com.sportmate.app.domain.model.PlayRequestPage;
 import com.sportmate.app.domain.model.PlayRequestParticipant;
 import com.sportmate.app.domain.model.PlayRequestStatus;
+import com.sportmate.app.domain.model.PricePeriod;
 import com.sportmate.app.domain.model.SkillLevel;
+import com.sportmate.app.domain.model.Slot;
+import com.sportmate.app.domain.model.SlotStatus;
 import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.domain.model.User;
 import com.sportmate.app.domain.model.UserSportProfile;
@@ -280,13 +288,90 @@ public final class DtoMapper {
             if (dto == null || dto.pricePerHour == null) {
                 throw new IllegalStateException("court sport is incomplete");
             }
+            List<PricePeriod> periods = new ArrayList<>();
+            if (dto.pricePeriods != null) {
+                for (PricePeriodResponseDto period : dto.pricePeriods) {
+                    periods.add(toPricePeriod(period));
+                }
+            }
             sports.add(new CourtSport(
                     required(dto.courtSportId, "court_sport_id"),
                     toSport(dto.sport),
                     dto.pricePerHour,
-                    required(dto.currency, "currency")));
+                    required(dto.currency, "currency"),
+                    Collections.unmodifiableList(periods)));
         }
         return Collections.unmodifiableList(sports);
+    }
+
+    @NonNull
+    public static PricePeriod toPricePeriod(@Nullable PricePeriodResponseDto dto) {
+        if (dto == null || dto.dayOfWeek == null || dto.pricePerHour == null) {
+            throw new IllegalStateException("price period is incomplete");
+        }
+        return new PricePeriod(
+                toWeekday(dto.dayOfWeek),
+                localTime(dto.startsAt, "starts_at"),
+                localTime(dto.endsAt, "ends_at"),
+                dto.pricePerHour);
+    }
+
+    @NonNull
+    public static ManagedPricePeriod toManagedPricePeriod(@Nullable PricePeriodResponseDto dto) {
+        return new ManagedPricePeriod(required(dto == null ? null : dto.id, "id"), toPricePeriod(dto));
+    }
+
+    @NonNull
+    public static List<ManagedPricePeriod> toManagedPricePeriods(@NonNull List<PricePeriodResponseDto> dtos) {
+        List<ManagedPricePeriod> periods = new ArrayList<>(dtos.size());
+        for (PricePeriodResponseDto dto : dtos) {
+            periods.add(toManagedPricePeriod(dto));
+        }
+        return Collections.unmodifiableList(periods);
+    }
+
+    @NonNull
+    public static CourtAvailability toCourtAvailability(@Nullable CourtAvailabilityResponseDto dto) {
+        if (dto == null || dto.slotMinutes == null || dto.courts == null) {
+            throw new IllegalStateException("availability is incomplete");
+        }
+        List<CourtSlots> courts = new ArrayList<>(dto.courts.size());
+        for (CourtAvailabilityResponseDto.CourtSlots item : dto.courts) {
+            if (item == null || item.slots == null) {
+                throw new IllegalStateException("court slots are incomplete");
+            }
+            List<Slot> slots = new ArrayList<>(item.slots.size());
+            for (CourtAvailabilityResponseDto.SlotDto slot : item.slots) {
+                if (slot == null || slot.pricePerHour == null) {
+                    throw new IllegalStateException("slot is incomplete");
+                }
+                slots.add(new Slot(
+                        localTime(slot.startsAt, "starts_at"),
+                        localTime(slot.endsAt, "ends_at"),
+                        UtcTimestamps.parse(slot.startsAtUtc),
+                        UtcTimestamps.parse(slot.endsAtUtc),
+                        toSlotStatus(slot.status),
+                        slot.pricePerHour));
+            }
+            courts.add(new CourtSlots(
+                    toCourt(item.court),
+                    required(item.courtSportId, "court_sport_id"),
+                    required(item.currency, "currency"),
+                    Collections.unmodifiableList(slots)));
+        }
+        return new CourtAvailability(
+                required(dto.date, "date"),
+                toSport(dto.sport),
+                dto.slotMinutes,
+                Collections.unmodifiableList(courts));
+    }
+
+    @NonNull
+    private static SlotStatus toSlotStatus(@Nullable String value) {
+        if ("free".equals(value)) return SlotStatus.FREE;
+        if ("booked".equals(value)) return SlotStatus.BOOKED;
+        if ("unavailable".equals(value)) return SlotStatus.UNAVAILABLE;
+        return SlotStatus.UNKNOWN;
     }
 
     @NonNull

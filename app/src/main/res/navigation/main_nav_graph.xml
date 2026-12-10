@@ -17,6 +17,15 @@
         <action
             android:id="@+id/action_home_to_courts"
             app:destination="@id/courtsFragment" />
+        <!-- Book court: the courts list in booking mode; picking a court opens its slot grid. -->
+        <action
+            android:id="@+id/action_home_to_book_court"
+            app:destination="@id/courtsFragment">
+            <argument
+                android:name="bookingMode"
+                android:defaultValue="true"
+                app:argType="boolean" />
+        </action>
         <action
             android:id="@+id/action_home_to_my_bookings"
             app:destination="@id/myBookingsFragment" />
@@ -38,9 +47,17 @@
         android:id="@+id/courtsFragment"
         android:name="com.sportmate.app.presentation.courts.CourtsFragment"
         android:label="@string/courts_title">
+        <!-- In booking mode a tapped court opens its slot grid instead of its details. -->
+        <argument
+            android:name="bookingMode"
+            android:defaultValue="false"
+            app:argType="boolean" />
         <action
             android:id="@+id/action_courts_to_court_detail"
             app:destination="@id/courtDetailFragment" />
+        <action
+            android:id="@+id/action_courts_to_book_court"
+            app:destination="@id/bookCourtFragment" />
     </fragment>
 
     <!-- Loads the court itself from its id; the court object is not passed along. -->
@@ -56,14 +73,22 @@
             app:destination="@id/bookCourtFragment" />
     </fragment>
 
-    <!-- Booking. Screens receive ids and court-local values only; each loads its own data. -->
+    <!-- Booking. Screens receive ids and court-local values only; each loads its own data.
+         The slot grid opens for one court, from the Book court list or from the court's details. -->
     <fragment
         android:id="@+id/bookCourtFragment"
         android:name="com.sportmate.app.presentation.booking.BookCourtFragment"
         android:label="@string/book_court_title">
         <argument
             android:name="courtId"
-            app:argType="string" />
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+        <argument
+            android:name="sportId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
         <action
             android:id="@+id/action_book_court_to_summary"
             app:destination="@id/bookingSummaryFragment" />
@@ -88,12 +113,14 @@
         <argument
             android:name="endTime"
             app:argType="string" />
-        <!-- The summary and time selection are removed once the booking exists, so Back cannot
-             lead to creating it again. Back from the booking returns to the court. -->
+        <!-- The summary and the slot grid are removed once the booking exists, so Back cannot
+             lead to creating it again. Back from the booking returns to where booking started
+             (the court, or Home). -->
         <action
             android:id="@+id/action_summary_to_booking_detail"
             app:destination="@id/bookingDetailFragment"
-            app:popUpTo="@id/courtDetailFragment" />
+            app:popUpTo="@id/bookCourtFragment"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment
@@ -180,6 +207,31 @@
         <action
             android:id="@+id/action_manage_court_to_court_bookings"
             app:destination="@id/courtBookingsFragment" />
+        <action
+            android:id="@+id/action_manage_court_to_price_periods"
+            app:destination="@id/pricePeriodsFragment" />
+    </fragment>
+
+    <!-- Prices by time of one court-sport. Name, default price and currency are display only. -->
+    <fragment
+        android:id="@+id/pricePeriodsFragment"
+        android:name="com.sportmate.app.presentation.management.PricePeriodsFragment"
+        android:label="@string/manage_price_periods_title">
+        <argument
+            android:name="courtId"
+            app:argType="string" />
+        <argument
+            android:name="sportId"
+            app:argType="string" />
+        <argument
+            android:name="sportName"
+            app:argType="string" />
+        <argument
+            android:name="defaultPrice"
+            app:argType="string" />
+        <argument
+            android:name="currency"
+            app:argType="string" />
     </fragment>
 
     <!-- Without a court id the form creates a court (Admin); with one it edits that court. -->

@@ -85,7 +85,13 @@ public class CourtManagementInputRulesTest {
     @Test
     public void periodNeedsHhMmTimesAndClosesAfterOpens() {
         assertTrue(CourtManagementInputRules.validatePeriod("06:00", "12:00").isEmpty());
-        assertTrue(CourtManagementInputRules.validatePeriod("00:00", "23:59").isEmpty());
+        assertTrue(CourtManagementInputRules.validatePeriod("00:00", "23:30").isEmpty());
+        assertTrue(CourtManagementInputRules.validatePeriod("06:30", "21:30").isEmpty());
+
+        // Bookings are 30-minute slots: times must be on the hour or half hour.
+        Map<String, UiText> offSlot = CourtManagementInputRules.validatePeriod("06:15", "23:59");
+        assertEquals(UiText.of(R.string.manage_error_time_half_hour), offSlot.get(CourtManagementInputRules.FIELD_OPENS_AT));
+        assertEquals(UiText.of(R.string.manage_error_time_half_hour), offSlot.get(CourtManagementInputRules.FIELD_CLOSES_AT));
 
         Map<String, UiText> badFormat = CourtManagementInputRules.validatePeriod("6:00", "24:00");
         assertEquals(UiText.of(R.string.manage_error_time_format), badFormat.get(CourtManagementInputRules.FIELD_OPENS_AT));
@@ -95,6 +101,27 @@ public class CourtManagementInputRulesTest {
                 CourtManagementInputRules.validatePeriod("12:00", "12:00").get(CourtManagementInputRules.FIELD_CLOSES_AT));
         assertEquals(UiText.of(R.string.manage_error_closes_after_opens),
                 CourtManagementInputRules.validatePeriod("22:00", "06:00").get(CourtManagementInputRules.FIELD_CLOSES_AT));
+    }
+
+    @Test
+    public void pricePeriodNeedsSlotTimesInOrderAndAPrice() {
+        assertTrue(CourtManagementInputRules.validatePricePeriod("17:00", "21:30", "160000").isEmpty());
+
+        Map<String, UiText> errors = CourtManagementInputRules.validatePricePeriod("17:10", "17:00", "-1");
+        assertEquals(UiText.of(R.string.manage_error_time_half_hour), errors.get(CourtManagementInputRules.FIELD_STARTS_AT));
+        assertEquals(UiText.of(R.string.manage_error_price), errors.get(CourtManagementInputRules.FIELD_PRICE));
+        // With an invalid start the order is not checked.
+        assertEquals(null, errors.get(CourtManagementInputRules.FIELD_ENDS_AT));
+
+        assertEquals(UiText.of(R.string.manage_error_ends_after_starts),
+                CourtManagementInputRules.validatePricePeriod("21:00", "17:00", "1")
+                        .get(CourtManagementInputRules.FIELD_ENDS_AT));
+        assertEquals(UiText.of(R.string.manage_error_time_format),
+                CourtManagementInputRules.validatePricePeriod("", "17:00", "1")
+                        .get(CourtManagementInputRules.FIELD_STARTS_AT));
+        assertEquals(UiText.of(R.string.manage_error_price),
+                CourtManagementInputRules.validatePricePeriod("08:00", "09:00", "1.001")
+                        .get(CourtManagementInputRules.FIELD_PRICE));
     }
 
     private static Map<String, UiText> validate(String name, String description, String address, String city,

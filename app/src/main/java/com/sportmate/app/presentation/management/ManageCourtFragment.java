@@ -196,6 +196,21 @@ public final class ManageCourtFragment extends Fragment
 
     // --- Sports ---
 
+    @Override
+    public void onPricePeriodsSelected(ManagedCourtSport sport) {
+        ManagedCourt court = currentCourt();
+        if (court == null) {
+            return;
+        }
+        Bundle args = new Bundle();
+        args.putString(PricePeriodsViewModel.ARG_COURT_ID, court.getId());
+        args.putString(PricePeriodsViewModel.ARG_SPORT_ID, sport.getSport().getId());
+        args.putString(PricePeriodsViewModel.ARG_SPORT_NAME, sport.getSport().getName());
+        args.putString(PricePeriodsViewModel.ARG_DEFAULT_PRICE, sport.getPricePerHour().toPlainString());
+        args.putString(PricePeriodsViewModel.ARG_CURRENCY, sport.getCurrency());
+        NavHostFragment.findNavController(this).navigate(R.id.action_manage_court_to_price_periods, args);
+    }
+
     private void showAddSportDialog() {
         List<Sport> addable = viewModel.getAddableSports().getValue();
         if (addable == null || addable.isEmpty()) {

@@ -11,7 +11,9 @@ import androidx.lifecycle.SavedStateHandle;
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.BookingStatus;
 import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.PricePeriod;
 import com.sportmate.app.domain.model.Sport;
+import com.sportmate.app.domain.model.Weekday;
 import com.sportmate.app.presentation.common.Event;
 import com.sportmate.app.presentation.common.UiState;
 import com.sportmate.app.testutil.ControllableBookingRepository;
@@ -57,6 +59,20 @@ public class BookingSummaryViewModelTest {
         assertEquals(START_UTC + 90 * 60_000L, summary.endsAtUtcMillis);
         assertEquals(90, summary.minutes);
         assertEquals(new BigDecimal("300000.00"), summary.estimatedTotal);
+    }
+
+    @Test
+    public void estimatePricesEachSlotByItsPricePeriod() {
+        // 2099-10-05 is a Monday; 10:30-12:00 costs 300000 per hour, the rest the default 200000.
+        viewModel = viewModelFor("cs-3");
+        courts.courtCallback.onSuccess(ControllableCourtDiscoveryRepository.court("c-1", "Court A"));
+        courts.sportsCallback.onSuccess(Collections.singletonList(new CourtSport("cs-3",
+                new Sport("s-2", "Tennis", "tennis"), new BigDecimal("200000"), "VND",
+                Arrays.asList(new PricePeriod(Weekday.MONDAY, "10:30", "12:00", new BigDecimal("300000")),
+                        new PricePeriod(Weekday.TUESDAY, "10:00", "12:00", new BigDecimal("900000"))))));
+
+        // 10:00-10:30 at 200000/h + 10:30-11:30 at 300000/h = 100000 + 300000.
+        assertEquals(new BigDecimal("400000.00"), viewModel.getSummary().getValue().getData().estimatedTotal);
     }
 
     @Test

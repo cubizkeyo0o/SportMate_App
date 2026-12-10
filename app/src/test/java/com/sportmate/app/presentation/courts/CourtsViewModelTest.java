@@ -1,15 +1,18 @@
 package com.sportmate.app.presentation.courts;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 
 import com.sportmate.app.domain.common.AppError;
+import com.sportmate.app.domain.common.ResultCallback;
 import com.sportmate.app.domain.model.Court;
 import com.sportmate.app.presentation.common.UiState;
 import com.sportmate.app.testutil.ControllableCourtDiscoveryRepository;
+import com.sportmate.app.testutil.ControllableProfileRepositories;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -24,11 +27,12 @@ public class CourtsViewModelTest {
     public InstantTaskExecutorRule instantTaskExecutorRule = new InstantTaskExecutorRule();
 
     private final ControllableCourtDiscoveryRepository repository = new ControllableCourtDiscoveryRepository();
+    private final ControllableProfileRepositories.Sports sports = new ControllableProfileRepositories.Sports();
     private CourtsViewModel viewModel;
 
     @Before
     public void setUp() {
-        viewModel = new CourtsViewModel(repository);
+        viewModel = new CourtsViewModel(repository, sports);
     }
 
     @Test
@@ -79,10 +83,53 @@ public class CourtsViewModelTest {
     }
 
     @Test
-    public void clearingCancelsPendingLoad() {
+    public void clearingCancelsPendingLoads() {
         viewModel.onCleared();
 
         assertEquals(1, repository.cancelled);
+        assertEquals(1, sports.cancelled);
+    }
+
+    @Test
+    public void sportsAreOfferedAsFiltersAndAFailureLeavesNoFilter() {
+        assertTrue(viewModel.getSports().getValue().isEmpty());
+        sports.callback.onSuccess(Collections.singletonList(ControllableProfileRepositories.sport("s-1", "Tennis")));
+        assertEquals(1, viewModel.getSports().getValue().size());
+
+        CourtsViewModel other = new CourtsViewModel(repository, sports);
+        sports.callback.onError(AppError.of(AppError.Kind.NETWORK));
+        assertTrue(other.getSports().getValue().isEmpty());
+    }
+
+    @Test
+    public void filteringBySportLoadsOnlyItsCourtsAndAllShowsEveryCourt() {
+        assertNull(viewModel.getSportFilter().getValue());
+
+        viewModel.selectSport("s-1");
+
+        assertEquals("s-1", viewModel.getSportFilter().getValue());
+        assertEquals(1, repository.courtsForSportCalls);
+        assertEquals("s-1", repository.lastSportId);
+        assertEquals(UiState.Status.LOADING, status());
+        // The unfiltered request still running is cancelled.
+        assertEquals(1, repository.cancelled);
+
+        viewModel.selectSport("s-1");
+        assertEquals(1, repository.courtsForSportCalls);
+
+        viewModel.selectSport(null);
+        assertNull(viewModel.getSportFilter().getValue());
+        assertEquals(2, repository.courtsCalls);
+    }
+
+    @Test
+    public void anOutdatedResponseIsIgnored() {
+        ResultCallback<List<Court>> first = repository.courtsCallback;
+        viewModel.selectSport("s-1");
+
+        first.onSuccess(Collections.singletonList(ControllableCourtDiscoveryRepository.court("c-1", "A")));
+
+        assertEquals(UiState.Status.LOADING, status());
     }
 
     private UiState.Status status() {

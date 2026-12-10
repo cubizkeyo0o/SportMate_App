@@ -5,12 +5,14 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import com.sportmate.app.presentation.booking.BookCourtViewModel;
+import com.sportmate.app.presentation.courts.CourtsFragment;
 import com.sportmate.app.presentation.booking.BookingDetailViewModel;
 import com.sportmate.app.presentation.booking.BookingSummaryViewModel;
 import com.sportmate.app.presentation.courts.CourtDetailViewModel;
 import com.sportmate.app.presentation.management.CourtBookingsViewModel;
 import com.sportmate.app.presentation.management.CourtFormViewModel;
 import com.sportmate.app.presentation.management.ManageCourtViewModel;
+import com.sportmate.app.presentation.management.PricePeriodsViewModel;
 import com.sportmate.app.presentation.playrequest.EditPlayRequestViewModel;
 import com.sportmate.app.presentation.playrequest.PlayRequestDetailViewModel;
 
@@ -91,7 +93,26 @@ public class NavigationGraphTest {
         assertAction(main, "@+id/homeFragment", "@+id/action_home_to_my_bookings", "@id/myBookingsFragment");
         assertAction(main, "@+id/myBookingsFragment", "@+id/action_my_bookings_to_booking_detail", "@id/bookingDetailFragment");
 
-        assertRequiredStrings(destination(main, "@+id/bookCourtFragment"), BookCourtViewModel.ARG_COURT_ID);
+        // Book court opens the courts list in booking mode; a picked court opens its slot grid.
+        assertAction(main, "@+id/homeFragment", "@+id/action_home_to_book_court", "@id/courtsFragment");
+        Element bookingEntry = childAction(destination(main, "@+id/homeFragment"), "@+id/action_home_to_book_court");
+        Element bookingMode = (Element) bookingEntry.getElementsByTagName("argument").item(0);
+        assertEquals(CourtsFragment.ARG_BOOKING_MODE, bookingMode.getAttributeNS(ANDROID, "name"));
+        assertEquals("true", bookingMode.getAttributeNS(ANDROID, "defaultValue"));
+        Element listArgument = (Element) destination(main, "@+id/courtsFragment").getElementsByTagName("argument").item(0);
+        assertEquals(CourtsFragment.ARG_BOOKING_MODE, listArgument.getAttributeNS(ANDROID, "name"));
+        assertEquals("false", listArgument.getAttributeNS(ANDROID, "defaultValue"));
+        assertAction(main, "@+id/courtsFragment", "@+id/action_courts_to_book_court", "@id/bookCourtFragment");
+
+        // Grid arguments stay optional; the app always passes the court.
+        NodeList gridArguments = destination(main, "@+id/bookCourtFragment").getElementsByTagName("argument");
+        assertEquals(2, gridArguments.getLength());
+        String[] optional = {BookCourtViewModel.ARG_COURT_ID, BookCourtViewModel.ARG_SPORT_ID};
+        for (int i = 0; i < gridArguments.getLength(); i++) {
+            Element argument = (Element) gridArguments.item(i);
+            assertEquals(optional[i], argument.getAttributeNS(ANDROID, "name"));
+            assertEquals("true", argument.getAttributeNS(APP, "nullable"));
+        }
         assertRequiredStrings(destination(main, "@+id/bookingSummaryFragment"),
                 BookingSummaryViewModel.ARG_COURT_ID, BookingSummaryViewModel.ARG_COURT_SPORT_ID,
                 BookingSummaryViewModel.ARG_DATE, BookingSummaryViewModel.ARG_START_TIME, BookingSummaryViewModel.ARG_END_TIME);
@@ -137,6 +158,11 @@ public class NavigationGraphTest {
         assertAction(main, "@+id/courtFormFragment", "@+id/action_court_form_to_manage_court", "@id/manageCourtFragment");
 
         assertRequiredStrings(destination(main, "@+id/manageCourtFragment"), ManageCourtViewModel.ARG_COURT_ID);
+        assertAction(main, "@+id/manageCourtFragment", "@+id/action_manage_court_to_price_periods", "@id/pricePeriodsFragment");
+        assertRequiredStrings(destination(main, "@+id/pricePeriodsFragment"),
+                PricePeriodsViewModel.ARG_COURT_ID, PricePeriodsViewModel.ARG_SPORT_ID,
+                PricePeriodsViewModel.ARG_SPORT_NAME, PricePeriodsViewModel.ARG_DEFAULT_PRICE,
+                PricePeriodsViewModel.ARG_CURRENCY);
         assertRequiredStrings(destination(main, "@+id/courtBookingsFragment"),
                 CourtBookingsViewModel.ARG_COURT_ID, CourtBookingsViewModel.ARG_COURT_NAME);
 
@@ -156,9 +182,10 @@ public class NavigationGraphTest {
         Element toDetail = childAction(destination(parse("main_nav_graph.xml"), "@+id/bookingSummaryFragment"),
                 "@+id/action_summary_to_booking_detail");
 
-        // Popping to the court removes Book Court and Summary: Back cannot reach "Confirm booking" again.
-        assertEquals("@id/courtDetailFragment", toDetail.getAttributeNS(APP, "popUpTo"));
-        assertFalse("true".equals(toDetail.getAttributeNS(APP, "popUpToInclusive")));
+        // Popping the slot grid (inclusive) removes the grid and the summary whether booking started
+        // at a court or at Home: Back cannot reach "Confirm booking" again.
+        assertEquals("@id/bookCourtFragment", toDetail.getAttributeNS(APP, "popUpTo"));
+        assertEquals("true", toDetail.getAttributeNS(APP, "popUpToInclusive"));
     }
 
     @Test

@@ -273,6 +273,15 @@
         <item name="android:textAppearance">@style/TextAppearance.SportMate.Value</item>
     </style>
 
+    <!-- Slot-grid legend caption, after its colour swatch -->
+    <style name="Widget.SportMate.SlotLegendLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:layout_marginEnd">@dimen/spacing_md</item>
+        <item name="android:textAppearance">@style/TextAppearance.SportMate.Label</item>
+    </style>
+
     <!-- Status and tag pill; the text comes from code -->
     <style name="Widget.SportMate.Pill" parent="">
         <item name="android:layout_width">wrap_content</item>

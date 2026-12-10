@@ -196,7 +196,8 @@ public final class BookingSummaryViewModel extends ViewModel {
         }
         summary.setValue(UiState.success(new BookingSummary(court.getName(), court.getTimeZoneId(), chosen.getId(),
                 chosen.getSport().getName(), chosen.getPricePerHour(), chosen.getCurrency(), date, startTime, endTime,
-                start, end)));
+                start, end, SlotPricing.estimate(chosen.getPricePerHour(), chosen.getPricePeriods(),
+                        BookingTimes.weekdayOf(date), startTime, endTime))));
     }
 
     private void onFailed(int generation, AppError error) {

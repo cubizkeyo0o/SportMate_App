@@ -44,6 +44,8 @@ public final class HomeFragment extends Fragment {
 
         binding.courtsButton.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_home_to_courts));
+        binding.bookCourtButton.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.action_home_to_book_court));
         binding.findPlayersButton.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_home_to_play_requests));
         binding.myBookingsButton.setOnClickListener(v ->
