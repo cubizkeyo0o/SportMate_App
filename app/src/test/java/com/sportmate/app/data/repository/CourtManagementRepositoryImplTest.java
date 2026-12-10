@@ -13,7 +13,7 @@ import com.sportmate.app.domain.model.CourtDetails;
 import com.sportmate.app.domain.model.CourtOwner;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.ManagedCourt;
-import com.sportmate.app.domain.model.ManagedCourtSport;
+import com.sportmate.app.domain.model.ManagedCourtUnit;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
 import com.sportmate.app.domain.model.ManagedPricePeriod;
 import com.sportmate.app.domain.model.PricePeriod;
@@ -39,6 +39,7 @@ public class CourtManagementRepositoryImplTest {
     private static final String OWNER_ID = "4f1c2d7e-8a8b-4d8e-9d52-2b1f0c1a7e11";
     private static final String OTHER_OWNER_ID = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
     private static final String SPORT_ID = "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182";
+    private static final String UNIT_ID = "8a9b0c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d";
     private static final String HOUR_ID = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
     private static final String PERIOD_ID = "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e";
 
@@ -179,18 +180,20 @@ public class CourtManagementRepositoryImplTest {
         assertEquals("minh@example.com", owners.get(0).getEmail());
     }
 
-    // --- Sports ---
+    // --- Court units ---
 
     @Test
-    public void courtSportsAreMappedWithBothActiveFlags() throws Exception {
-        server.enqueue(json(200, "[" + courtSport(true, false) + "]"));
+    public void courtUnitsAreMappedWithBothActiveFlags() throws Exception {
+        server.enqueue(json(200, "[" + courtUnit(true, false) + "]"));
 
-        BlockingCallback<List<ManagedCourtSport>> callback = new BlockingCallback<>();
-        repository.getCourtSports(COURT_ID, callback);
-        List<ManagedCourtSport> sports = callback.await().result();
+        BlockingCallback<List<ManagedCourtUnit>> callback = new BlockingCallback<>();
+        repository.getCourtUnits(COURT_ID, callback);
+        List<ManagedCourtUnit> sports = callback.await().result();
 
-        assertEquals("/api/v1/courts/" + COURT_ID + "/sports", server.takeRequest().getPath());
-        ManagedCourtSport sport = sports.get(0);
+        assertEquals("/api/v1/courts/" + COURT_ID + "/units", server.takeRequest().getPath());
+        ManagedCourtUnit sport = sports.get(0);
+        assertEquals(UNIT_ID, sport.getId());
+        assertEquals("Court 1", sport.getName());
         assertEquals(SPORT_ID, sport.getSport().getId());
         assertEquals("Badminton", sport.getSport().getName());
         assertTrue(sport.isSportActive());
@@ -200,17 +203,18 @@ public class CourtManagementRepositoryImplTest {
     }
 
     @Test
-    public void addSportSendsSportIdPriceAndCurrency() throws Exception {
-        server.enqueue(json(201, courtSport(true, true)));
+    public void addCourtUnitSendsNameSportIdPriceAndCurrency() throws Exception {
+        server.enqueue(json(201, courtUnit(true, true)));
 
-        BlockingCallback<ManagedCourtSport> callback = new BlockingCallback<>();
-        repository.addCourtSport(COURT_ID, SPORT_ID, new BigDecimal("150000.00"), "VND", callback);
+        BlockingCallback<ManagedCourtUnit> callback = new BlockingCallback<>();
+        repository.addCourtUnit(COURT_ID, "Court 1", SPORT_ID, new BigDecimal("150000.00"), "VND", callback);
         callback.await().result();
 
         RecordedRequest request = server.takeRequest();
         assertEquals("POST", request.getMethod());
-        assertEquals("/api/v1/courts/" + COURT_ID + "/sports", request.getPath());
+        assertEquals("/api/v1/courts/" + COURT_ID + "/units", request.getPath());
         JsonObject body = body(request);
+        assertEquals("Court 1", body.get("name").getAsString());
         assertEquals(SPORT_ID, body.get("sport_id").getAsString());
         assertEquals(new BigDecimal("150000.00"), body.get("price_per_hour").getAsBigDecimal());
         assertEquals("VND", body.get("currency").getAsString());
@@ -218,28 +222,29 @@ public class CourtManagementRepositoryImplTest {
     }
 
     @Test
-    public void addingASportTwiceIsAConflict() throws Exception {
-        server.enqueue(problem(409, "{\"title\":\"This sport is already configured for the court.\",\"status\":409}"));
+    public void aDuplicateCourtNameIsAConflict() throws Exception {
+        server.enqueue(problem(409, "{\"title\":\"This venue already has a court with this name.\",\"status\":409}"));
 
-        BlockingCallback<ManagedCourtSport> callback = new BlockingCallback<>();
-        repository.addCourtSport(COURT_ID, SPORT_ID, BigDecimal.ZERO, "VND", callback);
+        BlockingCallback<ManagedCourtUnit> callback = new BlockingCallback<>();
+        repository.addCourtUnit(COURT_ID, "Court 1", SPORT_ID, BigDecimal.ZERO, "VND", callback);
 
         assertEquals(AppError.Kind.CONFLICT, callback.await().error().getKind());
     }
 
     @Test
-    public void updateSportSendsPriceCurrencyAndActiveToTheSportPath() throws Exception {
-        server.enqueue(json(200, courtSport(true, false)));
+    public void updateCourtUnitSendsNamePriceCurrencyAndActiveToTheUnitPath() throws Exception {
+        server.enqueue(json(200, courtUnit(true, false)));
 
-        BlockingCallback<ManagedCourtSport> callback = new BlockingCallback<>();
-        repository.updateCourtSport(COURT_ID, SPORT_ID, new BigDecimal("99.5"), "USD", false, callback);
+        BlockingCallback<ManagedCourtUnit> callback = new BlockingCallback<>();
+        repository.updateCourtUnit(COURT_ID, UNIT_ID, "Court A", new BigDecimal("99.5"), "USD", false, callback);
         callback.await().result();
 
         RecordedRequest request = server.takeRequest();
         assertEquals("PUT", request.getMethod());
-        assertEquals("/api/v1/courts/" + COURT_ID + "/sports/" + SPORT_ID, request.getPath());
+        assertEquals("/api/v1/courts/" + COURT_ID + "/units/" + UNIT_ID, request.getPath());
         JsonObject body = body(request);
         assertFalse(body.has("sport_id"));
+        assertEquals("Court A", body.get("name").getAsString());
         assertEquals(new BigDecimal("99.5"), body.get("price_per_hour").getAsBigDecimal());
         assertEquals("USD", body.get("currency").getAsString());
         assertFalse(body.get("is_active").getAsBoolean());
@@ -250,26 +255,26 @@ public class CourtManagementRepositoryImplTest {
         server.enqueue(new MockResponse().setResponseCode(204));
 
         BlockingCallback<Void> callback = new BlockingCallback<>();
-        repository.deactivateCourtSport(COURT_ID, SPORT_ID, callback);
+        repository.deactivateCourtUnit(COURT_ID, UNIT_ID, callback);
         assertNull(callback.await().result());
 
         RecordedRequest request = server.takeRequest();
         assertEquals("DELETE", request.getMethod());
-        assertEquals("/api/v1/courts/" + COURT_ID + "/sports/" + SPORT_ID, request.getPath());
+        assertEquals("/api/v1/courts/" + COURT_ID + "/units/" + UNIT_ID, request.getPath());
     }
 
     // --- Price periods ---
 
     @Test
     public void pricePeriodsAreListedAddedUpdatedAndDeletedOnTheSportPath() throws Exception {
-        String path = "/api/v1/courts/" + COURT_ID + "/sports/" + SPORT_ID + "/price-periods";
+        String path = "/api/v1/courts/" + COURT_ID + "/units/" + UNIT_ID + "/price-periods";
         server.enqueue(json(200, "[" + pricePeriod(2, "17:00", "21:00", "160000.00") + "]"));
         server.enqueue(json(201, pricePeriod(0, "08:00", "10:30", "90000.00")));
         server.enqueue(json(200, pricePeriod(6, "06:00", "22:00", "180000.00")));
         server.enqueue(new MockResponse().setResponseCode(204));
 
         BlockingCallback<List<ManagedPricePeriod>> listed = new BlockingCallback<>();
-        repository.getPricePeriods(COURT_ID, SPORT_ID, listed);
+        repository.getPricePeriods(COURT_ID, UNIT_ID, listed);
         ManagedPricePeriod first = listed.await().result().get(0);
         assertEquals(PERIOD_ID, first.getId());
         assertEquals(Weekday.TUESDAY, first.getPeriod().getDay());
@@ -278,17 +283,17 @@ public class CourtManagementRepositoryImplTest {
         assertEquals(new BigDecimal("160000.00"), first.getPeriod().getPricePerHour());
 
         BlockingCallback<ManagedPricePeriod> added = new BlockingCallback<>();
-        repository.addPricePeriod(COURT_ID, SPORT_ID,
+        repository.addPricePeriod(COURT_ID, UNIT_ID,
                 new PricePeriod(Weekday.SUNDAY, "08:00", "10:30", new BigDecimal("90000")), added);
         assertEquals("10:30", added.await().result().getPeriod().getEndsAt());
 
         BlockingCallback<ManagedPricePeriod> updated = new BlockingCallback<>();
-        repository.updatePricePeriod(COURT_ID, SPORT_ID, PERIOD_ID,
+        repository.updatePricePeriod(COURT_ID, UNIT_ID, PERIOD_ID,
                 new PricePeriod(Weekday.SATURDAY, "06:00", "22:00", new BigDecimal("180000")), updated);
         assertEquals(Weekday.SATURDAY, updated.await().result().getPeriod().getDay());
 
         BlockingCallback<Void> deleted = new BlockingCallback<>();
-        repository.deletePricePeriod(COURT_ID, SPORT_ID, PERIOD_ID, deleted);
+        repository.deletePricePeriod(COURT_ID, UNIT_ID, PERIOD_ID, deleted);
         assertNull(deleted.await().result());
 
         RecordedRequest get = server.takeRequest();
@@ -317,7 +322,7 @@ public class CourtManagementRepositoryImplTest {
                 + "\"errors\":{\"starts_at\":[\"The period overlaps 17:00-21:00 on Tuesday.\"]}}"));
 
         BlockingCallback<ManagedPricePeriod> callback = new BlockingCallback<>();
-        repository.addPricePeriod(COURT_ID, SPORT_ID,
+        repository.addPricePeriod(COURT_ID, UNIT_ID,
                 new PricePeriod(Weekday.TUESDAY, "20:00", "22:00", new BigDecimal("1")), callback);
         AppError error = callback.await().error();
 
@@ -417,8 +422,8 @@ public class CourtManagementRepositoryImplTest {
                 + "\"updated_at_utc\":\"2026-10-01T03:00:00Z\"}";
     }
 
-    private static String courtSport(boolean sportActive, boolean active) {
-        return "{\"sport\":{\"id\":\"" + SPORT_ID + "\",\"name\":\"Badminton\",\"slug\":\"badminton\","
+    private static String courtUnit(boolean sportActive, boolean active) {
+        return "{\"id\":\"" + UNIT_ID + "\",\"name\":\"Court 1\",\"sport\":{\"id\":\"" + SPORT_ID + "\",\"name\":\"Badminton\",\"slug\":\"badminton\","
                 + "\"is_active\":" + sportActive + "},\"price_per_hour\":150000.00,\"currency\":\"VND\","
                 + "\"is_active\":" + active + ",\"created_at_utc\":\"2026-10-01T03:00:00Z\","
                 + "\"updated_at_utc\":\"2026-10-01T03:00:00Z\"}";

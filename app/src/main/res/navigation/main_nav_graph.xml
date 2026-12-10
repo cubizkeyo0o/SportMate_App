@@ -102,7 +102,7 @@
             android:name="courtId"
             app:argType="string" />
         <argument
-            android:name="courtSportId"
+            android:name="courtUnitId"
             app:argType="string" />
         <argument
             android:name="date"
@@ -221,10 +221,10 @@
             android:name="courtId"
             app:argType="string" />
         <argument
-            android:name="sportId"
+            android:name="courtUnitId"
             app:argType="string" />
         <argument
-            android:name="sportName"
+            android:name="courtUnitName"
             app:argType="string" />
         <argument
             android:name="defaultPrice"

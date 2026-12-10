@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 
 /**
  * Immediate client-side checks for court management forms, mirroring the backend's CourtInputRules,
- * CourtSportInputRules, CourtOperatingHourInputRules and the price-period rules. The backend stays authoritative (for
+ * CourtUnitInputRules, CourtOperatingHourInputRules and the price-period rules. The backend stays authoritative (for
  * example, it alone decides whether a time zone exists or two periods overlap). The limits also
  * appear in the error strings; keep them in sync. Field keys are the backend's snake_case request
  * field names, so client and backend validation errors land on the same inputs.
@@ -36,6 +36,7 @@ public final class CourtManagementInputRules {
     public static final String FIELD_ENDS_AT = "ends_at";
 
     static final int NAME_MAX_LENGTH = 150;
+    static final int COURT_UNIT_NAME_MAX_LENGTH = 100;
     static final int DESCRIPTION_MAX_LENGTH = 1000;
     static final int ADDRESS_MAX_LENGTH = 300;
     static final int CITY_MAX_LENGTH = 100;
@@ -98,6 +99,13 @@ public final class CourtManagementInputRules {
                 new BigDecimal(trim(latitude)),
                 new BigDecimal(trim(longitude)),
                 trim(timeZoneId));
+    }
+
+    /** A court unit's name, such as "Court 1": required, at most 100 characters once trimmed. */
+    @Nullable
+    public static UiText courtUnitName(@Nullable String value) {
+        return required(value, COURT_UNIT_NAME_MAX_LENGTH,
+                R.string.manage_error_unit_name_required, R.string.manage_error_unit_name_too_long);
     }
 
     /** An hourly price: zero or more, at most 2 decimals. */

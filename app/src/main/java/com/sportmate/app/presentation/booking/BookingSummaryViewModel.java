@@ -11,7 +11,7 @@ import com.sportmate.app.domain.common.Cancellable;
 import com.sportmate.app.domain.common.ResultCallback;
 import com.sportmate.app.domain.model.Booking;
 import com.sportmate.app.domain.model.Court;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.repository.BookingRepository;
 import com.sportmate.app.domain.repository.CourtDiscoveryRepository;
 import com.sportmate.app.presentation.common.Event;
@@ -25,14 +25,14 @@ import javax.inject.Inject;
 import dagger.hilt.android.lifecycle.HiltViewModel;
 
 /**
- * Reviews the chosen booking and creates it. Court, sport and price are reloaded from court
+ * Reviews the chosen booking and creates it. Venue, court unit, sport and price are reloaded from court
  * discovery rather than passed along, so the summary reflects the backend's current data. A booking
  * is created at most once per summary, whatever the user taps or however the screen is recreated.
  */
 @HiltViewModel
 public final class BookingSummaryViewModel extends ViewModel {
     public static final String ARG_COURT_ID = "courtId";
-    public static final String ARG_COURT_SPORT_ID = "courtSportId";
+    public static final String ARG_COURT_UNIT_ID = "courtUnitId";
     public static final String ARG_DATE = "date";
     public static final String ARG_START_TIME = "startTime";
     public static final String ARG_END_TIME = "endTime";
@@ -40,7 +40,7 @@ public final class BookingSummaryViewModel extends ViewModel {
     private final CourtDiscoveryRepository courts;
     private final BookingRepository bookings;
     private final String courtId;
-    private final String courtSportId;
+    private final String courtUnitId;
     private final String date;
     private final String startTime;
     private final String endTime;
@@ -49,10 +49,10 @@ public final class BookingSummaryViewModel extends ViewModel {
     private final MutableLiveData<AppError> createError = new MutableLiveData<>();
     private final MutableLiveData<Event<String>> created = new MutableLiveData<>();
     private Court court;
-    private List<CourtSport> sports;
+    private List<CourtUnit> units;
     private String createdBookingId;
     private Cancellable pendingCourt;
-    private Cancellable pendingSports;
+    private Cancellable pendingUnits;
     private Cancellable pendingCreate;
     private int loadGeneration;
 
@@ -64,7 +64,7 @@ public final class BookingSummaryViewModel extends ViewModel {
         this.courts = courts;
         this.bookings = bookings;
         this.courtId = savedStateHandle.get(ARG_COURT_ID);
-        this.courtSportId = savedStateHandle.get(ARG_COURT_SPORT_ID);
+        this.courtUnitId = savedStateHandle.get(ARG_COURT_UNIT_ID);
         this.date = savedStateHandle.get(ARG_DATE);
         this.startTime = savedStateHandle.get(ARG_START_TIME);
         this.endTime = savedStateHandle.get(ARG_END_TIME);
@@ -106,7 +106,7 @@ public final class BookingSummaryViewModel extends ViewModel {
         BookingSummary data = state.getData();
         submitting.setValue(true);
         createError.setValue(null);
-        pendingCreate = bookings.createBooking(data.courtSportId, data.startsAtUtcMillis, data.endsAtUtcMillis,
+        pendingCreate = bookings.createBooking(data.courtUnitId, data.startsAtUtcMillis, data.endsAtUtcMillis,
                 new ResultCallback<Booking>() {
                     @Override
                     public void onSuccess(Booking booking) {
@@ -131,18 +131,18 @@ public final class BookingSummaryViewModel extends ViewModel {
     @Override
     protected void onCleared() {
         cancel(pendingCourt);
-        cancel(pendingSports);
+        cancel(pendingUnits);
         // An in-flight create is not cancelled: the backend may already have created the booking.
     }
 
     private void load() {
-        if (courtId == null || courtSportId == null || date == null || startTime == null || endTime == null) {
+        if (courtId == null || courtUnitId == null || date == null || startTime == null || endTime == null) {
             summary.setValue(UiState.error(AppError.of(AppError.Kind.NOT_FOUND)));
             return;
         }
         int generation = ++loadGeneration;
         court = null;
-        sports = null;
+        units = null;
         summary.setValue(UiState.loading());
         pendingCourt = courts.getCourt(courtId, new ResultCallback<Court>() {
             @Override
@@ -158,11 +158,11 @@ public final class BookingSummaryViewModel extends ViewModel {
                 onFailed(generation, error);
             }
         });
-        pendingSports = courts.getCourtSports(courtId, new ResultCallback<List<CourtSport>>() {
+        pendingUnits = courts.getCourtUnits(courtId, new ResultCallback<List<CourtUnit>>() {
             @Override
-            public void onSuccess(List<CourtSport> result) {
+            public void onSuccess(List<CourtUnit> result) {
                 if (generation == loadGeneration) {
-                    sports = result;
+                    units = result;
                     onLoaded(generation);
                 }
             }
@@ -176,26 +176,27 @@ public final class BookingSummaryViewModel extends ViewModel {
 
     private void onLoaded(int generation) {
         UiState<BookingSummary> current = summary.getValue();
-        if (generation != loadGeneration || court == null || sports == null
+        if (generation != loadGeneration || court == null || units == null
                 || (current != null && current.getStatus() == UiState.Status.ERROR)) {
             return;
         }
-        CourtSport chosen = null;
-        for (CourtSport sport : sports) {
-            if (sport.getId().equals(courtSportId)) {
-                chosen = sport;
+        CourtUnit chosen = null;
+        for (CourtUnit unit : units) {
+            if (unit.getId().equals(courtUnitId)) {
+                chosen = unit;
             }
         }
         TimeZone zone = TimeZone.getTimeZone(court.getTimeZoneId());
         Long start = BookingTimes.toInstant(date, startTime, zone);
         Long end = BookingTimes.toInstant(date, endTime, zone);
         if (chosen == null || start == null || end == null) {
-            // The sport is no longer offered, or the times cannot be booked at this court.
+            // The court unit is no longer bookable, or the times cannot be booked at this venue.
             summary.setValue(UiState.error(AppError.of(AppError.Kind.NOT_FOUND)));
             return;
         }
         summary.setValue(UiState.success(new BookingSummary(court.getName(), court.getTimeZoneId(), chosen.getId(),
-                chosen.getSport().getName(), chosen.getPricePerHour(), chosen.getCurrency(), date, startTime, endTime,
+                chosen.getName(), chosen.getSport().getName(), chosen.getPricePerHour(), chosen.getCurrency(), date,
+                startTime, endTime,
                 start, end, SlotPricing.estimate(chosen.getPricePerHour(), chosen.getPricePeriods(),
                         BookingTimes.weekdayOf(date), startTime, endTime))));
     }
@@ -206,7 +207,7 @@ public final class BookingSummaryViewModel extends ViewModel {
             return;
         }
         cancel(pendingCourt);
-        cancel(pendingSports);
+        cancel(pendingUnits);
         summary.setValue(UiState.error(error));
     }
 

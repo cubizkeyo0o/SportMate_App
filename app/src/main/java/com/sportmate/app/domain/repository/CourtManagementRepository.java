@@ -8,7 +8,7 @@ import com.sportmate.app.domain.model.CourtDetails;
 import com.sportmate.app.domain.model.CourtOwner;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.ManagedCourt;
-import com.sportmate.app.domain.model.ManagedCourtSport;
+import com.sportmate.app.domain.model.ManagedCourtUnit;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
 import com.sportmate.app.domain.model.ManagedPricePeriod;
 import com.sportmate.app.domain.model.PricePeriod;
@@ -45,27 +45,30 @@ public interface CourtManagementRepository {
     /** Admin only: the users who can be assigned as a court owner. */
     Cancellable getCourtOwners(ResultCallback<List<CourtOwner>> callback);
 
-    /** Every sport of the court, offered or not, ordered by sport name. */
-    Cancellable getCourtSports(String courtId, ResultCallback<List<ManagedCourtSport>> callback);
+    /** Every court unit of the venue, active or not, ordered by name. */
+    Cancellable getCourtUnits(String courtId, ResultCallback<List<ManagedCourtUnit>> callback);
 
-    /** CONFLICT if the sport was already added to the court. */
-    Cancellable addCourtSport(
+    /** CONFLICT if the venue already has a court with this name (case ignored). */
+    Cancellable addCourtUnit(
             String courtId,
+            String name,
             String sportId,
             BigDecimal pricePerHour,
             String currency,
-            ResultCallback<ManagedCourtSport> callback);
+            ResultCallback<ManagedCourtUnit> callback);
 
-    Cancellable updateCourtSport(
+    /** The sport of a court unit cannot change. CONFLICT if the new name is taken. */
+    Cancellable updateCourtUnit(
             String courtId,
-            String sportId,
+            String courtUnitId,
+            String name,
             BigDecimal pricePerHour,
             String currency,
             boolean active,
-            ResultCallback<ManagedCourtSport> callback);
+            ResultCallback<ManagedCourtUnit> callback);
 
-    /** Stops offering the sport; the record is kept. */
-    Cancellable deactivateCourtSport(String courtId, String sportId, ResultCallback<Void> callback);
+    /** Stops taking bookings on the court unit; the record is kept. */
+    Cancellable deactivateCourtUnit(String courtId, String courtUnitId, ResultCallback<Void> callback);
 
     /** Ordered by day (Sunday first) then opening time. */
     Cancellable getOperatingHours(String courtId, ResultCallback<List<ManagedOperatingHour>> callback);
@@ -88,22 +91,22 @@ public interface CourtManagementRepository {
 
     Cancellable deleteOperatingHour(String courtId, String hourId, ResultCallback<Void> callback);
 
-    /** Weekly prices of the court's sport, ordered by day (Sunday first) then start time. */
-    Cancellable getPricePeriods(String courtId, String sportId, ResultCallback<List<ManagedPricePeriod>> callback);
+    /** Weekly prices of the court unit, ordered by day (Sunday first) then start time. */
+    Cancellable getPricePeriods(String courtId, String courtUnitId, ResultCallback<List<ManagedPricePeriod>> callback);
 
     /** Times are court-local {@code "HH:mm"} on the hour or half hour. */
     Cancellable addPricePeriod(
             String courtId,
-            String sportId,
+            String courtUnitId,
             PricePeriod period,
             ResultCallback<ManagedPricePeriod> callback);
 
     Cancellable updatePricePeriod(
             String courtId,
-            String sportId,
+            String courtUnitId,
             String periodId,
             PricePeriod period,
             ResultCallback<ManagedPricePeriod> callback);
 
-    Cancellable deletePricePeriod(String courtId, String sportId, String periodId, ResultCallback<Void> callback);
+    Cancellable deletePricePeriod(String courtId, String courtUnitId, String periodId, ResultCallback<Void> callback);
 }

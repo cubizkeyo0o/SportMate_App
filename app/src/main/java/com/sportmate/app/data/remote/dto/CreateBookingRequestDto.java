@@ -7,16 +7,16 @@ import com.google.gson.annotations.SerializedName;
  * Times are ISO-8601 instants with {@code Z} or an explicit offset, in whole minutes.
  */
 public final class CreateBookingRequestDto {
-    /** The court-sport link id from court discovery, not the sport's id. */
-    @SerializedName("court_sport_id")
-    public final String courtSportId;
+    /** The court unit id from court discovery or the slot grid. */
+    @SerializedName("court_unit_id")
+    public final String courtUnitId;
     @SerializedName("starts_at")
     public final String startsAt;
     @SerializedName("ends_at")
     public final String endsAt;
 
-    public CreateBookingRequestDto(String courtSportId, String startsAt, String endsAt) {
-        this.courtSportId = courtSportId;
+    public CreateBookingRequestDto(String courtUnitId, String startsAt, String endsAt) {
+        this.courtUnitId = courtUnitId;
         this.startsAt = startsAt;
         this.endsAt = endsAt;
     }

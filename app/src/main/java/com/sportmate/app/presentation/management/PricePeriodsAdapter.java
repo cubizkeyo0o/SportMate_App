@@ -72,7 +72,7 @@ final class PricePeriodsAdapter extends ListAdapter<ManagedPricePeriod, PricePer
         Context context = binding.getRoot().getContext();
         binding.day.setText(CourtFormats.dayLabel(period.getDay()));
         binding.period.setText(context.getString(R.string.court_hours_period, period.getStartsAt(), period.getEndsAt()));
-        binding.price.setText(context.getString(R.string.court_sport_price,
+        binding.price.setText(context.getString(R.string.court_unit_price,
                 MoneyFormats.amount(period.getPricePerHour(), currency, locale), currency));
         binding.getRoot().setEnabled(actionsEnabled);
         binding.getRoot().setOnClickListener(v -> {

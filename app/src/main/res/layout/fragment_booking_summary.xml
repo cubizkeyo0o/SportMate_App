@@ -70,6 +70,14 @@
 
                 <TextView
                     style="@style/Widget.SportMate.FieldLabel"
+                    android:text="@string/booking_label_venue" />
+
+                <TextView
+                    android:id="@+id/venue_value"
+                    style="@style/Widget.SportMate.FieldValue" />
+
+                <TextView
+                    style="@style/Widget.SportMate.FieldLabel"
                     android:text="@string/booking_label_court" />
 
                 <TextView

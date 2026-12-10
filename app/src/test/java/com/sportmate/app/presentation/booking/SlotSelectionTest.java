@@ -5,15 +5,15 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
-import com.sportmate.app.domain.model.CourtSlots;
+import com.sportmate.app.domain.model.CourtUnitSlots;
 
 import org.junit.Test;
 
 /** Selecting consecutive free slots of one court. */
 public class SlotSelectionTest {
     //                                                       index: 0123456
-    private static final CourtSlots A = SlotGridFixtures.court("a", "cs-a", "FFFBFFU");
-    private static final CourtSlots B = SlotGridFixtures.court("b", "cs-b", "FFFFFFF");
+    private static final CourtUnitSlots A = SlotGridFixtures.court("a", "cs-a", "FFFBFFU");
+    private static final CourtUnitSlots B = SlotGridFixtures.court("b", "cs-b", "FFFFFFF");
 
     @Test
     public void firstTapSelectsOneFreeSlot() {
@@ -67,8 +67,8 @@ public class SlotSelectionTest {
         assertTrue(selection.slotsOf(B).isEmpty());
     }
 
-    private static void assertRange(SlotSelection selection, String courtSportId, int from, int to) {
-        assertEquals(courtSportId, selection.courtSportId);
+    private static void assertRange(SlotSelection selection, String courtUnitId, int from, int to) {
+        assertEquals(courtUnitId, selection.courtUnitId);
         assertEquals(from, selection.from);
         assertEquals(to, selection.to);
     }

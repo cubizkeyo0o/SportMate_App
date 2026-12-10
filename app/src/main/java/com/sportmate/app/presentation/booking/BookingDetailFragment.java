@@ -54,7 +54,7 @@ public final class BookingDetailFragment extends Fragment {
 
         viewModel.getBooking().observe(getViewLifecycleOwner(), this::renderBooking);
         viewModel.getCourtName().observe(getViewLifecycleOwner(), name ->
-                binding.courtValue.setText(name == null ? getString(R.string.booking_court_loading) : name.resolve(requireContext())));
+                binding.venueValue.setText(name == null ? getString(R.string.booking_court_loading) : name.resolve(requireContext())));
         viewModel.getBusy().observe(getViewLifecycleOwner(), busy -> renderActions());
         viewModel.getMessage().observe(getViewLifecycleOwner(), this::showMessage);
     }
@@ -81,6 +81,7 @@ public final class BookingDetailFragment extends Fragment {
         }
         Locale locale = ConfigurationCompat.getLocales(getResources().getConfiguration()).get(0);
         binding.statusValue.setText(BookingFormats.statusLabel(booking.getStatus()));
+        binding.courtValue.setText(booking.getCourtUnitName());
         binding.sportValue.setText(booking.getSport().getName());
         binding.dateValue.setText(BookingFormats.date(booking.getLocalDate(), DateFormat.FULL, locale));
         binding.timeValue.setText(getString(R.string.court_hours_period,

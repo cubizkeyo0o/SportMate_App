@@ -10,7 +10,7 @@ import com.sportmate.app.data.remote.api.CourtDiscoveryApi;
 import com.sportmate.app.data.repository.CourtDiscoveryRepositoryImpl;
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.Court;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.model.Weekday;
 import com.sportmate.app.presentation.common.UiState;
@@ -73,7 +73,7 @@ public class CourtsFlowIntegrationTest {
 
         CourtDetailViewModel detail = detailFor(courts.get(0).getId());
         Court court = LiveDataTestUtil.await(detail.getCourt(), s -> s.getStatus() == UiState.Status.SUCCESS).getData();
-        List<CourtSport> sports = LiveDataTestUtil.await(detail.getSports(), s -> s.getStatus() == UiState.Status.SUCCESS).getData();
+        List<CourtUnit> sports = LiveDataTestUtil.await(detail.getSports(), s -> s.getStatus() == UiState.Status.SUCCESS).getData();
         List<OperatingHour> hours = LiveDataTestUtil.await(detail.getOperatingHours(),
                 s -> s.getStatus() == UiState.Status.SUCCESS).getData();
 
@@ -145,10 +145,10 @@ public class CourtsFlowIntegrationTest {
             if ((base + "/" + COURT_ID).equals(path)) {
                 return json(court());
             }
-            if ((base + "/" + COURT_ID + "/sports").equals(path)) {
+            if ((base + "/" + COURT_ID + "/units").equals(path)) {
                 return sportsFail
                         ? new MockResponse().setResponseCode(500)
-                        : json("[{\"court_sport_id\":\"cs-1\",\"sport\":{\"id\":\"s-1\",\"name\":\"Badminton\",\"slug\":\"badminton\"},"
+                        : json("[{\"id\":\"cs-1\",\"name\":\"Court 1\",\"sport\":{\"id\":\"s-1\",\"name\":\"Badminton\",\"slug\":\"badminton\"},"
                                 + "\"price_per_hour\":150000.00,\"currency\":\"VND\",\"is_active\":true}]");
             }
             if ((base + "/" + COURT_ID + "/operating-hours").equals(path)) {

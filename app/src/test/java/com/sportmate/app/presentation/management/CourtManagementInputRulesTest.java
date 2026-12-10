@@ -39,6 +39,16 @@ public class CourtManagementInputRulesTest {
     }
 
     @Test
+    public void courtUnitNameIsRequiredAndAtMost100Characters() {
+        assertNull(CourtManagementInputRules.courtUnitName(" Court 1 "));
+        assertEquals(UiText.of(R.string.manage_error_unit_name_required), CourtManagementInputRules.courtUnitName("  "));
+        assertEquals(UiText.of(R.string.manage_error_unit_name_required), CourtManagementInputRules.courtUnitName(null));
+        assertNull(CourtManagementInputRules.courtUnitName(repeat('n', 100)));
+        assertEquals(UiText.of(R.string.manage_error_unit_name_too_long),
+                CourtManagementInputRules.courtUnitName(repeat('n', 101)));
+    }
+
+    @Test
     public void coordinatesMustBeInRangeWithAtMostSixDecimals() {
         assertTrue(validate("A", "", "a", "b", "90", "-180", "UTC").isEmpty());
         assertTrue(validate("A", "", "a", "b", "21.1234560", "105.1", "UTC").isEmpty());

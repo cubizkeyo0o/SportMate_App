@@ -19,13 +19,13 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.sportmate.app.R;
-import com.sportmate.app.databinding.DialogCourtSportBinding;
+import com.sportmate.app.databinding.DialogCourtUnitBinding;
 import com.sportmate.app.databinding.DialogOperatingHourBinding;
 import com.sportmate.app.databinding.FragmentManageCourtBinding;
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.Court;
 import com.sportmate.app.domain.model.ManagedCourt;
-import com.sportmate.app.domain.model.ManagedCourtSport;
+import com.sportmate.app.domain.model.ManagedCourtUnit;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
 import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.domain.model.Weekday;
@@ -45,18 +45,19 @@ import java.util.Map;
 import dagger.hilt.android.AndroidEntryPoint;
 
 /**
- * One managed court: its details (edited on their own screen), its sports and prices, its weekly
- * operating hours, and a way to its bookings. Sports and periods are added and edited in dialogs.
+ * One managed venue: its details (edited on their own screen), its courts (court units: name,
+ * sport and price), its weekly operating hours, and a way to its bookings. Court units and periods
+ * are added and edited in dialogs.
  */
 @AndroidEntryPoint
 public final class ManageCourtFragment extends Fragment
-        implements ManagedCourtSportsAdapter.Listener, ManagedHoursAdapter.Listener {
-    /** New sports start with this currency; the manager can change it. */
+        implements ManagedCourtUnitsAdapter.Listener, ManagedHoursAdapter.Listener {
+    /** New court units start with this currency; the manager can change it. */
     private static final String DEFAULT_CURRENCY = "VND";
 
     private FragmentManageCourtBinding binding;
     private ManageCourtViewModel viewModel;
-    private ManagedCourtSportsAdapter sportsAdapter;
+    private ManagedCourtUnitsAdapter sportsAdapter;
     private ManagedHoursAdapter hoursAdapter;
 
     @Nullable
@@ -75,13 +76,13 @@ public final class ManageCourtFragment extends Fragment
         Locale locale = ConfigurationCompat.getLocales(getResources().getConfiguration()).get(0);
         binding.toolbar.setNavigationOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
 
-        sportsAdapter = new ManagedCourtSportsAdapter(this, locale);
+        sportsAdapter = new ManagedCourtUnitsAdapter(this, locale);
         binding.sportList.setAdapter(sportsAdapter);
         hoursAdapter = new ManagedHoursAdapter(this);
         binding.hourList.setAdapter(hoursAdapter);
 
         binding.courtRetryButton.setOnClickListener(v -> viewModel.retryCourt());
-        binding.sportsRetryButton.setOnClickListener(v -> viewModel.retrySports());
+        binding.sportsRetryButton.setOnClickListener(v -> viewModel.retryCourtUnits());
         binding.hoursRetryButton.setOnClickListener(v -> viewModel.retryHours());
         binding.editButton.setOnClickListener(v -> openEdit());
         binding.bookingsButton.setOnClickListener(v -> openBookings());
@@ -89,7 +90,7 @@ public final class ManageCourtFragment extends Fragment
         binding.addHourButton.setOnClickListener(v -> showHourDialog(null));
 
         viewModel.getCourt().observe(getViewLifecycleOwner(), this::renderCourt);
-        viewModel.getSports().observe(getViewLifecycleOwner(), this::renderSports);
+        viewModel.getCourtUnits().observe(getViewLifecycleOwner(), this::renderSports);
         viewModel.getHours().observe(getViewLifecycleOwner(), this::renderHours);
         viewModel.getAddableSports().observe(getViewLifecycleOwner(), sports -> renderActions());
         viewModel.getBusy().observe(getViewLifecycleOwner(), busy -> renderActions());
@@ -124,8 +125,8 @@ public final class ManageCourtFragment extends Fragment
         binding.timeZoneValue.setText(court.getTimeZoneId());
     }
 
-    private void renderSports(UiState<List<ManagedCourtSport>> state) {
-        List<ManagedCourtSport> sports = state.getData();
+    private void renderSports(UiState<List<ManagedCourtUnit>> state) {
+        List<ManagedCourtUnit> sports = state.getData();
         renderSection(state, sports == null || sports.isEmpty(), binding.sportsProgress, binding.sportsError,
                 binding.sportsRetryButton, binding.sportsEmpty, binding.sportList);
         if (state.getStatus() == UiState.Status.SUCCESS) {
@@ -164,7 +165,7 @@ public final class ManageCourtFragment extends Fragment
         hoursAdapter.setActionsEnabled(!busy);
 
         List<Sport> addable = viewModel.getAddableSports().getValue();
-        boolean sportsLoaded = isSuccess(viewModel.getSports().getValue());
+        boolean sportsLoaded = isSuccess(viewModel.getCourtUnits().getValue());
         binding.addSportButton.setVisibility(sportsLoaded ? View.VISIBLE : View.GONE);
         binding.addSportButton.setEnabled(!busy && addable != null && !addable.isEmpty());
 
@@ -194,18 +195,18 @@ public final class ManageCourtFragment extends Fragment
         NavHostFragment.findNavController(this).navigate(R.id.action_manage_court_to_court_bookings, args);
     }
 
-    // --- Sports ---
+    // --- Court units ---
 
     @Override
-    public void onPricePeriodsSelected(ManagedCourtSport sport) {
+    public void onPricePeriodsSelected(ManagedCourtUnit sport) {
         ManagedCourt court = currentCourt();
         if (court == null) {
             return;
         }
         Bundle args = new Bundle();
         args.putString(PricePeriodsViewModel.ARG_COURT_ID, court.getId());
-        args.putString(PricePeriodsViewModel.ARG_SPORT_ID, sport.getSport().getId());
-        args.putString(PricePeriodsViewModel.ARG_SPORT_NAME, sport.getSport().getName());
+        args.putString(PricePeriodsViewModel.ARG_COURT_UNIT_ID, sport.getId());
+        args.putString(PricePeriodsViewModel.ARG_COURT_UNIT_NAME, sport.getName());
         args.putString(PricePeriodsViewModel.ARG_DEFAULT_PRICE, sport.getPricePerHour().toPlainString());
         args.putString(PricePeriodsViewModel.ARG_CURRENCY, sport.getCurrency());
         NavHostFragment.findNavController(this).navigate(R.id.action_manage_court_to_price_periods, args);
@@ -216,7 +217,7 @@ public final class ManageCourtFragment extends Fragment
         if (addable == null || addable.isEmpty()) {
             return;
         }
-        DialogCourtSportBinding dialogBinding = DialogCourtSportBinding.inflate(getLayoutInflater());
+        DialogCourtUnitBinding dialogBinding = DialogCourtUnitBinding.inflate(getLayoutInflater());
         List<String> names = new ArrayList<>();
         for (Sport sport : addable) {
             names.add(sport.getName());
@@ -237,7 +238,7 @@ public final class ManageCourtFragment extends Fragment
             if (position < 0 || position >= addable.size() || !validSportInput(dialogBinding)) {
                 return false;
             }
-            viewModel.addSport(addable.get(position).getId(),
+            viewModel.addCourtUnit(FormViews.text(dialogBinding.nameInput).trim(), addable.get(position).getId(),
                     new BigDecimal(FormViews.text(dialogBinding.priceInput).trim()),
                     CourtManagementInputRules.normalizeCurrency(FormViews.text(dialogBinding.currencyInput)));
             return true;
@@ -246,19 +247,20 @@ public final class ManageCourtFragment extends Fragment
     }
 
     @Override
-    public void onSportSelected(ManagedCourtSport sport) {
-        DialogCourtSportBinding dialogBinding = DialogCourtSportBinding.inflate(getLayoutInflater());
+    public void onSportSelected(ManagedCourtUnit sport) {
+        DialogCourtUnitBinding dialogBinding = DialogCourtUnitBinding.inflate(getLayoutInflater());
         dialogBinding.sport.setVisibility(View.GONE);
+        dialogBinding.nameInput.setText(sport.getName());
         dialogBinding.priceInput.setText(sport.getPricePerHour().toPlainString());
         dialogBinding.currencyInput.setText(sport.getCurrency());
         dialogBinding.activeSwitch.setChecked(sport.isActive());
-        // An inactive sport can still be repriced or stopped, but not offered again.
+        // A court unit of an inactive sport can still be renamed, repriced or closed, but not reopened.
         boolean cannotReactivate = !sport.isSportActive() && !sport.isActive();
         dialogBinding.activeSwitch.setEnabled(!cannotReactivate);
         dialogBinding.inactiveSportNote.setVisibility(cannotReactivate ? View.VISIBLE : View.GONE);
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(getString(R.string.manage_edit_sport_title, sport.getSport().getName()))
+                .setTitle(getString(R.string.manage_edit_sport_title, sport.getName()))
                 .setView(dialogBinding.getRoot())
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.action_save, null)
@@ -267,7 +269,7 @@ public final class ManageCourtFragment extends Fragment
             if (!validSportInput(dialogBinding)) {
                 return false;
             }
-            viewModel.updateSport(sport.getSport().getId(),
+            viewModel.updateCourtUnit(sport.getId(), FormViews.text(dialogBinding.nameInput).trim(),
                     new BigDecimal(FormViews.text(dialogBinding.priceInput).trim()),
                     CourtManagementInputRules.normalizeCurrency(FormViews.text(dialogBinding.currencyInput)),
                     dialogBinding.activeSwitch.isChecked());
@@ -276,12 +278,14 @@ public final class ManageCourtFragment extends Fragment
         dialog.show();
     }
 
-    private boolean validSportInput(DialogCourtSportBinding dialogBinding) {
+    private boolean validSportInput(DialogCourtUnitBinding dialogBinding) {
+        UiText nameError = CourtManagementInputRules.courtUnitName(FormViews.text(dialogBinding.nameInput));
         UiText priceError = CourtManagementInputRules.price(FormViews.text(dialogBinding.priceInput));
         UiText currencyError = CourtManagementInputRules.currency(FormViews.text(dialogBinding.currencyInput));
+        FormViews.showFieldError(dialogBinding.nameLayout, nameError);
         FormViews.showFieldError(dialogBinding.priceLayout, priceError);
         FormViews.showFieldError(dialogBinding.currencyLayout, currencyError);
-        return priceError == null && currencyError == null;
+        return nameError == null && priceError == null && currencyError == null;
     }
 
     // --- Operating hours ---

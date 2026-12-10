@@ -12,7 +12,8 @@ import java.math.BigDecimal;
 public final class Booking {
     private final String id;
     private final String courtId;
-    private final String courtSportId;
+    private final String courtUnitId;
+    private final String courtUnitName;
     private final Sport sport;
     private final long startsAtUtcMillis;
     private final long endsAtUtcMillis;
@@ -34,7 +35,8 @@ public final class Booking {
     public Booking(
             @NonNull String id,
             @NonNull String courtId,
-            @NonNull String courtSportId,
+            @NonNull String courtUnitId,
+            @NonNull String courtUnitName,
             @NonNull Sport sport,
             long startsAtUtcMillis,
             long endsAtUtcMillis,
@@ -51,7 +53,8 @@ public final class Booking {
             long createdAtUtcMillis) {
         this.id = id;
         this.courtId = courtId;
-        this.courtSportId = courtSportId;
+        this.courtUnitId = courtUnitId;
+        this.courtUnitName = courtUnitName;
         this.sport = sport;
         this.startsAtUtcMillis = startsAtUtcMillis;
         this.endsAtUtcMillis = endsAtUtcMillis;
@@ -79,8 +82,14 @@ public final class Booking {
     }
 
     @NonNull
-    public String getCourtSportId() {
-        return courtSportId;
+    public String getCourtUnitId() {
+        return courtUnitId;
+    }
+
+    /** The booked court unit's current name, e.g. {@code "Court 1"}. */
+    @NonNull
+    public String getCourtUnitName() {
+        return courtUnitName;
     }
 
     @NonNull

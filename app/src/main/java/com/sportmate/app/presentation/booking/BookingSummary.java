@@ -8,7 +8,8 @@ import java.math.BigDecimal;
 final class BookingSummary {
     final String courtName;
     final String timeZoneId;
-    final String courtSportId;
+    final String courtUnitId;
+    final String courtUnitName;
     final String sportName;
     final BigDecimal pricePerHour;
     final String currency;
@@ -24,7 +25,8 @@ final class BookingSummary {
     BookingSummary(
             @NonNull String courtName,
             @NonNull String timeZoneId,
-            @NonNull String courtSportId,
+            @NonNull String courtUnitId,
+            @NonNull String courtUnitName,
             @NonNull String sportName,
             @NonNull BigDecimal pricePerHour,
             @NonNull String currency,
@@ -36,7 +38,8 @@ final class BookingSummary {
             @NonNull BigDecimal estimatedTotal) {
         this.courtName = courtName;
         this.timeZoneId = timeZoneId;
-        this.courtSportId = courtSportId;
+        this.courtUnitId = courtUnitId;
+        this.courtUnitName = courtUnitName;
         this.sportName = sportName;
         this.pricePerHour = pricePerHour;
         this.currency = currency;

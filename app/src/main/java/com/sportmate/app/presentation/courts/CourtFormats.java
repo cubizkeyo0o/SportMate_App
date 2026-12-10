@@ -4,10 +4,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 
 import com.sportmate.app.R;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.Court;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.model.PricePeriod;
+import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.domain.model.Weekday;
 
 import java.math.BigDecimal;
@@ -54,11 +56,11 @@ public final class CourtFormats {
     }
 
     /**
-     * The lowest and highest hourly price of a court-sport: its default price and every price
+     * The lowest and highest hourly price of a court unit: its default price and every price
      * period. Equal when the price never varies.
      */
     @NonNull
-    static BigDecimal[] priceRange(@NonNull CourtSport sport) {
+    static BigDecimal[] priceRange(@NonNull CourtUnit sport) {
         BigDecimal low = sport.getPricePerHour();
         BigDecimal high = low;
         for (PricePeriod period : sport.getPricePeriods()) {
@@ -66,6 +68,19 @@ public final class CourtFormats {
             high = high.max(period.getPricePerHour());
         }
         return new BigDecimal[] {low, high};
+    }
+
+    /** The names of the sports of a venue's courts, joined by " · " (empty if it has none). */
+    @NonNull
+    static String sportNames(@NonNull Court court) {
+        StringBuilder names = new StringBuilder();
+        for (Sport sport : court.getSports()) {
+            if (names.length() > 0) {
+                names.append(" · ");
+            }
+            names.append(sport.getName());
+        }
+        return names.toString();
     }
 
     @StringRes

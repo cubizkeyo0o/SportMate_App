@@ -73,14 +73,15 @@ public final class BookingSummaryFragment extends Fragment {
             return;
         }
         Locale locale = ConfigurationCompat.getLocales(getResources().getConfiguration()).get(0);
-        binding.courtValue.setText(summary.courtName);
+        binding.venueValue.setText(summary.courtName);
+        binding.courtValue.setText(summary.courtUnitName);
         binding.sportValue.setText(summary.sportName);
         binding.dateValue.setText(BookingFormats.date(summary.date, DateFormat.FULL, locale));
         binding.timeValue.setText(getString(R.string.court_hours_period, summary.startTime, summary.endTime));
         binding.durationValue.setText(getResources().getQuantityString(
                 R.plurals.booking_duration_minutes, (int) summary.minutes, summary.minutes));
         binding.timeZoneValue.setText(summary.timeZoneId);
-        binding.priceValue.setText(getString(R.string.court_sport_price,
+        binding.priceValue.setText(getString(R.string.court_unit_price,
                 MoneyFormats.amount(summary.pricePerHour, summary.currency, locale), summary.currency));
         binding.estimateValue.setText(getString(R.string.booking_estimated_total,
                 MoneyFormats.amount(summary.estimatedTotal, summary.currency, locale), summary.currency));

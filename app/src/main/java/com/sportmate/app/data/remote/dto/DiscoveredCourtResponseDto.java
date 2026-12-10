@@ -3,8 +3,9 @@ package com.sportmate.app.data.remote.dto;
 import com.google.gson.annotations.SerializedName;
 
 import java.math.BigDecimal;
+import java.util.List;
 
-/** Backend {@code DiscoveredCourtResponse}: a court as any signed-in user sees it; no management fields. */
+/** Backend {@code DiscoveredCourtResponse}: a venue as any signed-in user sees it; no management fields. */
 public final class DiscoveredCourtResponseDto {
     @SerializedName("id")
     public String id;
@@ -26,4 +27,7 @@ public final class DiscoveredCourtResponseDto {
     /** Snake_case CourtStatus name; discovery only returns {@code "active"}. */
     @SerializedName("status")
     public String status;
+    /** Sports of the venue's bookable court units, by name. */
+    @SerializedName("sports")
+    public List<SportResponseDto> sports;
 }

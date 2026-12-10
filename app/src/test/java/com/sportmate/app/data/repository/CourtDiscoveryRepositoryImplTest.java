@@ -8,8 +8,8 @@ import com.sportmate.app.data.remote.api.CourtDiscoveryApi;
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.Court;
 import com.sportmate.app.domain.model.CourtAvailability;
-import com.sportmate.app.domain.model.CourtSlots;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnitSlots;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.model.PricePeriod;
@@ -141,24 +141,41 @@ public class CourtDiscoveryRepositoryImplTest {
         assertEquals(AppError.Kind.UNKNOWN, callback.await().error().getKind());
     }
 
-    // --- Sports ---
+    @Test
+    public void listMapsTheSportsOfEachVenuesCourts() throws Exception {
+        String withSports = court(COURT_ID, "Venue A", "null").replace("\"status\":\"active\"}",
+                "\"status\":\"active\",\"sports\":[{\"id\":\"s-1\",\"name\":\"Badminton\","
+                        + "\"slug\":\"badminton\"},{\"id\":\"s-2\",\"name\":\"Tennis\",\"slug\":\"tennis\"}]}");
+        server.enqueue(json("[" + withSports + "," + court("8e5f3b21-6c4d-4a2f-8b9c-1d2e3f4a5b6c", "Venue B", "null")
+                + "]"));
+
+        List<Court> courts = courts().result();
+
+        assertEquals(2, courts.get(0).getSports().size());
+        assertEquals("tennis", courts.get(0).getSports().get(1).getSlug());
+        // A response without the list maps to no sports.
+        assertTrue(courts.get(1).getSports().isEmpty());
+    }
+
+    // --- Court units ---
 
     @Test
-    public void sportsMapExactPriceAndCurrency() throws Exception {
-        server.enqueue(json("[{\"court_sport_id\":\"cs-1\",\"sport\":{\"id\":\"s-1\",\"name\":\"Badminton\",\"slug\":\"badminton\"},"
+    public void courtUnitsMapNameSportExactPriceAndCurrency() throws Exception {
+        server.enqueue(json("[{\"id\":\"cs-1\",\"name\":\"Court 1\",\"sport\":{\"id\":\"s-1\",\"name\":\"Badminton\",\"slug\":\"badminton\"},"
                 + "\"price_per_hour\":150000.00,\"currency\":\"VND\",\"is_active\":true},"
-                + "{\"court_sport_id\":\"cs-2\",\"sport\":{\"id\":\"s-2\",\"name\":\"Tennis\",\"slug\":\"tennis\"},"
+                + "{\"id\":\"cs-2\",\"name\":\"Court 2\",\"sport\":{\"id\":\"s-2\",\"name\":\"Tennis\",\"slug\":\"tennis\"},"
                 + "\"price_per_hour\":12.75,\"currency\":\"USD\",\"is_active\":true}]"));
 
-        BlockingCallback<List<CourtSport>> callback = new BlockingCallback<>();
-        repository.getCourtSports(COURT_ID, callback);
-        List<CourtSport> sports = callback.await().result();
+        BlockingCallback<List<CourtUnit>> callback = new BlockingCallback<>();
+        repository.getCourtUnits(COURT_ID, callback);
+        List<CourtUnit> sports = callback.await().result();
 
         RecordedRequest request = server.takeRequest();
         assertEquals("GET", request.getMethod());
-        assertEquals("/api/v1/discovery/courts/" + COURT_ID + "/sports", request.getPath());
+        assertEquals("/api/v1/discovery/courts/" + COURT_ID + "/units", request.getPath());
         assertEquals(2, sports.size());
         assertEquals("cs-1", sports.get(0).getId());
+        assertEquals("Court 1", sports.get(0).getName());
         assertEquals("s-1", sports.get(0).getSport().getId());
         assertEquals("Badminton", sports.get(0).getSport().getName());
         assertEquals("badminton", sports.get(0).getSport().getSlug());
@@ -172,8 +189,8 @@ public class CourtDiscoveryRepositoryImplTest {
     public void sportsOfUnknownCourtAreNotFound() throws Exception {
         server.enqueue(problem(404, "{\"title\":\"Court not found.\",\"status\":404}"));
 
-        BlockingCallback<List<CourtSport>> callback = new BlockingCallback<>();
-        repository.getCourtSports(COURT_ID, callback);
+        BlockingCallback<List<CourtUnit>> callback = new BlockingCallback<>();
+        repository.getCourtUnits(COURT_ID, callback);
 
         assertEquals(AppError.Kind.NOT_FOUND, callback.await().error().getKind());
     }
@@ -250,13 +267,13 @@ public class CourtDiscoveryRepositoryImplTest {
 
     @Test
     public void sportsMapTheirPricePeriods() throws Exception {
-        server.enqueue(json("[{\"court_sport_id\":\"cs-1\",\"sport\":{\"id\":\"s-1\",\"name\":\"Badminton\","
+        server.enqueue(json("[{\"id\":\"cs-1\",\"name\":\"Court 1\",\"sport\":{\"id\":\"s-1\",\"name\":\"Badminton\","
                 + "\"slug\":\"badminton\"},\"price_per_hour\":120000.00,\"currency\":\"VND\",\"is_active\":true,"
                 + "\"price_periods\":[{\"day_of_week\":2,\"starts_at\":\"17:00\",\"ends_at\":\"21:00\","
                 + "\"price_per_hour\":160000.00}]}]"));
 
-        BlockingCallback<List<CourtSport>> callback = new BlockingCallback<>();
-        repository.getCourtSports(COURT_ID, callback);
+        BlockingCallback<List<CourtUnit>> callback = new BlockingCallback<>();
+        repository.getCourtUnits(COURT_ID, callback);
         PricePeriod period = callback.await().result().get(0).getPricePeriods().get(0);
 
         assertEquals(Weekday.TUESDAY, period.getDay());
@@ -266,26 +283,29 @@ public class CourtDiscoveryRepositoryImplTest {
     }
 
     @Test
-    public void availabilityMapsCourtsAndSlots() throws Exception {
-        server.enqueue(json("{\"date\":\"2099-10-05\",\"sport\":{\"id\":\"s-1\",\"name\":\"Badminton\","
-                + "\"slug\":\"badminton\"},\"slot_minutes\":30,\"courts\":[{\"court\":"
-                + court(COURT_ID, "Court A", "null") + ",\"court_sport_id\":\"cs-1\",\"currency\":\"VND\",\"slots\":["
+    public void availabilityMapsTheVenueItsCourtUnitsAndSlots() throws Exception {
+        server.enqueue(json("{\"date\":\"2099-10-05\",\"court\":" + court(COURT_ID, "Venue A", "null") + ","
+                + "\"sport\":{\"id\":\"s-1\",\"name\":\"Badminton\","
+                + "\"slug\":\"badminton\"},\"slot_minutes\":30,\"units\":[{"
+                + "\"court_unit_id\":\"cs-1\",\"name\":\"Court 1\",\"currency\":\"VND\",\"slots\":["
                 + slot("10:00", "10:30", "2099-10-05T03:00:00Z", "2099-10-05T03:30:00Z", "free", "120000.00") + ","
                 + slot("10:30", "11:00", "2099-10-05T03:30:00Z", "2099-10-05T04:00:00Z", "booked", "120000.00") + ","
                 + slot("11:00", "11:30", "2099-10-05T04:00:00Z", "2099-10-05T04:30:00Z", "unavailable", "160000.00")
                 + "]}]}"));
 
         BlockingCallback<CourtAvailability> callback = new BlockingCallback<>();
-        repository.getAvailability("s-1", "2099-10-05", callback);
+        repository.getAvailability(COURT_ID, "s-1", "2099-10-05", callback);
         CourtAvailability availability = callback.await().result();
 
         RecordedRequest request = server.takeRequest();
-        assertEquals("/api/v1/discovery/courts/availability?sport_id=s-1&date=2099-10-05", request.getPath());
+        assertEquals("/api/v1/discovery/courts/" + COURT_ID + "/availability?sport_id=s-1&date=2099-10-05",
+                request.getPath());
+        assertEquals(COURT_ID, availability.getCourt().getId());
         assertEquals(30, availability.getSlotMinutes());
         assertEquals("badminton", availability.getSport().getSlug());
-        CourtSlots court = availability.getCourts().get(0);
-        assertEquals(COURT_ID, court.getCourt().getId());
-        assertEquals("cs-1", court.getCourtSportId());
+        CourtUnitSlots court = availability.getUnits().get(0);
+        assertEquals("Court 1", court.getName());
+        assertEquals("cs-1", court.getCourtUnitId());
         assertEquals(3, court.getSlots().size());
         Slot first = court.getSlots().get(0);
         assertEquals("10:00", first.getStartTime());

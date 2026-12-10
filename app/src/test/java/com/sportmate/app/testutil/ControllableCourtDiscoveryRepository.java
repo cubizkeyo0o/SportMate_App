@@ -4,7 +4,7 @@ import com.sportmate.app.domain.common.Cancellable;
 import com.sportmate.app.domain.common.ResultCallback;
 import com.sportmate.app.domain.model.Court;
 import com.sportmate.app.domain.model.CourtAvailability;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.repository.CourtDiscoveryRepository;
@@ -26,7 +26,7 @@ public final class ControllableCourtDiscoveryRepository implements CourtDiscover
 
     public ResultCallback<List<Court>> courtsCallback;
     public ResultCallback<Court> courtCallback;
-    public ResultCallback<List<CourtSport>> sportsCallback;
+    public ResultCallback<List<CourtUnit>> sportsCallback;
     public ResultCallback<List<OperatingHour>> hoursCallback;
     public int courtsForSportCalls;
     public int availabilityCalls;
@@ -55,7 +55,7 @@ public final class ControllableCourtDiscoveryRepository implements CourtDiscover
     }
 
     @Override
-    public Cancellable getCourtSports(String courtId, ResultCallback<List<CourtSport>> callback) {
+    public Cancellable getCourtUnits(String courtId, ResultCallback<List<CourtUnit>> callback) {
         sportsCalls++;
         lastCourtId = courtId;
         sportsCallback = callback;
@@ -79,8 +79,10 @@ public final class ControllableCourtDiscoveryRepository implements CourtDiscover
     }
 
     @Override
-    public Cancellable getAvailability(String sportId, String date, ResultCallback<CourtAvailability> callback) {
+    public Cancellable getAvailability(
+            String courtId, String sportId, String date, ResultCallback<CourtAvailability> callback) {
         availabilityCalls++;
+        lastCourtId = courtId;
         lastSportId = sportId;
         lastDate = date;
         availabilityCallback = callback;

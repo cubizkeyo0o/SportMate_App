@@ -15,8 +15,10 @@ public final class BookingResponseDto {
     public String userId;
     @SerializedName("court_id")
     public String courtId;
-    @SerializedName("court_sport_id")
-    public String courtSportId;
+    @SerializedName("court_unit_id")
+    public String courtUnitId;
+    @SerializedName("court_unit_name")
+    public String courtUnitName;
     @SerializedName("sport")
     public SportSummaryResponseDto sport;
     @SerializedName("starts_at_utc")

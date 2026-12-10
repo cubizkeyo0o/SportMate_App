@@ -4,8 +4,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.List;
 
-/** A discoverable court: one physical court that may offer several sports. */
+/** A discoverable venue; its bookable courts are {@link CourtUnit}s, each for one sport. */
 public final class Court {
     private final String id;
     private final String name;
@@ -17,6 +19,7 @@ public final class Court {
     private final BigDecimal longitude;
     private final String timeZoneId;
     private final CourtStatus status;
+    private final List<Sport> sports;
 
     public Court(
             @NonNull String id,
@@ -28,6 +31,20 @@ public final class Court {
             @NonNull BigDecimal longitude,
             @NonNull String timeZoneId,
             @NonNull CourtStatus status) {
+        this(id, name, description, address, city, latitude, longitude, timeZoneId, status, Collections.emptyList());
+    }
+
+    public Court(
+            @NonNull String id,
+            @NonNull String name,
+            @Nullable String description,
+            @NonNull String address,
+            @NonNull String city,
+            @NonNull BigDecimal latitude,
+            @NonNull BigDecimal longitude,
+            @NonNull String timeZoneId,
+            @NonNull CourtStatus status,
+            @NonNull List<Sport> sports) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -37,6 +54,7 @@ public final class Court {
         this.longitude = longitude;
         this.timeZoneId = timeZoneId;
         this.status = status;
+        this.sports = sports;
     }
 
     @NonNull
@@ -83,5 +101,11 @@ public final class Court {
     @NonNull
     public CourtStatus getStatus() {
         return status;
+    }
+
+    /** Sports of the venue's bookable court units, by name; empty when unknown. */
+    @NonNull
+    public List<Sport> getSports() {
+        return sports;
     }
 }

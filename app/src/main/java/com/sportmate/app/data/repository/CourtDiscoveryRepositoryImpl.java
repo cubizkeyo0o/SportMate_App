@@ -7,7 +7,7 @@ import com.sportmate.app.domain.common.Cancellable;
 import com.sportmate.app.domain.common.ResultCallback;
 import com.sportmate.app.domain.model.Court;
 import com.sportmate.app.domain.model.CourtAvailability;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.repository.CourtDiscoveryRepository;
 
@@ -38,8 +38,9 @@ public final class CourtDiscoveryRepositoryImpl implements CourtDiscoveryReposit
     }
 
     @Override
-    public Cancellable getAvailability(String sportId, String date, ResultCallback<CourtAvailability> callback) {
-        return executor.execute(api.getAvailability(sportId, date), DtoMapper::toCourtAvailability, callback);
+    public Cancellable getAvailability(
+            String courtId, String sportId, String date, ResultCallback<CourtAvailability> callback) {
+        return executor.execute(api.getAvailability(courtId, sportId, date), DtoMapper::toCourtAvailability, callback);
     }
 
     @Override
@@ -48,8 +49,8 @@ public final class CourtDiscoveryRepositoryImpl implements CourtDiscoveryReposit
     }
 
     @Override
-    public Cancellable getCourtSports(String courtId, ResultCallback<List<CourtSport>> callback) {
-        return executor.execute(api.getCourtSports(courtId), DtoMapper::toCourtSports, callback);
+    public Cancellable getCourtUnits(String courtId, ResultCallback<List<CourtUnit>> callback) {
+        return executor.execute(api.getCourtUnits(courtId), DtoMapper::toCourtUnits, callback);
     }
 
     @Override

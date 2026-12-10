@@ -23,7 +23,7 @@ import com.sportmate.app.R;
 import com.sportmate.app.databinding.FragmentBookCourtBinding;
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.CourtAvailability;
-import com.sportmate.app.domain.model.CourtSlots;
+import com.sportmate.app.domain.model.CourtUnitSlots;
 import com.sportmate.app.domain.model.Slot;
 import com.sportmate.app.domain.model.SlotStatus;
 import com.sportmate.app.domain.model.Sport;
@@ -44,8 +44,9 @@ import java.util.TimeZone;
 import dagger.hilt.android.AndroidEntryPoint;
 
 /**
- * The slot grid. Rows are courts, columns are 30-minute slots in each court's local time. Free
- * slots next to each other on one court can be selected; the bar at the bottom shows the choice and
+ * The slot grid of one venue. Rows are the venue's courts (court units) of the chosen sport,
+ * columns are 30-minute slots in the venue's local time. Free slots next to each other on one court
+ * can be selected; the bar at the bottom shows the choice and
  * its total, and continues to the summary.
  */
 @AndroidEntryPoint
@@ -54,7 +55,7 @@ public final class BookCourtFragment extends Fragment {
     private BookCourtViewModel viewModel;
     /** Cell views by court row and slot index, to repaint the selection without rebuilding. */
     private final List<List<TextView>> cells = new ArrayList<>();
-    private final List<CourtSlots> rows = new ArrayList<>();
+    private final List<CourtUnitSlots> rows = new ArrayList<>();
 
     @Nullable
     @Override
@@ -190,13 +191,10 @@ public final class BookCourtFragment extends Fragment {
             showState(state.getStatus(), state.getError(), null);
             return;
         }
-        if (data.getCourts().isEmpty()) {
-            showState(UiState.Status.SUCCESS, null, getString(viewModel.getCourtId() == null
-                    ? R.string.booking_grid_empty : R.string.booking_grid_court_empty));
+        binding.toolbar.setSubtitle(data.getCourt().getName());
+        if (data.getUnits().isEmpty()) {
+            showState(UiState.Status.SUCCESS, null, getString(R.string.booking_grid_court_empty));
             return;
-        }
-        if (viewModel.getCourtId() != null) {
-            binding.toolbar.setSubtitle(data.getCourts().get(0).getCourt().getName());
         }
         showState(UiState.Status.SUCCESS, null, null);
         buildGrid(data);
@@ -229,7 +227,7 @@ public final class BookCourtFragment extends Fragment {
 
         // Time header: the longest row decides the columns (courts share one day's columns).
         List<Slot> columns = new ArrayList<>();
-        for (CourtSlots court : data.getCourts()) {
+        for (CourtUnitSlots court : data.getUnits()) {
             if (court.getSlots().size() > columns.size()) {
                 columns = court.getSlots();
             }
@@ -252,7 +250,7 @@ public final class BookCourtFragment extends Fragment {
         }
         binding.slotRows.addView(header);
 
-        for (CourtSlots court : data.getCourts()) {
+        for (CourtUnitSlots court : data.getUnits()) {
             TextView name = new TextView(requireContext());
             LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, cellHeight + gap);
@@ -263,8 +261,8 @@ public final class BookCourtFragment extends Fragment {
             name.setEllipsize(TextUtils.TruncateAt.END);
             name.setTextAppearance(R.style.TextAppearance_SportMate_LabelLarge);
             name.setText(court.getSlots().isEmpty()
-                    ? getString(R.string.booking_court_name_closed, court.getCourt().getName())
-                    : court.getCourt().getName());
+                    ? getString(R.string.booking_court_name_closed, court.getName())
+                    : court.getName());
             binding.courtColumn.addView(name);
 
             LinearLayout row = new LinearLayout(requireContext());
@@ -278,8 +276,8 @@ public final class BookCourtFragment extends Fragment {
                 params.setMarginEnd(gap);
                 cell.setLayoutParams(params);
                 int index = i;
-                String courtSportId = court.getCourtSportId();
-                cell.setOnClickListener(v -> viewModel.tapSlot(courtSportId, index));
+                String courtUnitId = court.getCourtUnitId();
+                cell.setOnClickListener(v -> viewModel.tapSlot(courtUnitId, index));
                 row.addView(cell);
                 rowCells.add(cell);
             }
@@ -297,14 +295,14 @@ public final class BookCourtFragment extends Fragment {
         SlotSelection selection = viewModel.getSelection().getValue();
         Locale locale = locale();
         for (int r = 0; r < rows.size() && r < cells.size(); r++) {
-            CourtSlots court = rows.get(r);
+            CourtUnitSlots court = rows.get(r);
             List<Slot> slots = court.getSlots();
             List<TextView> rowCells = cells.get(r);
             for (int i = 0; i < slots.size() && i < rowCells.size(); i++) {
                 Slot slot = slots.get(i);
                 TextView cell = rowCells.get(i);
-                boolean selected = selection != null && selection.contains(court.getCourtSportId(), i);
-                String name = court.getCourt().getName();
+                boolean selected = selection != null && selection.contains(court.getCourtUnitId(), i);
+                String name = court.getName();
                 int background;
                 String description;
                 if (selected) {
@@ -342,9 +340,9 @@ public final class BookCourtFragment extends Fragment {
             return;
         }
         binding.choiceText.setText(getString(R.string.booking_choice,
-                choice.court.getCourt().getName(), choice.startTime(), choice.endTime()));
+                choice.unit.getName(), choice.startTime(), choice.endTime()));
         binding.choiceTotal.setText(getString(R.string.booking_choice_total,
-                MoneyFormats.amount(choice.total, choice.court.getCurrency(), locale()), choice.court.getCurrency()));
+                MoneyFormats.amount(choice.total, choice.unit.getCurrency(), locale()), choice.unit.getCurrency()));
     }
 
     private void openSummary(Event<BookCourtViewModel.Choice> event) {
@@ -353,8 +351,8 @@ public final class BookCourtFragment extends Fragment {
             return;
         }
         Bundle args = new Bundle();
-        args.putString(BookingSummaryViewModel.ARG_COURT_ID, choice.court.getCourt().getId());
-        args.putString(BookingSummaryViewModel.ARG_COURT_SPORT_ID, choice.court.getCourtSportId());
+        args.putString(BookingSummaryViewModel.ARG_COURT_ID, viewModel.getCourtId());
+        args.putString(BookingSummaryViewModel.ARG_COURT_UNIT_ID, choice.unit.getCourtUnitId());
         args.putString(BookingSummaryViewModel.ARG_DATE, choice.date);
         args.putString(BookingSummaryViewModel.ARG_START_TIME, choice.startTime());
         args.putString(BookingSummaryViewModel.ARG_END_TIME, choice.endTime());

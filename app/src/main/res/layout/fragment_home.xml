@@ -74,9 +74,9 @@
                     android:text="@string/home_headline"
                     android:textAppearance="@style/TextAppearance.SportMate.HeroBody" />
 
-                <!-- Featured action: book a court -->
+                <!-- Featured action: book a court (venue list, then the venue's slot grid). -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/courts_button"
+                    android:id="@+id/book_court_button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_lg"
@@ -148,7 +148,7 @@
                 android:text="@string/home_section_quick"
                 android:textAppearance="@style/TextAppearance.SportMate.SectionHeader" />
 
-            <!-- Straight to the slot grid: pick a sport, a day and free slots. -->
+            <!-- Browse venues: details, courts, prices and opening hours. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -157,7 +157,7 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/book_court_button"
+                    android:id="@+id/venues_button"
                     style="@style/Widget.SportMate.ActionTile">
 
                     <LinearLayout style="@style/Widget.SportMate.ActionTileContent">
@@ -166,15 +166,15 @@
                             style="@style/Widget.SportMate.IconBadge"
                             android:background="@drawable/bg_icon_badge_volt_soft"
                             android:importantForAccessibility="no"
-                            android:src="@drawable/ic_event_available" />
+                            android:src="@drawable/ic_stadium" />
 
                         <TextView
                             style="@style/Widget.SportMate.ActionTileTitle"
-                            android:text="@string/action_book_court" />
+                            android:text="@string/home_venues_title" />
 
                         <TextView
                             style="@style/Widget.SportMate.ActionTileSubtitle"
-                            android:text="@string/home_book_court_subtitle" />
+                            android:text="@string/home_venues_subtitle" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

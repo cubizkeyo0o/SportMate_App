@@ -14,11 +14,11 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.sportmate.app.R;
 import com.sportmate.app.databinding.FragmentCourtDetailBinding;
-import com.sportmate.app.databinding.ItemCourtSportBinding;
+import com.sportmate.app.databinding.ItemCourtUnitBinding;
 import com.sportmate.app.databinding.ItemOperatingDayBinding;
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.Court;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.presentation.common.ErrorMessages;
 import com.sportmate.app.presentation.common.MoneyFormats;
@@ -33,8 +33,9 @@ import java.util.Locale;
 import dagger.hilt.android.AndroidEntryPoint;
 
 /**
- * A court's information, the sports it offers and its weekly operating hours. Hours are shown in
- * the court's local time exactly as configured; nothing is converted to the device time zone.
+ * A venue's information, its courts (court units, each of one sport) and its weekly operating
+ * hours. Hours are shown in the venue's local time exactly as configured; nothing is converted to
+ * the device time zone.
  */
 @AndroidEntryPoint
 public final class CourtDetailFragment extends Fragment {
@@ -123,9 +124,9 @@ public final class CourtDetailFragment extends Fragment {
         binding.hoursTimeZone.setText(getString(R.string.court_hours_time_zone, court.getTimeZoneId()));
     }
 
-    private void renderSports(UiState<List<CourtSport>> state) {
+    private void renderSports(UiState<List<CourtUnit>> state) {
         UiState.Status status = state.getStatus();
-        List<CourtSport> sports = state.getData();
+        List<CourtUnit> sports = state.getData();
         boolean empty = status == UiState.Status.SUCCESS && (sports == null || sports.isEmpty());
 
         binding.sportsProgress.setVisibility(status == UiState.Status.LOADING ? View.VISIBLE : View.GONE);
@@ -142,16 +143,17 @@ public final class CourtDetailFragment extends Fragment {
         }
         Locale locale = ConfigurationCompat.getLocales(getResources().getConfiguration()).get(0);
         LayoutInflater inflater = getLayoutInflater();
-        for (CourtSport sport : sports) {
-            ItemCourtSportBinding row = ItemCourtSportBinding.inflate(inflater, binding.sportsContainer, false);
+        for (CourtUnit sport : sports) {
+            ItemCourtUnitBinding row = ItemCourtUnitBinding.inflate(inflater, binding.sportsContainer, false);
+            row.unitName.setText(sport.getName());
             row.sportName.setText(sport.getSport().getName());
             row.sportIcon.setImageResource(SportIcons.forSlug(sport.getSport().getSlug()));
             // With price periods the price depends on the time: show the range.
             BigDecimal[] range = CourtFormats.priceRange(sport);
             row.sportPrice.setText(range[0].compareTo(range[1]) == 0
-                    ? getString(R.string.court_sport_price,
+                    ? getString(R.string.court_unit_price,
                             MoneyFormats.amount(range[0], sport.getCurrency(), locale), sport.getCurrency())
-                    : getString(R.string.court_sport_price_range,
+                    : getString(R.string.court_unit_price_range,
                             MoneyFormats.amount(range[0], sport.getCurrency(), locale),
                             MoneyFormats.amount(range[1], sport.getCurrency(), locale), sport.getCurrency()));
             binding.sportsContainer.addView(row.getRoot());

@@ -4,7 +4,7 @@ import androidx.annotation.Nullable;
 
 import com.sportmate.app.data.remote.ApiCallExecutor;
 import com.sportmate.app.data.remote.api.CourtManagementApi;
-import com.sportmate.app.data.remote.dto.CourtSportRequestDto;
+import com.sportmate.app.data.remote.dto.CourtUnitRequestDto;
 import com.sportmate.app.data.remote.dto.OperatingHourRequestDto;
 import com.sportmate.app.data.remote.dto.PricePeriodRequestDto;
 import com.sportmate.app.data.remote.dto.SaveCourtRequestDto;
@@ -15,7 +15,7 @@ import com.sportmate.app.domain.model.CourtDetails;
 import com.sportmate.app.domain.model.CourtOwner;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.ManagedCourt;
-import com.sportmate.app.domain.model.ManagedCourtSport;
+import com.sportmate.app.domain.model.ManagedCourtUnit;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
 import com.sportmate.app.domain.model.ManagedPricePeriod;
 import com.sportmate.app.domain.model.PricePeriod;
@@ -71,37 +71,39 @@ public final class CourtManagementRepositoryImpl implements CourtManagementRepos
     }
 
     @Override
-    public Cancellable getCourtSports(String courtId, ResultCallback<List<ManagedCourtSport>> callback) {
-        return executor.execute(api.getCourtSports(courtId), DtoMapper::toManagedCourtSports, callback);
+    public Cancellable getCourtUnits(String courtId, ResultCallback<List<ManagedCourtUnit>> callback) {
+        return executor.execute(api.getCourtUnits(courtId), DtoMapper::toManagedCourtUnits, callback);
     }
 
     @Override
-    public Cancellable addCourtSport(
+    public Cancellable addCourtUnit(
             String courtId,
+            String name,
             String sportId,
             BigDecimal pricePerHour,
             String currency,
-            ResultCallback<ManagedCourtSport> callback) {
-        CourtSportRequestDto request = new CourtSportRequestDto(sportId, pricePerHour, currency, null);
-        return executor.execute(api.addCourtSport(courtId, request), DtoMapper::toManagedCourtSport, callback);
+            ResultCallback<ManagedCourtUnit> callback) {
+        CourtUnitRequestDto request = new CourtUnitRequestDto(name, sportId, pricePerHour, currency, null);
+        return executor.execute(api.addCourtUnit(courtId, request), DtoMapper::toManagedCourtUnit, callback);
     }
 
     @Override
-    public Cancellable updateCourtSport(
+    public Cancellable updateCourtUnit(
             String courtId,
-            String sportId,
+            String courtUnitId,
+            String name,
             BigDecimal pricePerHour,
             String currency,
             boolean active,
-            ResultCallback<ManagedCourtSport> callback) {
-        CourtSportRequestDto request = new CourtSportRequestDto(null, pricePerHour, currency, active);
+            ResultCallback<ManagedCourtUnit> callback) {
+        CourtUnitRequestDto request = new CourtUnitRequestDto(name, null, pricePerHour, currency, active);
         return executor.execute(
-                api.updateCourtSport(courtId, sportId, request), DtoMapper::toManagedCourtSport, callback);
+                api.updateCourtUnit(courtId, courtUnitId, request), DtoMapper::toManagedCourtUnit, callback);
     }
 
     @Override
-    public Cancellable deactivateCourtSport(String courtId, String sportId, ResultCallback<Void> callback) {
-        return executor.executeNoContent(api.deactivateCourtSport(courtId, sportId), callback);
+    public Cancellable deactivateCourtUnit(String courtId, String courtUnitId, ResultCallback<Void> callback) {
+        return executor.executeNoContent(api.deactivateCourtUnit(courtId, courtUnitId), callback);
     }
 
     @Override
@@ -154,32 +156,32 @@ public final class CourtManagementRepositoryImpl implements CourtManagementRepos
 
     @Override
     public Cancellable getPricePeriods(
-            String courtId, String sportId, ResultCallback<List<ManagedPricePeriod>> callback) {
-        return executor.execute(api.getPricePeriods(courtId, sportId), DtoMapper::toManagedPricePeriods, callback);
+            String courtId, String courtUnitId, ResultCallback<List<ManagedPricePeriod>> callback) {
+        return executor.execute(api.getPricePeriods(courtId, courtUnitId), DtoMapper::toManagedPricePeriods, callback);
     }
 
     @Override
     public Cancellable addPricePeriod(
-            String courtId, String sportId, PricePeriod period, ResultCallback<ManagedPricePeriod> callback) {
-        return executor.execute(api.addPricePeriod(courtId, sportId, toRequest(period)),
+            String courtId, String courtUnitId, PricePeriod period, ResultCallback<ManagedPricePeriod> callback) {
+        return executor.execute(api.addPricePeriod(courtId, courtUnitId, toRequest(period)),
                 DtoMapper::toManagedPricePeriod, callback);
     }
 
     @Override
     public Cancellable updatePricePeriod(
             String courtId,
-            String sportId,
+            String courtUnitId,
             String periodId,
             PricePeriod period,
             ResultCallback<ManagedPricePeriod> callback) {
-        return executor.execute(api.updatePricePeriod(courtId, sportId, periodId, toRequest(period)),
+        return executor.execute(api.updatePricePeriod(courtId, courtUnitId, periodId, toRequest(period)),
                 DtoMapper::toManagedPricePeriod, callback);
     }
 
     @Override
     public Cancellable deletePricePeriod(
-            String courtId, String sportId, String periodId, ResultCallback<Void> callback) {
-        return executor.executeNoContent(api.deletePricePeriod(courtId, sportId, periodId), callback);
+            String courtId, String courtUnitId, String periodId, ResultCallback<Void> callback) {
+        return executor.executeNoContent(api.deletePricePeriod(courtId, courtUnitId, periodId), callback);
     }
 
     private static PricePeriodRequestDto toRequest(PricePeriod period) {

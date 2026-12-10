@@ -149,7 +149,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_xl"
-                    android:text="@string/court_sports_section"
+                    android:text="@string/court_units_section"
                     android:textAppearance="@style/TextAppearance.SportMate.SectionHeader" />
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -165,7 +165,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_sm"
-                    android:text="@string/court_sports_empty"
+                    android:text="@string/court_units_empty"
                     android:textAppearance="@style/TextAppearance.SportMate.Body"
                     android:visibility="gone" />
 

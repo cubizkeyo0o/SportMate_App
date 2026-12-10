@@ -10,7 +10,7 @@ import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.common.Cancellable;
 import com.sportmate.app.domain.common.ResultCallback;
 import com.sportmate.app.domain.model.Court;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.repository.CourtDiscoveryRepository;
 import com.sportmate.app.presentation.common.UiState;
@@ -33,7 +33,7 @@ public final class CourtDetailViewModel extends ViewModel {
     private final CourtDiscoveryRepository repository;
     private final String courtId;
     private final MutableLiveData<UiState<Court>> court = new MutableLiveData<>();
-    private final MutableLiveData<UiState<List<CourtSport>>> sports = new MutableLiveData<>();
+    private final MutableLiveData<UiState<List<CourtUnit>>> sports = new MutableLiveData<>();
     private final MutableLiveData<UiState<List<OperatingHour>>> hours = new MutableLiveData<>();
     private Cancellable pendingCourt;
     private Cancellable pendingSports;
@@ -54,7 +54,7 @@ public final class CourtDetailViewModel extends ViewModel {
     }
 
     /** Success with an empty list means the court offers no sports yet. */
-    public LiveData<UiState<List<CourtSport>>> getSports() {
+    public LiveData<UiState<List<CourtUnit>>> getSports() {
         return sports;
     }
 
@@ -106,7 +106,7 @@ public final class CourtDetailViewModel extends ViewModel {
             return;
         }
         sports.setValue(UiState.loading());
-        pendingSports = repository.getCourtSports(courtId, new StateCallback<>(sports));
+        pendingSports = repository.getCourtUnits(courtId, new StateCallback<>(sports));
     }
 
     private void loadHours() {

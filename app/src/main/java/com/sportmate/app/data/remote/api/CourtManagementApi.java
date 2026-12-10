@@ -1,9 +1,9 @@
 package com.sportmate.app.data.remote.api;
 
 import com.sportmate.app.data.remote.dto.CourtOwnerResponseDto;
-import com.sportmate.app.data.remote.dto.CourtSportRequestDto;
+import com.sportmate.app.data.remote.dto.CourtUnitRequestDto;
 import com.sportmate.app.data.remote.dto.ManagedCourtResponseDto;
-import com.sportmate.app.data.remote.dto.ManagedCourtSportResponseDto;
+import com.sportmate.app.data.remote.dto.ManagedCourtUnitResponseDto;
 import com.sportmate.app.data.remote.dto.ManagedOperatingHourResponseDto;
 import com.sportmate.app.data.remote.dto.OperatingHourRequestDto;
 import com.sportmate.app.data.remote.dto.PricePeriodRequestDto;
@@ -45,25 +45,26 @@ public interface CourtManagementApi {
     @GET("api/v1/court-owners")
     Call<List<CourtOwnerResponseDto>> getCourtOwners();
 
-    /** Every sport of the court, active or not. */
-    @GET("api/v1/courts/{courtId}/sports")
-    Call<List<ManagedCourtSportResponseDto>> getCourtSports(@Path("courtId") String courtId);
+    /** Every court unit of the venue, active or not, ordered by name. */
+    @GET("api/v1/courts/{courtId}/units")
+    Call<List<ManagedCourtUnitResponseDto>> getCourtUnits(@Path("courtId") String courtId);
 
-    /** 409 if the sport was already added to the court. */
-    @POST("api/v1/courts/{courtId}/sports")
-    Call<ManagedCourtSportResponseDto> addCourtSport(
+    /** 409 if the venue already has a court unit with this name. */
+    @POST("api/v1/courts/{courtId}/units")
+    Call<ManagedCourtUnitResponseDto> addCourtUnit(
             @Path("courtId") String courtId,
-            @Body CourtSportRequestDto request);
+            @Body CourtUnitRequestDto request);
 
-    @PUT("api/v1/courts/{courtId}/sports/{sportId}")
-    Call<ManagedCourtSportResponseDto> updateCourtSport(
+    /** 409 if another court unit of the venue has this name. */
+    @PUT("api/v1/courts/{courtId}/units/{courtUnitId}")
+    Call<ManagedCourtUnitResponseDto> updateCourtUnit(
             @Path("courtId") String courtId,
-            @Path("sportId") String sportId,
-            @Body CourtSportRequestDto request);
+            @Path("courtUnitId") String courtUnitId,
+            @Body CourtUnitRequestDto request);
 
-    /** Deactivates the court's sport; the record is kept. 204, idempotent. */
-    @DELETE("api/v1/courts/{courtId}/sports/{sportId}")
-    Call<Void> deactivateCourtSport(@Path("courtId") String courtId, @Path("sportId") String sportId);
+    /** Deactivates the court unit; the record is kept. 204, idempotent. */
+    @DELETE("api/v1/courts/{courtId}/units/{courtUnitId}")
+    Call<Void> deactivateCourtUnit(@Path("courtId") String courtId, @Path("courtUnitId") String courtUnitId);
 
     @GET("api/v1/courts/{courtId}/operating-hours")
     Call<List<ManagedOperatingHourResponseDto>> getOperatingHours(@Path("courtId") String courtId);
@@ -84,26 +85,26 @@ public interface CourtManagementApi {
     @DELETE("api/v1/courts/{courtId}/operating-hours/{id}")
     Call<Void> deleteOperatingHour(@Path("courtId") String courtId, @Path("id") String id);
 
-    /** Weekly prices of one court sport, ordered by day then start time. */
-    @GET("api/v1/courts/{courtId}/sports/{sportId}/price-periods")
-    Call<List<PricePeriodResponseDto>> getPricePeriods(@Path("courtId") String courtId, @Path("sportId") String sportId);
+    /** Weekly prices of one court unit, ordered by day then start time. */
+    @GET("api/v1/courts/{courtId}/units/{courtUnitId}/price-periods")
+    Call<List<PricePeriodResponseDto>> getPricePeriods(@Path("courtId") String courtId, @Path("courtUnitId") String courtUnitId);
 
-    @POST("api/v1/courts/{courtId}/sports/{sportId}/price-periods")
+    @POST("api/v1/courts/{courtId}/units/{courtUnitId}/price-periods")
     Call<PricePeriodResponseDto> addPricePeriod(
             @Path("courtId") String courtId,
-            @Path("sportId") String sportId,
+            @Path("courtUnitId") String courtUnitId,
             @Body PricePeriodRequestDto request);
 
-    @PUT("api/v1/courts/{courtId}/sports/{sportId}/price-periods/{id}")
+    @PUT("api/v1/courts/{courtId}/units/{courtUnitId}/price-periods/{id}")
     Call<PricePeriodResponseDto> updatePricePeriod(
             @Path("courtId") String courtId,
-            @Path("sportId") String sportId,
+            @Path("courtUnitId") String courtUnitId,
             @Path("id") String id,
             @Body PricePeriodRequestDto request);
 
-    @DELETE("api/v1/courts/{courtId}/sports/{sportId}/price-periods/{id}")
+    @DELETE("api/v1/courts/{courtId}/units/{courtUnitId}/price-periods/{id}")
     Call<Void> deletePricePeriod(
             @Path("courtId") String courtId,
-            @Path("sportId") String sportId,
+            @Path("courtUnitId") String courtUnitId,
             @Path("id") String id);
 }

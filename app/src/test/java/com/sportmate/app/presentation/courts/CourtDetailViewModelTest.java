@@ -9,7 +9,7 @@ import androidx.lifecycle.SavedStateHandle;
 
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.Court;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.domain.model.Weekday;
@@ -41,7 +41,7 @@ public class CourtDetailViewModelTest {
     }
 
     @Test
-    public void loadsCourtSportsAndHoursForTheArgument() {
+    public void loadsCourtUnitsAndHoursForTheArgument() {
         assertEquals(COURT_ID, repository.lastCourtId);
         assertEquals(1, repository.courtCalls);
         assertEquals(1, repository.sportsCalls);
@@ -87,8 +87,8 @@ public class CourtDetailViewModelTest {
         assertEquals(2, repository.sportsCalls);
         assertEquals(1, repository.courtCalls);
         assertEquals(1, repository.hoursCalls);
-        List<CourtSport> sports = Collections.singletonList(
-                new CourtSport("cs-1", new Sport("s-1", "Badminton", "badminton"), new BigDecimal("150000.00"), "VND"));
+        List<CourtUnit> sports = Collections.singletonList(
+                new CourtUnit("cs-1", "Court cs-1", new Sport("s-1", "Badminton", "badminton"), new BigDecimal("150000.00"), "VND"));
         repository.sportsCallback.onSuccess(sports);
         assertSame(sports, viewModel.getSports().getValue().getData());
     }

@@ -50,7 +50,7 @@ public class BookingRepositoryImplTest {
     // --- Create ---
 
     @Test
-    public void createSendsCourtSportIdAndUtcInstantsAndMapsPendingBooking() throws Exception {
+    public void createSendsCourtUnitIdAndUtcInstantsAndMapsPendingBooking() throws Exception {
         server.enqueue(json(201, BookingJson.pending()));
 
         Booking booking = create().result();
@@ -59,13 +59,13 @@ public class BookingRepositoryImplTest {
         assertEquals("POST", request.getMethod());
         assertEquals("/api/v1/bookings", request.getPath());
         assertEquals("Bearer access-1", request.getHeader("Authorization"));
-        assertEquals("{\"court_sport_id\":\"" + BookingJson.COURT_SPORT_ID + "\","
+        assertEquals("{\"court_unit_id\":\"" + BookingJson.COURT_UNIT_ID + "\","
                 + "\"starts_at\":\"2099-10-05T03:00:00Z\",\"ends_at\":\"2099-10-05T04:30:00Z\"}",
                 request.getBody().readUtf8());
 
         assertEquals(BookingJson.BOOKING_ID, booking.getId());
         assertEquals(BookingJson.COURT_ID, booking.getCourtId());
-        assertEquals(BookingJson.COURT_SPORT_ID, booking.getCourtSportId());
+        assertEquals(BookingJson.COURT_UNIT_ID, booking.getCourtUnitId());
         assertEquals("Badminton", booking.getSport().getName());
         assertEquals(START, booking.getStartsAtUtcMillis());
         assertEquals(END, booking.getEndsAtUtcMillis());
@@ -291,7 +291,7 @@ public class BookingRepositoryImplTest {
 
     private BlockingCallback<Booking> create() throws InterruptedException {
         BlockingCallback<Booking> callback = new BlockingCallback<>();
-        repository.createBooking(BookingJson.COURT_SPORT_ID, START, END, callback);
+        repository.createBooking(BookingJson.COURT_UNIT_ID, START, END, callback);
         return callback.await();
     }
 

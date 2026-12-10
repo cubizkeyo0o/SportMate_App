@@ -5,22 +5,28 @@ import androidx.annotation.NonNull;
 import java.math.BigDecimal;
 
 /**
- * A sport configured on a court, as its manager sees it: offered or not, with its price.
- * Identified by the sport's id within the court.
+ * A court unit of a venue as its manager sees it: active or not, with its name, sport and price.
+ * Identified by its id within the venue; its sport cannot change.
  */
-public final class ManagedCourtSport {
+public final class ManagedCourtUnit {
+    private final String id;
+    private final String name;
     private final Sport sport;
     private final boolean sportActive;
     private final BigDecimal pricePerHour;
     private final String currency;
     private final boolean active;
 
-    public ManagedCourtSport(
+    public ManagedCourtUnit(
+            @NonNull String id,
+            @NonNull String name,
             @NonNull Sport sport,
             boolean sportActive,
             @NonNull BigDecimal pricePerHour,
             @NonNull String currency,
             boolean active) {
+        this.id = id;
+        this.name = name;
         this.sport = sport;
         this.sportActive = sportActive;
         this.pricePerHour = pricePerHour;
@@ -29,11 +35,21 @@ public final class ManagedCourtSport {
     }
 
     @NonNull
+    public String getId() {
+        return id;
+    }
+
+    @NonNull
+    public String getName() {
+        return name;
+    }
+
+    @NonNull
     public Sport getSport() {
         return sport;
     }
 
-    /** Whether the sport itself is active system-wide; an inactive sport cannot be offered again. */
+    /** Whether the sport itself is active system-wide; a court unit of an inactive sport cannot be reactivated. */
     public boolean isSportActive() {
         return sportActive;
     }
@@ -48,7 +64,7 @@ public final class ManagedCourtSport {
         return currency;
     }
 
-    /** Whether the court currently offers this sport. */
+    /** Whether the court unit currently takes bookings. */
     public boolean isActive() {
         return active;
     }

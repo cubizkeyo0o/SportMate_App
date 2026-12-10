@@ -28,12 +28,12 @@ public final class BookingRepositoryImpl implements BookingRepository {
 
     @Override
     public Cancellable createBooking(
-            String courtSportId,
+            String courtUnitId,
             long startsAtUtcMillis,
             long endsAtUtcMillis,
             ResultCallback<Booking> callback) {
         CreateBookingRequestDto request = new CreateBookingRequestDto(
-                courtSportId,
+                courtUnitId,
                 UtcTimestamps.format(startsAtUtcMillis),
                 UtcTimestamps.format(endsAtUtcMillis));
         return executor.execute(api.create(request), DtoMapper::toBooking, callback);

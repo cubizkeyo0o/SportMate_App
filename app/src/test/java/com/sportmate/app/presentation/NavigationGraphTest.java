@@ -114,7 +114,7 @@ public class NavigationGraphTest {
             assertEquals("true", argument.getAttributeNS(APP, "nullable"));
         }
         assertRequiredStrings(destination(main, "@+id/bookingSummaryFragment"),
-                BookingSummaryViewModel.ARG_COURT_ID, BookingSummaryViewModel.ARG_COURT_SPORT_ID,
+                BookingSummaryViewModel.ARG_COURT_ID, BookingSummaryViewModel.ARG_COURT_UNIT_ID,
                 BookingSummaryViewModel.ARG_DATE, BookingSummaryViewModel.ARG_START_TIME, BookingSummaryViewModel.ARG_END_TIME);
         assertRequiredStrings(destination(main, "@+id/bookingDetailFragment"), BookingDetailViewModel.ARG_BOOKING_ID);
     }
@@ -160,8 +160,8 @@ public class NavigationGraphTest {
         assertRequiredStrings(destination(main, "@+id/manageCourtFragment"), ManageCourtViewModel.ARG_COURT_ID);
         assertAction(main, "@+id/manageCourtFragment", "@+id/action_manage_court_to_price_periods", "@id/pricePeriodsFragment");
         assertRequiredStrings(destination(main, "@+id/pricePeriodsFragment"),
-                PricePeriodsViewModel.ARG_COURT_ID, PricePeriodsViewModel.ARG_SPORT_ID,
-                PricePeriodsViewModel.ARG_SPORT_NAME, PricePeriodsViewModel.ARG_DEFAULT_PRICE,
+                PricePeriodsViewModel.ARG_COURT_ID, PricePeriodsViewModel.ARG_COURT_UNIT_ID,
+                PricePeriodsViewModel.ARG_COURT_UNIT_NAME, PricePeriodsViewModel.ARG_DEFAULT_PRICE,
                 PricePeriodsViewModel.ARG_CURRENCY);
         assertRequiredStrings(destination(main, "@+id/courtBookingsFragment"),
                 CourtBookingsViewModel.ARG_COURT_ID, CourtBookingsViewModel.ARG_COURT_NAME);

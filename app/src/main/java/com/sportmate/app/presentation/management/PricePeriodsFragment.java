@@ -40,7 +40,7 @@ import java.util.Map;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
-/** Lists, adds, edits and deletes the price periods of one court-sport. */
+/** Lists, adds, edits and deletes the price periods of one court unit. */
 @AndroidEntryPoint
 public final class PricePeriodsFragment extends Fragment implements PricePeriodsAdapter.Listener {
     private FragmentPricePeriodsBinding binding;
@@ -63,7 +63,7 @@ public final class PricePeriodsFragment extends Fragment implements PricePeriods
         Bundle args = requireArguments();
         String currency = args.getString(PricePeriodsViewModel.ARG_CURRENCY, "");
         String defaultPrice = args.getString(PricePeriodsViewModel.ARG_DEFAULT_PRICE);
-        binding.toolbar.setSubtitle(args.getString(PricePeriodsViewModel.ARG_SPORT_NAME));
+        binding.toolbar.setSubtitle(args.getString(PricePeriodsViewModel.ARG_COURT_UNIT_NAME));
         binding.toolbar.setNavigationOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
         binding.defaultPriceNote.setVisibility(defaultPrice == null ? View.GONE : View.VISIBLE);
         if (defaultPrice != null) {

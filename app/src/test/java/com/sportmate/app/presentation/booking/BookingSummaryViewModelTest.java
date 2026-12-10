@@ -10,7 +10,7 @@ import androidx.lifecycle.SavedStateHandle;
 
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.BookingStatus;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.PricePeriod;
 import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.domain.model.Weekday;
@@ -45,15 +45,16 @@ public class BookingSummaryViewModelTest {
     }
 
     @Test
-    public void summaryUsesTheChosenCourtSportAndCourtZone() {
+    public void summaryUsesTheChosenCourtUnitAndCourtZone() {
         assertEquals(UiState.Status.LOADING, viewModel.getSummary().getValue().getStatus());
 
         loaded();
 
         BookingSummary summary = viewModel.getSummary().getValue().getData();
         assertEquals("Court A", summary.courtName);
+        assertEquals("Court cs-2", summary.courtUnitName);
         assertEquals("Asia/Ho_Chi_Minh", summary.timeZoneId);
-        assertEquals("cs-2", summary.courtSportId);
+        assertEquals("cs-2", summary.courtUnitId);
         assertEquals("Tennis", summary.sportName);
         assertEquals(START_UTC, summary.startsAtUtcMillis);
         assertEquals(START_UTC + 90 * 60_000L, summary.endsAtUtcMillis);
@@ -66,7 +67,7 @@ public class BookingSummaryViewModelTest {
         // 2099-10-05 is a Monday; 10:30-12:00 costs 300000 per hour, the rest the default 200000.
         viewModel = viewModelFor("cs-3");
         courts.courtCallback.onSuccess(ControllableCourtDiscoveryRepository.court("c-1", "Court A"));
-        courts.sportsCallback.onSuccess(Collections.singletonList(new CourtSport("cs-3",
+        courts.sportsCallback.onSuccess(Collections.singletonList(new CourtUnit("cs-3", "Court cs-3",
                 new Sport("s-2", "Tennis", "tennis"), new BigDecimal("200000"), "VND",
                 Arrays.asList(new PricePeriod(Weekday.MONDAY, "10:30", "12:00", new BigDecimal("300000")),
                         new PricePeriod(Weekday.TUESDAY, "10:00", "12:00", new BigDecimal("900000"))))));
@@ -91,7 +92,7 @@ public class BookingSummaryViewModelTest {
         viewModel.confirm();
 
         assertEquals(1, bookings.createCalls);
-        assertEquals("cs-2", bookings.lastCourtSportId);
+        assertEquals("cs-2", bookings.lastCourtUnitId);
         assertEquals(START_UTC, bookings.lastStart);
         assertEquals(START_UTC + 90 * 60_000L, bookings.lastEnd);
         assertTrue(viewModel.getSubmitting().getValue());
@@ -161,14 +162,14 @@ public class BookingSummaryViewModelTest {
     private void loaded() {
         courts.courtCallback.onSuccess(ControllableCourtDiscoveryRepository.court("c-1", "Court A"));
         courts.sportsCallback.onSuccess(Arrays.asList(
-                new CourtSport("cs-1", new Sport("s-1", "Badminton", "badminton"), new BigDecimal("150000"), "VND"),
-                new CourtSport("cs-2", new Sport("s-2", "Tennis", "tennis"), new BigDecimal("200000"), "VND")));
+                new CourtUnit("cs-1", "Court cs-1", new Sport("s-1", "Badminton", "badminton"), new BigDecimal("150000"), "VND"),
+                new CourtUnit("cs-2", "Court cs-2", new Sport("s-2", "Tennis", "tennis"), new BigDecimal("200000"), "VND")));
     }
 
-    private BookingSummaryViewModel viewModelFor(String courtSportId) {
+    private BookingSummaryViewModel viewModelFor(String courtUnitId) {
         Map<String, Object> args = new HashMap<>();
         args.put(BookingSummaryViewModel.ARG_COURT_ID, "c-1");
-        args.put(BookingSummaryViewModel.ARG_COURT_SPORT_ID, courtSportId);
+        args.put(BookingSummaryViewModel.ARG_COURT_UNIT_ID, courtUnitId);
         args.put(BookingSummaryViewModel.ARG_DATE, "2099-10-05");
         args.put(BookingSummaryViewModel.ARG_START_TIME, "10:00");
         args.put(BookingSummaryViewModel.ARG_END_TIME, "11:30");

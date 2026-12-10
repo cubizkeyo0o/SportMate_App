@@ -12,7 +12,7 @@ import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.common.Cancellable;
 import com.sportmate.app.domain.common.ResultCallback;
 import com.sportmate.app.domain.model.ManagedCourt;
-import com.sportmate.app.domain.model.ManagedCourtSport;
+import com.sportmate.app.domain.model.ManagedCourtUnit;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
 import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.domain.model.Weekday;
@@ -23,19 +23,16 @@ import com.sportmate.app.presentation.common.UiState;
 import com.sportmate.app.presentation.common.UiText;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 
 /**
- * One managed court: its details, the sports it offers with their prices, and its weekly operating
- * hours. Each section loads, fails and retries on its own. After every change the changed section
+ * One managed venue: its details, its courts (court units: name, sport and price), and its weekly
+ * operating hours. Each section loads, fails and retries on its own. After every change the changed section
  * is reloaded, so what is shown is always the backend's state; a failed change is reported and the
  * section reloaded too.
  */
@@ -48,7 +45,7 @@ public final class ManageCourtViewModel extends ViewModel {
     private final SportRepository sportRepository;
     private final String courtId;
     private final MutableLiveData<UiState<ManagedCourt>> court = new MutableLiveData<>();
-    private final MutableLiveData<UiState<List<ManagedCourtSport>>> sports = new MutableLiveData<>();
+    private final MutableLiveData<UiState<List<ManagedCourtUnit>>> sports = new MutableLiveData<>();
     private final MutableLiveData<UiState<List<ManagedOperatingHour>>> hours = new MutableLiveData<>();
     private final MutableLiveData<List<Sport>> addableSports = new MutableLiveData<>(Collections.emptyList());
     private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
@@ -78,7 +75,7 @@ public final class ManageCourtViewModel extends ViewModel {
         return court;
     }
 
-    public LiveData<UiState<List<ManagedCourtSport>>> getSports() {
+    public LiveData<UiState<List<ManagedCourtUnit>>> getCourtUnits() {
         return sports;
     }
 
@@ -86,7 +83,7 @@ public final class ManageCourtViewModel extends ViewModel {
         return hours;
     }
 
-    /** Active sports not yet configured on the court; an inactive configured sport is reactivated by editing it. */
+    /** Active sports a new court unit can be set up for; a venue may have several courts of one sport. */
     public LiveData<List<Sport>> getAddableSports() {
         return addableSports;
     }
@@ -106,7 +103,7 @@ public final class ManageCourtViewModel extends ViewModel {
         }
     }
 
-    public void retrySports() {
+    public void retryCourtUnits() {
         if (isError(sports.getValue())) {
             loadSports(true);
         }
@@ -128,17 +125,18 @@ public final class ManageCourtViewModel extends ViewModel {
         }
     }
 
-    public void addSport(String sportId, BigDecimal pricePerHour, String currency) {
+    public void addCourtUnit(String name, String sportId, BigDecimal pricePerHour, String currency) {
         if (startChange()) {
-            pendingChange = repository.addCourtSport(courtId, sportId, pricePerHour, currency,
+            pendingChange = repository.addCourtUnit(courtId, name, sportId, pricePerHour, currency,
                     new SportChange<>(R.string.manage_sport_added));
         }
     }
 
-    /** Changes price and currency, and offers or stops offering the sport. */
-    public void updateSport(String sportId, BigDecimal pricePerHour, String currency, boolean active) {
+    /** Renames the court unit, changes its price and currency, and opens or closes it for booking. */
+    public void updateCourtUnit(
+            String courtUnitId, String name, BigDecimal pricePerHour, String currency, boolean active) {
         if (startChange()) {
-            pendingChange = repository.updateCourtSport(courtId, sportId, pricePerHour, currency, active,
+            pendingChange = repository.updateCourtUnit(courtId, courtUnitId, name, pricePerHour, currency, active,
                     new SportChange<>(R.string.manage_sport_saved));
         }
     }
@@ -171,25 +169,6 @@ public final class ManageCourtViewModel extends ViewModel {
         cancel(pendingHours);
         cancel(pendingCatalog);
         cancel(pendingChange);
-    }
-
-    /** Active sports minus every sport already configured on the court, in catalog order. */
-    @NonNull
-    static List<Sport> addable(@Nullable List<Sport> active, @Nullable List<ManagedCourtSport> configured) {
-        if (active == null || configured == null) {
-            return Collections.emptyList();
-        }
-        Set<String> taken = new HashSet<>();
-        for (ManagedCourtSport courtSport : configured) {
-            taken.add(courtSport.getSport().getId());
-        }
-        List<Sport> result = new ArrayList<>();
-        for (Sport sport : active) {
-            if (!taken.contains(sport.getId())) {
-                result.add(sport);
-            }
-        }
-        return Collections.unmodifiableList(result);
     }
 
     private void loadCourt(boolean showLoading) {
@@ -225,9 +204,9 @@ public final class ManageCourtViewModel extends ViewModel {
         if (showLoading) {
             sports.setValue(UiState.loading());
         }
-        pendingSports = repository.getCourtSports(courtId, new ResultCallback<List<ManagedCourtSport>>() {
+        pendingSports = repository.getCourtUnits(courtId, new ResultCallback<List<ManagedCourtUnit>>() {
             @Override
-            public void onSuccess(List<ManagedCourtSport> result) {
+            public void onSuccess(List<ManagedCourtUnit> result) {
                 sports.setValue(UiState.success(result));
                 updateAddable();
             }
@@ -262,7 +241,7 @@ public final class ManageCourtViewModel extends ViewModel {
         });
     }
 
-    // The sports a court can newly offer: active sports (the backend lists only those).
+    // The sports a new court unit can be set up for: active sports (the backend lists only those).
     private void loadCatalog() {
         cancel(pendingCatalog);
         pendingCatalog = sportRepository.getSports(new ResultCallback<List<Sport>>() {
@@ -281,8 +260,7 @@ public final class ManageCourtViewModel extends ViewModel {
     }
 
     private void updateAddable() {
-        UiState<List<ManagedCourtSport>> current = sports.getValue();
-        addableSports.setValue(addable(activeSports, isSuccess(current) ? current.getData() : null));
+        addableSports.setValue(activeSports == null ? Collections.<Sport>emptyList() : activeSports);
     }
 
     private boolean startChange() {
@@ -307,7 +285,7 @@ public final class ManageCourtViewModel extends ViewModel {
         }
     }
 
-    /** Reports the outcome of a change to the court's sports and reloads them either way. */
+    /** Reports the outcome of a change to the venue's court units and reloads them either way. */
     private final class SportChange<T> implements ResultCallback<T> {
         private final int successMessage;
 

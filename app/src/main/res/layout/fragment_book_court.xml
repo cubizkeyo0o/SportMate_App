@@ -137,7 +137,7 @@
             android:visibility="gone"
             app:drawableTint="?attr/colorOutline"
             app:drawableTopCompat="@drawable/ic_stadium_large"
-            tools:text="@string/booking_grid_empty" />
+            tools:text="@string/booking_grid_court_empty" />
 
         <LinearLayout
             android:id="@+id/error_group"

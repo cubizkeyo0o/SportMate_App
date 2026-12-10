@@ -3,24 +3,24 @@ package com.sportmate.app.presentation.booking;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.sportmate.app.domain.model.CourtSlots;
+import com.sportmate.app.domain.model.CourtUnitSlots;
 import com.sportmate.app.domain.model.Slot;
 
 import java.util.Collections;
 import java.util.List;
 
 /**
- * Consecutive free slots of one court on the grid, by slot index (both ends included). A booking is
- * one court and one unbroken time range, so a selection never spans courts or gaps.
+ * Consecutive free slots of one court unit on the grid, by slot index (both ends included). A booking is
+ * one court unit and one unbroken time range, so a selection never spans court units or gaps.
  */
 public final class SlotSelection {
     @NonNull
-    final String courtSportId;
+    final String courtUnitId;
     final int from;
     final int to;
 
-    SlotSelection(@NonNull String courtSportId, int from, int to) {
-        this.courtSportId = courtSportId;
+    SlotSelection(@NonNull String courtUnitId, int from, int to) {
+        this.courtUnitId = courtUnitId;
         this.from = from;
         this.to = to;
     }
@@ -32,13 +32,13 @@ public final class SlotSelection {
      * the range removes that end; tapping inside it keeps only that slot.
      */
     @Nullable
-    static SlotSelection tap(@Nullable SlotSelection current, @NonNull CourtSlots court, int index) {
+    static SlotSelection tap(@Nullable SlotSelection current, @NonNull CourtUnitSlots court, int index) {
         List<Slot> slots = court.getSlots();
         if (index < 0 || index >= slots.size() || !slots.get(index).isFree()) {
             return current;
         }
-        String id = court.getCourtSportId();
-        if (current == null || !current.courtSportId.equals(id)) {
+        String id = court.getCourtUnitId();
+        if (current == null || !current.courtUnitId.equals(id)) {
             return new SlotSelection(id, index, index);
         }
         if (index >= current.from && index <= current.to) {
@@ -63,15 +63,15 @@ public final class SlotSelection {
         return new SlotSelection(id, from, to);
     }
 
-    boolean contains(@NonNull String courtSportId, int index) {
-        return this.courtSportId.equals(courtSportId) && index >= from && index <= to;
+    boolean contains(@NonNull String courtUnitId, int index) {
+        return this.courtUnitId.equals(courtUnitId) && index >= from && index <= to;
     }
 
     /** The selected slots of the court, or an empty list if they are no longer all free. */
     @NonNull
-    List<Slot> slotsOf(@NonNull CourtSlots court) {
+    List<Slot> slotsOf(@NonNull CourtUnitSlots court) {
         List<Slot> slots = court.getSlots();
-        if (!court.getCourtSportId().equals(courtSportId) || to >= slots.size()) {
+        if (!court.getCourtUnitId().equals(courtUnitId) || to >= slots.size()) {
             return Collections.emptyList();
         }
         List<Slot> chosen = slots.subList(from, to + 1);
@@ -84,8 +84,8 @@ public final class SlotSelection {
     }
 
     @NonNull
-    public String getCourtSportId() {
-        return courtSportId;
+    public String getCourtUnitId() {
+        return courtUnitId;
     }
 
     public int getFrom() {

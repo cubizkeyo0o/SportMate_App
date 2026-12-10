@@ -11,7 +11,6 @@ import androidx.lifecycle.SavedStateHandle;
 import com.sportmate.app.R;
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.ManagedCourt;
-import com.sportmate.app.domain.model.ManagedCourtSport;
 import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.domain.model.Weekday;
 import com.sportmate.app.presentation.common.UiState;
@@ -58,7 +57,7 @@ public class ManageCourtViewModelTest {
         repository.hoursCallback.onError(AppError.of(AppError.Kind.NETWORK));
 
         assertSame(court, viewModel.getCourt().getValue().getData());
-        assertEquals(UiState.Status.LOADING, viewModel.getSports().getValue().getStatus());
+        assertEquals(UiState.Status.LOADING, viewModel.getCourtUnits().getValue().getStatus());
         assertEquals(UiState.Status.ERROR, viewModel.getHours().getValue().getStatus());
 
         viewModel.retryHours();
@@ -68,38 +67,38 @@ public class ManageCourtViewModelTest {
     }
 
     @Test
-    public void addableSportsAreActiveSportsNotYetOnTheCourt() {
-        catalog.callback.onSuccess(Arrays.asList(sport("s-1", "Badminton"), sport("s-2", "Tennis"), sport("s-3", "Pickleball")));
+    public void everyActiveSportCanGetANewCourtUnit() {
         assertTrue(viewModel.getAddableSports().getValue().isEmpty());
 
-        // An inactive court sport is still configured: it is reactivated by editing, not added again.
+        // A venue may have several courts of one sport, so configured sports stay addable.
         repository.sportsCallback.onSuccess(Collections.singletonList(
-                ControllableCourtManagementRepository.courtSport("s-2", "Tennis", false)));
+                ControllableCourtManagementRepository.courtUnit("s-2", "Tennis", true)));
+        catalog.callback.onSuccess(Arrays.asList(sport("s-1", "Badminton"), sport("s-2", "Tennis")));
 
         List<Sport> addable = viewModel.getAddableSports().getValue();
         assertEquals(2, addable.size());
-        assertEquals("s-1", addable.get(0).getId());
-        assertEquals("s-3", addable.get(1).getId());
+        assertEquals("s-2", addable.get(1).getId());
     }
 
     @Test
-    public void addingASportReloadsTheSportsAndReports() {
+    public void addingACourtUnitReloadsTheUnitsAndReports() {
         repository.sportsCallback.onSuccess(Collections.emptyList());
 
-        viewModel.addSport("s-1", new BigDecimal("150000"), "VND");
+        viewModel.addCourtUnit("Court 1", "s-1", new BigDecimal("150000"), "VND");
 
         assertEquals(1, repository.addSportCalls);
+        assertEquals("Court 1", repository.lastName);
         assertEquals("s-1", repository.lastSportId);
         assertEquals("VND", repository.lastCurrency);
         assertTrue(viewModel.getBusy().getValue());
 
-        repository.sportChangeCallback.onSuccess(ControllableCourtManagementRepository.courtSport("s-1", "Badminton", true));
+        repository.sportChangeCallback.onSuccess(ControllableCourtManagementRepository.courtUnit("s-1", "Badminton", true));
 
         assertFalse(viewModel.getBusy().getValue());
         assertEquals(2, repository.sportsCalls);
         assertEquals(UiText.of(R.string.manage_sport_added), viewModel.getMessage().getValue().getContentIfNotHandled());
         // The reload keeps the current list on screen.
-        assertEquals(UiState.Status.SUCCESS, viewModel.getSports().getValue().getStatus());
+        assertEquals(UiState.Status.SUCCESS, viewModel.getCourtUnits().getValue().getStatus());
     }
 
     @Test
@@ -118,11 +117,13 @@ public class ManageCourtViewModelTest {
 
     @Test
     public void onlyOneChangeAtATime() {
-        viewModel.updateSport("s-1", BigDecimal.TEN, "VND", false);
+        viewModel.updateCourtUnit("u-s-1", "Court A", BigDecimal.TEN, "VND", false);
         viewModel.addHour(Weekday.SUNDAY, "06:00", "08:00");
         viewModel.deleteHour("h-1");
 
         assertEquals(1, repository.updateSportCalls);
+        assertEquals("u-s-1", repository.lastCourtUnitId);
+        assertEquals("Court A", repository.lastName);
         assertFalse(repository.lastActive);
         assertEquals(0, repository.addHourCalls);
         assertEquals(0, repository.deleteHourCalls);
@@ -154,13 +155,6 @@ public class ManageCourtViewModelTest {
 
         assertEquals(2, repository.getCalls);
         assertSame(court, viewModel.getCourt().getValue().getData());
-    }
-
-    @Test
-    public void addableHelperHandlesMissingData() {
-        List<ManagedCourtSport> none = Collections.emptyList();
-        assertTrue(ManageCourtViewModel.addable(null, none).isEmpty());
-        assertTrue(ManageCourtViewModel.addable(Collections.singletonList(sport("s-1", "Tennis")), null).isEmpty());
     }
 
     @Test

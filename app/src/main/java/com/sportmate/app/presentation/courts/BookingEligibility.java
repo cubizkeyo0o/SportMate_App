@@ -5,7 +5,7 @@ import androidx.annotation.StringRes;
 
 import com.sportmate.app.R;
 import com.sportmate.app.domain.model.Court;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.presentation.common.UiState;
@@ -29,7 +29,7 @@ final class BookingEligibility {
 
     static BookingEligibility of(
             @Nullable UiState<Court> court,
-            @Nullable UiState<List<CourtSport>> sports,
+            @Nullable UiState<List<CourtUnit>> sports,
             @Nullable UiState<List<OperatingHour>> hours) {
         if (!loaded(court) || court.getData() == null) {
             return new BookingEligibility(false, 0);

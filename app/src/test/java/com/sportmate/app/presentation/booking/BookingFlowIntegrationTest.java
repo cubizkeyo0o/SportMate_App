@@ -74,7 +74,7 @@ public class BookingFlowIntegrationTest {
         summary.confirm();
         String bookingId = LiveDataTestUtil.await(summary.getCreated(), e -> true).getContentIfNotHandled();
         assertEquals(BookingJson.BOOKING_ID, bookingId);
-        assertEquals("{\"court_sport_id\":\"" + BookingJson.COURT_SPORT_ID + "\","
+        assertEquals("{\"court_unit_id\":\"" + BookingJson.COURT_UNIT_ID + "\","
                 + "\"starts_at\":\"2099-10-05T03:00:00Z\",\"ends_at\":\"2099-10-05T04:30:00Z\"}", backend.createBody);
 
         BookingDetailViewModel detail = new BookingDetailViewModel(bookings, courts,
@@ -118,7 +118,7 @@ public class BookingFlowIntegrationTest {
     private BookingSummaryViewModel summary() {
         Map<String, Object> args = new HashMap<>();
         args.put(BookingSummaryViewModel.ARG_COURT_ID, BookingJson.COURT_ID);
-        args.put(BookingSummaryViewModel.ARG_COURT_SPORT_ID, BookingJson.COURT_SPORT_ID);
+        args.put(BookingSummaryViewModel.ARG_COURT_UNIT_ID, BookingJson.COURT_UNIT_ID);
         args.put(BookingSummaryViewModel.ARG_DATE, "2099-10-05");
         args.put(BookingSummaryViewModel.ARG_START_TIME, "10:00");
         args.put(BookingSummaryViewModel.ARG_END_TIME, "11:30");
@@ -146,8 +146,8 @@ public class BookingFlowIntegrationTest {
                         + "\"address\":\"12 Tran Hung Dao\",\"city\":\"Hanoi\",\"latitude\":21.028511,"
                         + "\"longitude\":105.804817,\"time_zone_id\":\"Asia/Ho_Chi_Minh\",\"status\":\"active\"}");
             }
-            if (route.equals("GET " + court + "/sports")) {
-                return json(200, "[{\"court_sport_id\":\"" + BookingJson.COURT_SPORT_ID + "\","
+            if (route.equals("GET " + court + "/units")) {
+                return json(200, "[{\"id\":\"" + BookingJson.COURT_UNIT_ID + "\",\"name\":\"Court 1\","
                         + "\"sport\":{\"id\":\"s-1\",\"name\":\"Badminton\",\"slug\":\"badminton\"},"
                         + "\"price_per_hour\":150000.00,\"currency\":\"VND\",\"is_active\":true}]");
             }

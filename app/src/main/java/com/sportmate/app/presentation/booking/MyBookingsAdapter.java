@@ -87,8 +87,10 @@ final class MyBookingsAdapter extends ListAdapter<BookingGroups.Row, RecyclerVie
         Booking booking = row.booking;
         ItemBookingBinding binding = ((BookingHolder) holder).binding;
         String name = courtNames.get(booking.getCourtId());
-        binding.courtName.setText(name != null ? name
-                : binding.getRoot().getContext().getString(R.string.booking_court_unlisted));
+        String venue = name != null ? name
+                : binding.getRoot().getContext().getString(R.string.booking_court_unlisted);
+        binding.courtName.setText(binding.getRoot().getContext().getString(
+                R.string.booking_venue_and_court, venue, booking.getCourtUnitName()));
         binding.sportName.setText(booking.getSport().getName());
         binding.sportIcon.setImageResource(SportIcons.forSlug(booking.getSport().getSlug()));
         binding.when.setText(binding.getRoot().getContext().getString(R.string.booking_when,

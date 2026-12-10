@@ -25,7 +25,7 @@ public final class ControllableBookingRepository implements BookingRepository {
     public int noShowCalls;
     public String lastCourtId;
     public int cancelled;
-    public String lastCourtSportId;
+    public String lastCourtUnitId;
     public long lastStart;
     public long lastEnd;
     public String lastBookingId;
@@ -40,7 +40,7 @@ public final class ControllableBookingRepository implements BookingRepository {
     public ResultCallback<Booking> noShowCallback;
 
     public static Booking booking(String id, BookingStatus status, long start, long end) {
-        return new Booking(id, BookingJson.COURT_ID, BookingJson.COURT_SPORT_ID, new Sport("s-1", "Badminton", "badminton"),
+        return new Booking(id, BookingJson.COURT_ID, BookingJson.COURT_UNIT_ID, "Court 1", new Sport("s-1", "Badminton", "badminton"),
                 start, end, "Asia/Ho_Chi_Minh", "2099-10-05", "10:00", "11:30", status, new BigDecimal("225000.00"), "VND",
                 status == BookingStatus.PENDING ? start - 3_600_000L : null, null, null, start - 7_200_000L);
     }
@@ -50,10 +50,10 @@ public final class ControllableBookingRepository implements BookingRepository {
     }
 
     @Override
-    public Cancellable createBooking(String courtSportId, long startsAtUtcMillis, long endsAtUtcMillis,
+    public Cancellable createBooking(String courtUnitId, long startsAtUtcMillis, long endsAtUtcMillis,
             ResultCallback<Booking> callback) {
         createCalls++;
-        lastCourtSportId = courtSportId;
+        lastCourtUnitId = courtUnitId;
         lastStart = startsAtUtcMillis;
         lastEnd = endsAtUtcMillis;
         createCallback = callback;

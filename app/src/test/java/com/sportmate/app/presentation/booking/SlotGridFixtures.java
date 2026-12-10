@@ -1,7 +1,7 @@
 package com.sportmate.app.presentation.booking;
 
 import com.sportmate.app.domain.model.CourtAvailability;
-import com.sportmate.app.domain.model.CourtSlots;
+import com.sportmate.app.domain.model.CourtUnitSlots;
 import com.sportmate.app.domain.model.Slot;
 import com.sportmate.app.domain.model.SlotStatus;
 import com.sportmate.app.domain.model.Sport;
@@ -20,7 +20,11 @@ final class SlotGridFixtures {
     private SlotGridFixtures() {
     }
 
-    static CourtSlots court(String courtId, String courtSportId, String pattern, String... prices) {
+    /** The venue every grid belongs to. */
+    static final String VENUE_ID = "c-1";
+
+    /** One court unit, named {@code "Court " + label}. */
+    static CourtUnitSlots court(String label, String courtUnitId, String pattern, String... prices) {
         List<Slot> slots = new ArrayList<>();
         for (int i = 0; i < pattern.length(); i++) {
             int start = 8 * 60 + i * 30;
@@ -29,12 +33,12 @@ final class SlotGridFixtures {
             BigDecimal price = new BigDecimal(i < prices.length ? prices[i] : "100000");
             slots.add(new Slot(time(start), time(start + 30), start * 60_000L, (start + 30) * 60_000L, status, price));
         }
-        return new CourtSlots(ControllableCourtDiscoveryRepository.court(courtId, "Court " + courtId),
-                courtSportId, "VND", slots);
+        return new CourtUnitSlots(courtUnitId, "Court " + label, "VND", slots);
     }
 
-    static CourtAvailability grid(String date, CourtSlots... courts) {
-        return new CourtAvailability(date, BADMINTON, 30, Arrays.asList(courts));
+    static CourtAvailability grid(String date, CourtUnitSlots... courts) {
+        return new CourtAvailability(date, ControllableCourtDiscoveryRepository.court(VENUE_ID, "Venue A"),
+                BADMINTON, 30, Arrays.asList(courts));
     }
 
     private static String time(int minutes) {

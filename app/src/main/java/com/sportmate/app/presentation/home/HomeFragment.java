@@ -42,10 +42,12 @@ public final class HomeFragment extends Fragment {
         binding.retryButton.setOnClickListener(v -> viewModel.checkBackend());
         viewModel.getBackendStatus().observe(getViewLifecycleOwner(), this::render);
 
-        binding.courtsButton.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_home_to_courts));
+        // Book a court: the venue list in booking mode, then the venue's slot grid.
         binding.bookCourtButton.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_home_to_book_court));
+        // Explore venues: the venue list, then a venue's details.
+        binding.venuesButton.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.action_home_to_courts));
         binding.findPlayersButton.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_home_to_play_requests));
         binding.myBookingsButton.setOnClickListener(v ->

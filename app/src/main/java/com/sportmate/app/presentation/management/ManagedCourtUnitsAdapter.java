@@ -10,30 +10,31 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.sportmate.app.R;
-import com.sportmate.app.databinding.ItemManagedCourtSportBinding;
-import com.sportmate.app.domain.model.ManagedCourtSport;
+import com.sportmate.app.databinding.ItemManagedCourtUnitBinding;
+import com.sportmate.app.domain.model.ManagedCourtUnit;
 import com.sportmate.app.presentation.common.MoneyFormats;
 import com.sportmate.app.presentation.common.SportIcons;
 
 import java.util.Locale;
 
-/** A court's configured sports, offered or not; tapping one edits it, its button opens its prices by time. */
-final class ManagedCourtSportsAdapter extends ListAdapter<ManagedCourtSport, ManagedCourtSportsAdapter.ViewHolder> {
+/** A venue's court units, open or closed; tapping one edits it, its button opens its prices by time. */
+final class ManagedCourtUnitsAdapter extends ListAdapter<ManagedCourtUnit, ManagedCourtUnitsAdapter.ViewHolder> {
     interface Listener {
-        void onSportSelected(ManagedCourtSport sport);
+        void onSportSelected(ManagedCourtUnit sport);
 
-        void onPricePeriodsSelected(ManagedCourtSport sport);
+        void onPricePeriodsSelected(ManagedCourtUnit sport);
     }
 
-    private static final DiffUtil.ItemCallback<ManagedCourtSport> DIFF = new DiffUtil.ItemCallback<ManagedCourtSport>() {
+    private static final DiffUtil.ItemCallback<ManagedCourtUnit> DIFF = new DiffUtil.ItemCallback<ManagedCourtUnit>() {
         @Override
-        public boolean areItemsTheSame(@NonNull ManagedCourtSport oldItem, @NonNull ManagedCourtSport newItem) {
-            return oldItem.getSport().getId().equals(newItem.getSport().getId());
+        public boolean areItemsTheSame(@NonNull ManagedCourtUnit oldItem, @NonNull ManagedCourtUnit newItem) {
+            return oldItem.getId().equals(newItem.getId());
         }
 
         @Override
-        public boolean areContentsTheSame(@NonNull ManagedCourtSport oldItem, @NonNull ManagedCourtSport newItem) {
-            return oldItem.isActive() == newItem.isActive()
+        public boolean areContentsTheSame(@NonNull ManagedCourtUnit oldItem, @NonNull ManagedCourtUnit newItem) {
+            return oldItem.getName().equals(newItem.getName())
+                    && oldItem.isActive() == newItem.isActive()
                     && oldItem.isSportActive() == newItem.isSportActive()
                     && oldItem.getCurrency().equals(newItem.getCurrency())
                     && oldItem.getPricePerHour().compareTo(newItem.getPricePerHour()) == 0;
@@ -44,7 +45,7 @@ final class ManagedCourtSportsAdapter extends ListAdapter<ManagedCourtSport, Man
     private final Locale locale;
     private boolean actionsEnabled = true;
 
-    ManagedCourtSportsAdapter(Listener listener, Locale locale) {
+    ManagedCourtUnitsAdapter(Listener listener, Locale locale) {
         super(DIFF);
         this.listener = listener;
         this.locale = locale;
@@ -60,18 +61,19 @@ final class ManagedCourtSportsAdapter extends ListAdapter<ManagedCourtSport, Man
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(ItemManagedCourtSportBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ViewHolder(ItemManagedCourtUnitBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        ManagedCourtSport sport = getItem(position);
-        ItemManagedCourtSportBinding binding = holder.binding;
+        ManagedCourtUnit sport = getItem(position);
+        ItemManagedCourtUnitBinding binding = holder.binding;
         Context context = binding.getRoot().getContext();
-        binding.sportName.setText(sport.getSport().getName());
+        binding.sportName.setText(sport.getName());
         binding.sportIcon.setImageResource(SportIcons.forSlug(sport.getSport().getSlug()));
-        binding.sportState.setText(stateLabel(sport));
-        binding.sportPrice.setText(context.getString(R.string.court_sport_price,
+        binding.sportState.setText(context.getString(R.string.manage_unit_subtitle,
+                sport.getSport().getName(), context.getString(stateLabel(sport))));
+        binding.sportPrice.setText(context.getString(R.string.court_unit_price,
                 MoneyFormats.amount(sport.getPricePerHour(), sport.getCurrency(), locale), sport.getCurrency()));
         binding.sportRow.setEnabled(actionsEnabled);
         binding.sportRow.setOnClickListener(v -> {
@@ -87,7 +89,7 @@ final class ManagedCourtSportsAdapter extends ListAdapter<ManagedCourtSport, Man
         });
     }
 
-    static int stateLabel(ManagedCourtSport sport) {
+    static int stateLabel(ManagedCourtUnit sport) {
         if (sport.isActive()) {
             return R.string.manage_sport_state_offered;
         }
@@ -95,9 +97,9 @@ final class ManagedCourtSportsAdapter extends ListAdapter<ManagedCourtSport, Man
     }
 
     static final class ViewHolder extends RecyclerView.ViewHolder {
-        final ItemManagedCourtSportBinding binding;
+        final ItemManagedCourtUnitBinding binding;
 
-        ViewHolder(ItemManagedCourtSportBinding binding) {
+        ViewHolder(ItemManagedCourtUnitBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

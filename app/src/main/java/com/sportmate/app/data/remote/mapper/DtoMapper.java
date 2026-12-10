@@ -8,14 +8,14 @@ import com.sportmate.app.data.remote.dto.BookingResponseDto;
 import com.sportmate.app.data.remote.dto.CourtAvailabilityResponseDto;
 import com.sportmate.app.data.remote.dto.CourtOwnerResponseDto;
 import com.sportmate.app.data.remote.dto.ManagedCourtResponseDto;
-import com.sportmate.app.data.remote.dto.ManagedCourtSportResponseDto;
+import com.sportmate.app.data.remote.dto.ManagedCourtUnitResponseDto;
 import com.sportmate.app.data.remote.dto.ManagedOperatingHourResponseDto;
 import com.sportmate.app.data.remote.dto.PlayRequestPageResponseDto;
 import com.sportmate.app.data.remote.dto.PlayRequestParticipantResponseDto;
 import com.sportmate.app.data.remote.dto.PlayRequestResponseDto;
 import com.sportmate.app.data.remote.dto.PricePeriodResponseDto;
 import com.sportmate.app.data.remote.dto.DiscoveredCourtResponseDto;
-import com.sportmate.app.data.remote.dto.DiscoveredCourtSportResponseDto;
+import com.sportmate.app.data.remote.dto.DiscoveredCourtUnitResponseDto;
 import com.sportmate.app.data.remote.dto.DiscoveredOperatingHourResponseDto;
 import com.sportmate.app.data.remote.dto.SportResponseDto;
 import com.sportmate.app.data.remote.dto.SportSummaryResponseDto;
@@ -26,11 +26,11 @@ import com.sportmate.app.domain.model.BookingStatus;
 import com.sportmate.app.domain.model.Court;
 import com.sportmate.app.domain.model.CourtAvailability;
 import com.sportmate.app.domain.model.CourtOwner;
-import com.sportmate.app.domain.model.CourtSlots;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnitSlots;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.ManagedCourt;
-import com.sportmate.app.domain.model.ManagedCourtSport;
+import com.sportmate.app.domain.model.ManagedCourtUnit;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
 import com.sportmate.app.domain.model.ManagedPricePeriod;
 import com.sportmate.app.domain.model.OperatingHour;
@@ -278,15 +278,16 @@ public final class DtoMapper {
                 dto.latitude,
                 dto.longitude,
                 required(dto.timeZoneId, "time_zone_id"),
-                toCourtStatus(dto.status));
+                toCourtStatus(dto.status),
+                dto.sports == null ? Collections.emptyList() : toSports(dto.sports));
     }
 
     @NonNull
-    public static List<CourtSport> toCourtSports(@NonNull List<DiscoveredCourtSportResponseDto> dtos) {
-        List<CourtSport> sports = new ArrayList<>(dtos.size());
-        for (DiscoveredCourtSportResponseDto dto : dtos) {
+    public static List<CourtUnit> toCourtUnits(@NonNull List<DiscoveredCourtUnitResponseDto> dtos) {
+        List<CourtUnit> units = new ArrayList<>(dtos.size());
+        for (DiscoveredCourtUnitResponseDto dto : dtos) {
             if (dto == null || dto.pricePerHour == null) {
-                throw new IllegalStateException("court sport is incomplete");
+                throw new IllegalStateException("court unit is incomplete");
             }
             List<PricePeriod> periods = new ArrayList<>();
             if (dto.pricePeriods != null) {
@@ -294,14 +295,15 @@ public final class DtoMapper {
                     periods.add(toPricePeriod(period));
                 }
             }
-            sports.add(new CourtSport(
-                    required(dto.courtSportId, "court_sport_id"),
+            units.add(new CourtUnit(
+                    required(dto.id, "id"),
+                    required(dto.name, "name"),
                     toSport(dto.sport),
                     dto.pricePerHour,
                     required(dto.currency, "currency"),
                     Collections.unmodifiableList(periods)));
         }
-        return Collections.unmodifiableList(sports);
+        return Collections.unmodifiableList(units);
     }
 
     @NonNull
@@ -332,11 +334,11 @@ public final class DtoMapper {
 
     @NonNull
     public static CourtAvailability toCourtAvailability(@Nullable CourtAvailabilityResponseDto dto) {
-        if (dto == null || dto.slotMinutes == null || dto.courts == null) {
+        if (dto == null || dto.slotMinutes == null || dto.units == null) {
             throw new IllegalStateException("availability is incomplete");
         }
-        List<CourtSlots> courts = new ArrayList<>(dto.courts.size());
-        for (CourtAvailabilityResponseDto.CourtSlots item : dto.courts) {
+        List<CourtUnitSlots> units = new ArrayList<>(dto.units.size());
+        for (CourtAvailabilityResponseDto.CourtUnitSlots item : dto.units) {
             if (item == null || item.slots == null) {
                 throw new IllegalStateException("court slots are incomplete");
             }
@@ -353,17 +355,18 @@ public final class DtoMapper {
                         toSlotStatus(slot.status),
                         slot.pricePerHour));
             }
-            courts.add(new CourtSlots(
-                    toCourt(item.court),
-                    required(item.courtSportId, "court_sport_id"),
+            units.add(new CourtUnitSlots(
+                    required(item.courtUnitId, "court_unit_id"),
+                    required(item.name, "name"),
                     required(item.currency, "currency"),
                     Collections.unmodifiableList(slots)));
         }
         return new CourtAvailability(
                 required(dto.date, "date"),
+                toCourt(dto.court),
                 toSport(dto.sport),
                 dto.slotMinutes,
-                Collections.unmodifiableList(courts));
+                Collections.unmodifiableList(units));
     }
 
     @NonNull
@@ -432,21 +435,23 @@ public final class DtoMapper {
     }
 
     @NonNull
-    public static List<ManagedCourtSport> toManagedCourtSports(@NonNull List<ManagedCourtSportResponseDto> dtos) {
-        List<ManagedCourtSport> sports = new ArrayList<>(dtos.size());
-        for (ManagedCourtSportResponseDto dto : dtos) {
-            sports.add(toManagedCourtSport(dto));
+    public static List<ManagedCourtUnit> toManagedCourtUnits(@NonNull List<ManagedCourtUnitResponseDto> dtos) {
+        List<ManagedCourtUnit> sports = new ArrayList<>(dtos.size());
+        for (ManagedCourtUnitResponseDto dto : dtos) {
+            sports.add(toManagedCourtUnit(dto));
         }
         return Collections.unmodifiableList(sports);
     }
 
     @NonNull
-    public static ManagedCourtSport toManagedCourtSport(@Nullable ManagedCourtSportResponseDto dto) {
+    public static ManagedCourtUnit toManagedCourtUnit(@Nullable ManagedCourtUnitResponseDto dto) {
         if (dto == null || dto.sport == null || dto.sport.isActive == null
                 || dto.pricePerHour == null || dto.isActive == null) {
-            throw new IllegalStateException("court sport is incomplete");
+            throw new IllegalStateException("court unit is incomplete");
         }
-        return new ManagedCourtSport(
+        return new ManagedCourtUnit(
+                required(dto.id, "id"),
+                required(dto.name, "name"),
                 new Sport(required(dto.sport.id, "sport.id"), required(dto.sport.name, "sport.name"),
                         required(dto.sport.slug, "sport.slug")),
                 dto.sport.isActive,
@@ -521,7 +526,8 @@ public final class DtoMapper {
         return new Booking(
                 required(dto.id, "id"),
                 required(dto.courtId, "court_id"),
-                required(dto.courtSportId, "court_sport_id"),
+                required(dto.courtUnitId, "court_unit_id"),
+                required(dto.courtUnitName, "court_unit_name"),
                 new Sport(required(dto.sport.id, "sport.id"), required(dto.sport.name, "sport.name"),
                         required(dto.sport.slug, "sport.slug")),
                 UtcTimestamps.parse(dto.startsAtUtc),

@@ -40,13 +40,13 @@ public class PricePeriodsViewModelTest {
     public void setUp() {
         Map<String, Object> args = new HashMap<>();
         args.put(PricePeriodsViewModel.ARG_COURT_ID, "c-1");
-        args.put(PricePeriodsViewModel.ARG_SPORT_ID, "s-1");
+        args.put(PricePeriodsViewModel.ARG_COURT_UNIT_ID, "u-1");
         viewModel = new PricePeriodsViewModel(repository, new SavedStateHandle(args));
     }
 
     @Test
     public void loadsAndSortsByDayThenStart() {
-        assertEquals("s-1", repository.lastSportId);
+        assertEquals("u-1", repository.lastCourtUnitId);
         assertEquals(UiState.Status.LOADING, status());
 
         repository.pricePeriodsCallback.onSuccess(Arrays.asList(

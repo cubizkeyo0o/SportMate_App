@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import com.sportmate.app.R;
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.Court;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.model.Sport;
@@ -23,8 +23,8 @@ import java.util.List;
 
 public class BookingEligibilityTest {
     private static final UiState<Court> ACTIVE = UiState.success(ControllableCourtDiscoveryRepository.court("c-1", "Court A"));
-    private static final UiState<List<CourtSport>> SPORTS = UiState.success(Collections.singletonList(
-            new CourtSport("cs-1", new Sport("s-1", "Badminton", "badminton"), new BigDecimal("150000"), "VND")));
+    private static final UiState<List<CourtUnit>> SPORTS = UiState.success(Collections.singletonList(
+            new CourtUnit("cs-1", "Court cs-1", new Sport("s-1", "Badminton", "badminton"), new BigDecimal("150000"), "VND")));
     private static final UiState<List<OperatingHour>> HOURS = UiState.success(Collections.singletonList(
             new OperatingHour(Weekday.MONDAY, "08:00", "22:00")));
 

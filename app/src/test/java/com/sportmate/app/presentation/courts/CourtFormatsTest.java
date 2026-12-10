@@ -4,7 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import com.sportmate.app.R;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.Court;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.model.PricePeriod;
@@ -64,17 +65,28 @@ public class CourtFormatsTest {
     @Test
     public void priceRangeCoversTheDefaultAndEveryPeriod() {
         Sport tennis = new Sport("s-1", "Tennis", "tennis");
-        BigDecimal[] flat = CourtFormats.priceRange(new CourtSport(
-                "cs-1", tennis, new BigDecimal("100000"), "VND"));
+        BigDecimal[] flat = CourtFormats.priceRange(new CourtUnit(
+                "cs-1", "Court 1", tennis, new BigDecimal("100000"), "VND"));
         assertEquals(0, flat[0].compareTo(flat[1]));
 
-        BigDecimal[] varying = CourtFormats.priceRange(new CourtSport(
-                "cs-1", tennis, new BigDecimal("100000"), "VND", Arrays.asList(
+        BigDecimal[] varying = CourtFormats.priceRange(new CourtUnit(
+                "cs-1", "Court 1", tennis, new BigDecimal("100000"), "VND", Arrays.asList(
                         new PricePeriod(Weekday.MONDAY, "06:00", "08:00",
                                 new BigDecimal("80000")),
                         new PricePeriod(Weekday.FRIDAY, "17:00", "21:00",
                                 new BigDecimal("160000")))));
         assertEquals(new BigDecimal("80000"), varying[0]);
         assertEquals(new BigDecimal("160000"), varying[1]);
+    }
+
+    @Test
+    public void sportNamesJoinTheVenuesSports() {
+        Court venue = new Court("c-1", "Venue", null, "1 Road", "Hanoi", BigDecimal.ONE, BigDecimal.ONE,
+                "Asia/Ho_Chi_Minh", CourtStatus.ACTIVE, Arrays.asList(
+                        new Sport("s-1", "Badminton", "badminton"), new Sport("s-2", "Tennis", "tennis")));
+
+        assertEquals("Badminton · Tennis", CourtFormats.sportNames(venue));
+        assertEquals("", CourtFormats.sportNames(new Court("c-2", "Empty", null, "1 Road", "Hanoi",
+                BigDecimal.ONE, BigDecimal.ONE, "Asia/Ho_Chi_Minh", CourtStatus.ACTIVE)));
     }
 }

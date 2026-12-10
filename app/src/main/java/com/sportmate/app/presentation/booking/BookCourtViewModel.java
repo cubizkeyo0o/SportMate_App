@@ -11,12 +11,11 @@ import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.common.Cancellable;
 import com.sportmate.app.domain.common.ResultCallback;
 import com.sportmate.app.domain.model.CourtAvailability;
-import com.sportmate.app.domain.model.CourtSlots;
-import com.sportmate.app.domain.model.CourtSport;
+import com.sportmate.app.domain.model.CourtUnitSlots;
+import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.Slot;
 import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.domain.repository.CourtDiscoveryRepository;
-import com.sportmate.app.domain.repository.SportRepository;
 import com.sportmate.app.presentation.common.Event;
 import com.sportmate.app.presentation.common.UiState;
 
@@ -25,22 +24,23 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 
 /**
- * The slot grid: pick a sport and a day, see courts that offer the sport as rows of 30-minute
- * slots, and select consecutive free slots of one court. The app opens it for one court (from the
- * Book court list or the court's details), so the grid shows that court and offers only its
- * sports; without a court it shows every court offering the sport.
+ * The slot grid of one venue: pick a sport (of the venue's courts) and a day, see the venue's
+ * courts of that sport as rows of 30-minute slots, and select consecutive free slots of one court.
+ * The app opens it from the Book court list or the venue's details.
  */
 @HiltViewModel
 public final class BookCourtViewModel extends ViewModel {
-    /** Optional navigation argument: show only this court. */
+    /** Required navigation argument: the venue. */
     public static final String ARG_COURT_ID = "courtId";
     /** Optional navigation argument: the sport to start with. */
     public static final String ARG_SPORT_ID = "sportId";
@@ -49,13 +49,13 @@ public final class BookCourtViewModel extends ViewModel {
 
     /** The selected slots, ready to continue to the summary. */
     public static final class Choice {
-        public final CourtSlots court;
+        public final CourtUnitSlots unit;
         public final String date;
         public final List<Slot> slots;
         public final BigDecimal total;
 
-        Choice(CourtSlots court, String date, List<Slot> slots) {
-            this.court = court;
+        Choice(CourtUnitSlots unit, String date, List<Slot> slots) {
+            this.unit = unit;
             this.date = date;
             this.slots = slots;
             this.total = SlotPricing.total(slots);
@@ -71,8 +71,7 @@ public final class BookCourtViewModel extends ViewModel {
     }
 
     private final CourtDiscoveryRepository courts;
-    private final SportRepository sportRepository;
-    @Nullable
+    @NonNull
     private final String courtId;
     private final List<String> dates;
     private final MutableLiveData<UiState<List<Sport>>> sports = new MutableLiveData<>();
@@ -89,29 +88,25 @@ public final class BookCourtViewModel extends ViewModel {
     private int availabilityGeneration;
 
     @Inject
-    public BookCourtViewModel(
-            CourtDiscoveryRepository courts,
-            SportRepository sportRepository,
-            SavedStateHandle savedStateHandle) {
-        this(courts, sportRepository, savedStateHandle, System.currentTimeMillis());
+    public BookCourtViewModel(CourtDiscoveryRepository courts, SavedStateHandle savedStateHandle) {
+        this(courts, savedStateHandle, System.currentTimeMillis());
     }
 
-    BookCourtViewModel(
-            CourtDiscoveryRepository courts,
-            SportRepository sportRepository,
-            SavedStateHandle savedStateHandle,
-            long nowMillis) {
+    BookCourtViewModel(CourtDiscoveryRepository courts, SavedStateHandle savedStateHandle, long nowMillis) {
         this.courts = courts;
-        this.sportRepository = sportRepository;
-        this.courtId = savedStateHandle.get(ARG_COURT_ID);
+        String id = savedStateHandle.get(ARG_COURT_ID);
+        if (id == null) {
+            throw new IllegalArgumentException("courtId is required");
+        }
+        this.courtId = id;
         this.initialSportId = savedStateHandle.get(ARG_SPORT_ID);
         this.dates = nextDays(nowMillis);
         date.setValue(dates.get(0));
         loadSports();
     }
 
-    /** The court the grid is limited to, or null for every court. */
-    @Nullable
+    /** The venue of the grid. */
+    @NonNull
     public String getCourtId() {
         return courtId;
     }
@@ -133,7 +128,7 @@ public final class BookCourtViewModel extends ViewModel {
         return date;
     }
 
-    /** The grid. Success with no courts is the empty state. */
+    /** The grid. Success with no court units is the empty state. */
     public LiveData<UiState<CourtAvailability>> getAvailability() {
         return availability;
     }
@@ -186,11 +181,11 @@ public final class BookCourtViewModel extends ViewModel {
         }
     }
 
-    /** Taps the slot at {@code index} of the court booked through {@code courtSportId}. */
-    public void tapSlot(@NonNull String courtSportId, int index) {
-        CourtSlots court = courtOf(courtSportId);
-        if (court != null) {
-            setSelection(SlotSelection.tap(selection.getValue(), court, index));
+    /** Taps the slot at {@code index} of the court unit {@code courtUnitId}. */
+    public void tapSlot(@NonNull String courtUnitId, int index) {
+        CourtUnitSlots unit = unitOf(courtUnitId);
+        if (unit != null) {
+            setSelection(SlotSelection.tap(selection.getValue(), unit, index));
         }
     }
 
@@ -211,30 +206,20 @@ public final class BookCourtViewModel extends ViewModel {
         cancel(pendingAvailability);
     }
 
+    /** The distinct sports of the venue's courts, in court order. */
     private void loadSports() {
         sports.setValue(UiState.loading());
-        if (courtId == null) {
-            pendingSports = sportRepository.getSports(new ResultCallback<List<Sport>>() {
-                @Override
-                public void onSuccess(List<Sport> result) {
-                    onSportsLoaded(result);
-                }
-
-                @Override
-                public void onError(@NonNull AppError error) {
-                    sports.setValue(UiState.error(error));
-                }
-            });
-            return;
-        }
-        pendingSports = courts.getCourtSports(courtId, new ResultCallback<List<CourtSport>>() {
+        pendingSports = courts.getCourtUnits(courtId, new ResultCallback<List<CourtUnit>>() {
             @Override
-            public void onSuccess(List<CourtSport> result) {
+            public void onSuccess(List<CourtUnit> result) {
                 List<Sport> offered = new ArrayList<>();
-                for (CourtSport courtSport : result) {
-                    offered.add(courtSport.getSport());
+                Set<String> seen = new HashSet<>();
+                for (CourtUnit unit : result) {
+                    if (seen.add(unit.getSport().getId())) {
+                        offered.add(unit.getSport());
+                    }
                 }
-                onSportsLoaded(offered);
+                onSportsLoaded(Collections.unmodifiableList(offered));
             }
 
             @Override
@@ -270,11 +255,11 @@ public final class BookCourtViewModel extends ViewModel {
         setSelection(null);
         int generation = ++availabilityGeneration;
         availability.setValue(UiState.loading());
-        pendingAvailability = courts.getAvailability(sport, day, new ResultCallback<CourtAvailability>() {
+        pendingAvailability = courts.getAvailability(courtId, sport, day, new ResultCallback<CourtAvailability>() {
             @Override
             public void onSuccess(CourtAvailability result) {
                 if (generation == availabilityGeneration) {
-                    availability.setValue(UiState.success(limitToCourt(result)));
+                    availability.setValue(UiState.success(result));
                 }
             }
 
@@ -287,36 +272,22 @@ public final class BookCourtViewModel extends ViewModel {
         });
     }
 
-    private CourtAvailability limitToCourt(CourtAvailability result) {
-        if (courtId == null) {
-            return result;
-        }
-        List<CourtSlots> only = new ArrayList<>();
-        for (CourtSlots court : result.getCourts()) {
-            if (court.getCourt().getId().equals(courtId)) {
-                only.add(court);
-            }
-        }
-        return new CourtAvailability(result.getDate(), result.getSport(), result.getSlotMinutes(),
-                Collections.unmodifiableList(only));
-    }
-
     private void setSelection(@Nullable SlotSelection value) {
         selection.setValue(value);
-        CourtSlots court = value == null ? null : courtOf(value.courtSportId);
-        List<Slot> chosen = court == null ? Collections.emptyList() : value.slotsOf(court);
-        choice.setValue(chosen.isEmpty() ? null : new Choice(court, date.getValue(), chosen));
+        CourtUnitSlots unit = value == null ? null : unitOf(value.courtUnitId);
+        List<Slot> chosen = unit == null ? Collections.emptyList() : value.slotsOf(unit);
+        choice.setValue(chosen.isEmpty() ? null : new Choice(unit, date.getValue(), chosen));
     }
 
     @Nullable
-    private CourtSlots courtOf(String courtSportId) {
+    private CourtUnitSlots unitOf(String courtUnitId) {
         UiState<CourtAvailability> state = availability.getValue();
         if (state == null || state.getData() == null) {
             return null;
         }
-        for (CourtSlots court : state.getData().getCourts()) {
-            if (court.getCourtSportId().equals(courtSportId)) {
-                return court;
+        for (CourtUnitSlots unit : state.getData().getUnits()) {
+            if (unit.getCourtUnitId().equals(courtUnitId)) {
+                return unit;
             }
         }
         return null;

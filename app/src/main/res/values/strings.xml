@@ -78,26 +78,26 @@
     <string name="skill_expert">Expert</string>
 
     <!-- Courts -->
-    <string name="courts_title">Courts</string>
-    <string name="courts_booking_subtitle">Choose a court to see its free times</string>
-    <string name="courts_empty">No courts available</string>
-    <string name="courts_empty_for_sport">No court offers this sport yet.</string>
+    <string name="courts_title">Venues</string>
+    <string name="courts_booking_subtitle">Choose a venue to see its courts and free times</string>
+    <string name="courts_empty">No venues available</string>
+    <string name="courts_empty_for_sport">No venue has a court for this sport yet.</string>
     <string name="courts_filter_label">Filter by sport</string>
     <string name="courts_filter_all">All sports</string>
-    <string name="court_detail_title">Court</string>
-    <string name="court_not_found">Court not found</string>
+    <string name="court_detail_title">Venue</string>
+    <string name="court_not_found">Venue not found</string>
     <string name="court_status_active">Accepting online bookings</string>
     <string name="court_status_inactive">Not accepting online bookings</string>
     <string name="court_address">Address</string>
     <string name="court_city">City</string>
     <string name="court_coordinates">Coordinates</string>
     <string name="court_coordinates_value">%1$s, %2$s</string>
-    <string name="court_sports_section">Sports</string>
-    <string name="court_sports_empty">This court does not offer any sports yet.</string>
-    <string name="court_sport_price">%1$s %2$s per hour</string>
-    <string name="court_sport_price_range">%1$s – %2$s %3$s per hour, depending on the time</string>
+    <string name="court_units_section">Courts</string>
+    <string name="court_units_empty">This venue has no courts to book yet.</string>
+    <string name="court_unit_price">%1$s %2$s per hour</string>
+    <string name="court_unit_price_range">%1$s – %2$s %3$s per hour, depending on the time</string>
     <string name="court_hours_section">Operating hours</string>
-    <string name="court_hours_time_zone">Local time at the court (%1$s)</string>
+    <string name="court_hours_time_zone">Local time at the venue (%1$s)</string>
     <string name="court_hours_empty">No operating hours published yet.</string>
     <string name="court_hours_closed">Closed</string>
     <string name="court_hours_period">%1$s – %2$s</string>
@@ -111,10 +111,10 @@
 
     <!-- Booking: court detail entry -->
     <string name="action_book_court">Book court</string>
-    <string name="book_unavailable_inactive">This court is not accepting online bookings.</string>
-    <string name="book_unavailable_no_sports">This court does not offer any sports to book yet.</string>
-    <string name="book_unavailable_no_hours">This court has not published operating hours yet, so it cannot be booked.</string>
-    <string name="book_unavailable_not_loaded">Load the court\'s sports and operating hours to book it.</string>
+    <string name="book_unavailable_inactive">This venue is not accepting online bookings.</string>
+    <string name="book_unavailable_no_sports">This venue has no courts to book yet.</string>
+    <string name="book_unavailable_no_hours">This venue has not published operating hours yet, so it cannot be booked.</string>
+    <string name="book_unavailable_not_loaded">Load the venue\'s courts and operating hours to book it.</string>
 
     <!-- Booking: slot grid -->
     <string name="book_court_title">Book court</string>
@@ -126,9 +126,8 @@
     <string name="booking_legend_booked">Booked</string>
     <string name="booking_legend_unavailable">Unavailable</string>
     <string name="booking_legend_selected">Selected</string>
-    <string name="booking_grid_hint">Times are local at each court. Tap free slots next to each other on one court to choose a time.</string>
-    <string name="booking_grid_empty">No court offers this sport yet.</string>
-    <string name="booking_grid_court_empty">This court does not offer this sport on this day.</string>
+    <string name="booking_grid_hint">Times are local at the venue. Tap free slots next to each other on one court to choose a time.</string>
+    <string name="booking_grid_court_empty">This venue has no court for this sport.</string>
     <string name="booking_no_sports">There are no sports to book yet.</string>
     <string name="booking_court_name_closed">%1$s (closed)</string>
     <string name="booking_slot_free">%1$s, %2$s to %3$s, free, %4$s %5$s per hour</string>
@@ -144,6 +143,8 @@
 
     <!-- Booking: summary -->
     <string name="booking_summary_title">Booking summary</string>
+    <string name="booking_label_venue">Venue</string>
+    <string name="booking_venue_and_court">%1$s · %2$s</string>
     <string name="booking_label_court">Court</string>
     <string name="booking_label_sport">Sport</string>
     <string name="booking_label_date">Date</string>
@@ -156,8 +157,8 @@
     <string name="booking_confirm">Confirm booking</string>
     <string name="booking_choose_another_time">Choose another time</string>
     <string name="booking_conflict">This time is no longer available. Please choose another time.</string>
-    <string name="booking_sport_unavailable">This court or sport can no longer be booked.</string>
-    <string name="booking_summary_unavailable">This sport or time can no longer be booked at this court.</string>
+    <string name="booking_sport_unavailable">This court can no longer be booked.</string>
+    <string name="booking_summary_unavailable">This court or time can no longer be booked at this venue.</string>
 
     <!-- Booking: detail -->
     <string name="booking_detail_title">Booking</string>
@@ -177,7 +178,7 @@
     <string name="booking_cancel_confirm">Cancel booking</string>
     <string name="booking_cancelled_message">Booking cancelled.</string>
     <string name="booking_not_found">Booking not found</string>
-    <string name="booking_court_unlisted">Court no longer listed</string>
+    <string name="booking_court_unlisted">Venue no longer listed</string>
     <string name="booking_court_loading">Loading…</string>
     <string name="booking_status_pending">Pending payment</string>
     <string name="booking_status_confirmed">Confirmed</string>
@@ -281,13 +282,14 @@
     <string name="home_kicker">Ready to play?</string>
     <string name="home_headline">Let\'s get you on court.</string>
     <string name="home_courts_title">Book a court</string>
-    <string name="home_courts_subtitle">Find a court and grab a time slot</string>
+    <string name="home_courts_subtitle">Pick a venue, a court and a free time slot</string>
     <string name="home_section_quick">Quick actions</string>
     <string name="home_find_players_subtitle">Join or host a game</string>
-    <string name="home_book_court_subtitle">Pick a court, then a day and a free time slot</string>
+    <string name="home_venues_title">Explore venues</string>
+    <string name="home_venues_subtitle">Courts, prices and opening hours</string>
     <string name="home_my_bookings_subtitle">Upcoming and past games</string>
     <string name="home_profile_subtitle">Sports and skill levels</string>
-    <string name="home_manage_courts_subtitle">Courts, opening hours and bookings</string>
+    <string name="home_manage_courts_subtitle">Venues, courts, opening hours and bookings</string>
     <string name="action_find_players">Find players</string>
     <string name="action_profile">My profile</string>
     <string name="home_backend_checking">Checking backend connection…</string>
@@ -341,18 +343,22 @@
     <string name="manage_error_closes_after_opens">Closing time must be later than opening time.</string>
     <string name="manage_error_time_half_hour">Use a time on the hour or half hour, such as 08:00 or 08:30.</string>
     <string name="manage_error_ends_after_starts">End time must be later than start time.</string>
-    <string name="manage_sports_empty">No sports configured yet. Add one so the court can be booked.</string>
-    <string name="manage_sport_state_offered">Offered</string>
-    <string name="manage_sport_state_not_offered">Not offered</string>
-    <string name="manage_sport_state_sport_inactive">Not offered · sport is inactive</string>
-    <string name="manage_add_sport_title">Add sport</string>
+    <string name="manage_sports_empty">No courts yet. Add one, for example Court 1, so the venue can be booked.</string>
+    <string name="manage_sport_state_offered">Open for booking</string>
+    <string name="manage_sport_state_not_offered">Closed</string>
+    <string name="manage_sport_state_sport_inactive">Closed · sport is inactive</string>
+    <string name="manage_unit_subtitle">%1$s · %2$s</string>
+    <string name="manage_field_unit_name">Court name (for example Court 1)</string>
+    <string name="manage_error_unit_name_required">Court name is required.</string>
+    <string name="manage_error_unit_name_too_long">Court name must be at most 100 characters.</string>
+    <string name="manage_add_sport_title">Add court</string>
     <string name="manage_edit_sport_title">%1$s</string>
     <string name="manage_field_price">Price per hour</string>
     <string name="manage_field_currency">Currency</string>
-    <string name="manage_field_sport_offered">Offer this sport</string>
-    <string name="manage_sport_inactive_note">This sport is inactive, so it cannot be offered again.</string>
-    <string name="manage_sport_added">Sport added.</string>
-    <string name="manage_sport_saved">Sport updated.</string>
+    <string name="manage_field_sport_offered">Open for booking</string>
+    <string name="manage_sport_inactive_note">This sport is inactive, so the court cannot be opened again.</string>
+    <string name="manage_sport_added">Court added.</string>
+    <string name="manage_sport_saved">Court updated.</string>
     <string name="manage_hours_empty">No operating hours yet. The court cannot be booked until it has some.</string>
     <string name="manage_hours_note">Times are local wall-clock time at the court. Times are on the hour or half hour. Periods on the same day must not overlap and cannot cross midnight.</string>
     <string name="manage_action_add_hour">Add period</string>

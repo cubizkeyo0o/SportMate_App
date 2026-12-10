@@ -5,24 +5,26 @@ import com.google.gson.annotations.SerializedName;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Backend {@code CourtAvailabilityResponse}: the slot grid of one sport on one day. */
+/** Backend {@code CourtAvailabilityResponse}: the slot grid of one venue for one sport on one day. */
 public final class CourtAvailabilityResponseDto {
     /** {@code "yyyy-MM-dd"}. */
     @SerializedName("date")
     public String date;
+    @SerializedName("court")
+    public DiscoveredCourtResponseDto court;
     @SerializedName("sport")
     public SportResponseDto sport;
     @SerializedName("slot_minutes")
     public Integer slotMinutes;
-    @SerializedName("courts")
-    public List<CourtSlots> courts;
+    @SerializedName("units")
+    public List<CourtUnitSlots> units;
 
-    /** Backend {@code CourtSlotsResponse}. */
-    public static final class CourtSlots {
-        @SerializedName("court")
-        public DiscoveredCourtResponseDto court;
-        @SerializedName("court_sport_id")
-        public String courtSportId;
+    /** Backend {@code CourtUnitSlotsResponse}. */
+    public static final class CourtUnitSlots {
+        @SerializedName("court_unit_id")
+        public String courtUnitId;
+        @SerializedName("name")
+        public String name;
         @SerializedName("currency")
         public String currency;
         @SerializedName("slots")

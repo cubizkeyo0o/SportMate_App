@@ -17,7 +17,7 @@ public interface BookingRepository {
      * CONFLICT means the court is already booked for part of that time.
      */
     Cancellable createBooking(
-            String courtSportId,
+            String courtUnitId,
             long startsAtUtcMillis,
             long endsAtUtcMillis,
             ResultCallback<Booking> callback);

@@ -9,7 +9,7 @@ import com.sportmate.app.domain.model.CourtDetails;
 import com.sportmate.app.domain.model.CourtOwner;
 import com.sportmate.app.domain.model.CourtStatus;
 import com.sportmate.app.domain.model.ManagedCourt;
-import com.sportmate.app.domain.model.ManagedCourtSport;
+import com.sportmate.app.domain.model.ManagedCourtUnit;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
 import com.sportmate.app.domain.model.ManagedPricePeriod;
 import com.sportmate.app.domain.model.PricePeriod;
@@ -47,6 +47,8 @@ public final class ControllableCourtManagementRepository implements CourtManagem
     public CourtDetails lastDetails;
     public CourtStatus lastStatus;
     public String lastSportId;
+    public String lastCourtUnitId;
+    public String lastName;
     public BigDecimal lastPrice;
     public String lastCurrency;
     public Boolean lastActive;
@@ -59,8 +61,8 @@ public final class ControllableCourtManagementRepository implements CourtManagem
     public ResultCallback<ManagedCourt> getCallback;
     public ResultCallback<ManagedCourt> saveCallback;
     public ResultCallback<List<CourtOwner>> ownersCallback;
-    public ResultCallback<List<ManagedCourtSport>> sportsCallback;
-    public ResultCallback<ManagedCourtSport> sportChangeCallback;
+    public ResultCallback<List<ManagedCourtUnit>> sportsCallback;
+    public ResultCallback<ManagedCourtUnit> sportChangeCallback;
     public ResultCallback<List<ManagedOperatingHour>> hoursCallback;
     public ResultCallback<ManagedOperatingHour> hourChangeCallback;
     public ResultCallback<Void> deleteHourCallback;
@@ -78,8 +80,9 @@ public final class ControllableCourtManagementRepository implements CourtManagem
         return new CourtOwner(id, name, name.toLowerCase() + "@example.com");
     }
 
-    public static ManagedCourtSport courtSport(String sportId, String name, boolean active) {
-        return new ManagedCourtSport(new Sport(sportId, name, name.toLowerCase()), true,
+    /** A court unit with id {@code "u-" + sportId}, named {@code name + " 1"}, of the sport {@code name}. */
+    public static ManagedCourtUnit courtUnit(String sportId, String name, boolean active) {
+        return new ManagedCourtUnit("u-" + sportId, name + " 1", new Sport(sportId, name, name.toLowerCase()), true,
                 new BigDecimal("150000.00"), "VND", active);
     }
 
@@ -131,7 +134,7 @@ public final class ControllableCourtManagementRepository implements CourtManagem
     }
 
     @Override
-    public Cancellable getCourtSports(String courtId, ResultCallback<List<ManagedCourtSport>> callback) {
+    public Cancellable getCourtUnits(String courtId, ResultCallback<List<ManagedCourtUnit>> callback) {
         sportsCalls++;
         lastCourtId = courtId;
         sportsCallback = callback;
@@ -139,9 +142,10 @@ public final class ControllableCourtManagementRepository implements CourtManagem
     }
 
     @Override
-    public Cancellable addCourtSport(String courtId, String sportId, BigDecimal pricePerHour, String currency,
-            ResultCallback<ManagedCourtSport> callback) {
+    public Cancellable addCourtUnit(String courtId, String name, String sportId, BigDecimal pricePerHour,
+            String currency, ResultCallback<ManagedCourtUnit> callback) {
         addSportCalls++;
+        lastName = name;
         lastSportId = sportId;
         lastPrice = pricePerHour;
         lastCurrency = currency;
@@ -150,10 +154,11 @@ public final class ControllableCourtManagementRepository implements CourtManagem
     }
 
     @Override
-    public Cancellable updateCourtSport(String courtId, String sportId, BigDecimal pricePerHour, String currency,
-            boolean active, ResultCallback<ManagedCourtSport> callback) {
+    public Cancellable updateCourtUnit(String courtId, String courtUnitId, String name, BigDecimal pricePerHour,
+            String currency, boolean active, ResultCallback<ManagedCourtUnit> callback) {
         updateSportCalls++;
-        lastSportId = sportId;
+        lastCourtUnitId = courtUnitId;
+        lastName = name;
         lastPrice = pricePerHour;
         lastCurrency = currency;
         lastActive = active;
@@ -162,7 +167,7 @@ public final class ControllableCourtManagementRepository implements CourtManagem
     }
 
     @Override
-    public Cancellable deactivateCourtSport(String courtId, String sportId, ResultCallback<Void> callback) {
+    public Cancellable deactivateCourtUnit(String courtId, String courtUnitId, ResultCallback<Void> callback) {
         throw new UnsupportedOperationException("not used by the screens");
     }
 
@@ -216,28 +221,28 @@ public final class ControllableCourtManagementRepository implements CourtManagem
     public ResultCallback<Void> deletePriceCallback;
 
     @Override
-    public Cancellable getPricePeriods(String courtId, String sportId, ResultCallback<List<ManagedPricePeriod>> callback) {
+    public Cancellable getPricePeriods(String courtId, String courtUnitId, ResultCallback<List<ManagedPricePeriod>> callback) {
         pricePeriodsCalls++;
-        lastSportId = sportId;
+        lastCourtUnitId = courtUnitId;
         pricePeriodsCallback = callback;
         return () -> cancelled++;
     }
 
     @Override
-    public Cancellable addPricePeriod(String courtId, String sportId, PricePeriod period,
+    public Cancellable addPricePeriod(String courtId, String courtUnitId, PricePeriod period,
             ResultCallback<ManagedPricePeriod> callback) {
         addPriceCalls++;
-        lastSportId = sportId;
+        lastCourtUnitId = courtUnitId;
         lastPeriod = period;
         priceChangeCallback = callback;
         return () -> cancelled++;
     }
 
     @Override
-    public Cancellable updatePricePeriod(String courtId, String sportId, String periodId, PricePeriod period,
+    public Cancellable updatePricePeriod(String courtId, String courtUnitId, String periodId, PricePeriod period,
             ResultCallback<ManagedPricePeriod> callback) {
         updatePriceCalls++;
-        lastSportId = sportId;
+        lastCourtUnitId = courtUnitId;
         lastPeriodId = periodId;
         lastPeriod = period;
         priceChangeCallback = callback;
@@ -245,9 +250,9 @@ public final class ControllableCourtManagementRepository implements CourtManagem
     }
 
     @Override
-    public Cancellable deletePricePeriod(String courtId, String sportId, String periodId, ResultCallback<Void> callback) {
+    public Cancellable deletePricePeriod(String courtId, String courtUnitId, String periodId, ResultCallback<Void> callback) {
         deletePriceCalls++;
-        lastSportId = sportId;
+        lastCourtUnitId = courtUnitId;
         lastPeriodId = periodId;
         deletePriceCallback = callback;
         return () -> cancelled++;

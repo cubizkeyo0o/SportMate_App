@@ -7,41 +7,51 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * A sport a court offers, with its default price for one hour of the court and the weekly price
- * periods that override it.
+ * A bookable court unit of a venue (e.g. "Court 1"), set up for one sport, with its default price for
+ * one hour and the weekly price periods that override it.
  */
-public final class CourtSport {
+public final class CourtUnit {
     private final String id;
+    private final String name;
     private final Sport sport;
     private final BigDecimal pricePerHour;
     private final String currency;
     private final List<PricePeriod> pricePeriods;
 
-    public CourtSport(
+    public CourtUnit(
             @NonNull String id,
+            @NonNull String name,
             @NonNull Sport sport,
             @NonNull BigDecimal pricePerHour,
             @NonNull String currency) {
-        this(id, sport, pricePerHour, currency, Collections.emptyList());
+        this(id, name, sport, pricePerHour, currency, Collections.emptyList());
     }
 
-    public CourtSport(
+    public CourtUnit(
             @NonNull String id,
+            @NonNull String name,
             @NonNull Sport sport,
             @NonNull BigDecimal pricePerHour,
             @NonNull String currency,
             @NonNull List<PricePeriod> pricePeriods) {
         this.id = id;
+        this.name = name;
         this.sport = sport;
         this.pricePerHour = pricePerHour;
         this.currency = currency;
         this.pricePeriods = pricePeriods;
     }
 
-    /** The court-sport link id, which identifies what is booked. Not the sport's id. */
+    /** The court unit id, which identifies what is booked. */
     @NonNull
     public String getId() {
         return id;
+    }
+
+    /** Named by the venue, e.g. {@code "Court 1"}. */
+    @NonNull
+    public String getName() {
+        return name;
     }
 
     @NonNull
