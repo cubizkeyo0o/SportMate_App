@@ -13,6 +13,10 @@
     <string name="welcome_message">Find players, join games and book courts for the sports you love.</string>
     <string name="action_login">Log in</string>
     <string name="action_register">Create account</string>
+    <string name="welcome_browse_courts">Find a court and book</string>
+    <string name="welcome_browse_courts_hint">See free times and prices now. No account needed until you book.</string>
+    <string name="welcome_browse_games">Find games to join</string>
+    <string name="welcome_account_label">Already playing with us?</string>
 
     <!-- Login -->
     <string name="login_title">Log in</string>
@@ -122,6 +126,7 @@
     <string name="booking_dates_label">Day</string>
     <string name="booking_today">Today</string>
     <string name="booking_date_chip">%1$s\n%2$s</string>
+    <string name="booking_date_chip_chosen">%1$s •\n%2$s</string>
     <string name="booking_legend_free">Free</string>
     <string name="booking_legend_booked">Booked</string>
     <string name="booking_legend_unavailable">Unavailable</string>
@@ -135,7 +140,11 @@
     <string name="booking_slot_booked">%1$s, %2$s to %3$s, booked</string>
     <string name="booking_slot_unavailable">%1$s, %2$s to %3$s, unavailable</string>
     <string name="booking_choice_none">Choose free slots on the grid</string>
-    <string name="booking_choice">%1$s · %2$s to %3$s</string>
+    <string name="booking_choice">%1$s · %2$s · %3$s to %4$s</string>
+    <string name="booking_choices">%1$s · %2$s</string>
+    <string name="booking_choice_time">%1$s %2$s–%3$s</string>
+    <string name="booking_choices_removed">No longer free, removed from your choice: %1$s</string>
+    <string name="booking_choice_limit">The most you can book at once is %1$d.</string>
     <string name="booking_choice_total">%1$s %2$s</string>
     <string name="booking_continue">Next</string>
     <string name="booking_clear_selection">Clear</string>
@@ -149,13 +158,22 @@
     <string name="booking_label_sport">Sport</string>
     <string name="booking_label_date">Date</string>
     <string name="booking_label_time">Time</string>
-    <string name="booking_label_duration">Duration</string>
     <string name="booking_label_time_zone">Court time zone</string>
-    <string name="booking_label_price_per_hour">Price</string>
     <string name="booking_estimated_total">Estimated total: %1$s %2$s</string>
     <string name="booking_estimate_note">Final price is determined when the booking is created.</string>
     <string name="booking_confirm">Confirm booking</string>
+    <string name="booking_confirm_many">Confirm all (%1$d)</string>
+    <string name="booking_summary_item_title">%1$s · %2$s</string>
+    <string name="booking_summary_item_time">%1$s · %2$s to %3$s · %4$s</string>
+    <string name="booking_held_message">%1$s waiting for payment. Pay before %2$s (court time) to keep them.</string>
+    <string name="booking_pay_all">Pay all · %1$s %2$s</string>
+    <string name="booking_pay_partial">Paid: %1$d. Not paid: %2$d. %3$s</string>
+    <string name="booking_open_my_bookings">Go to my bookings</string>
+    <string name="booking_guest_confirm">Log in to book</string>
+    <string name="booking_guest_note">Log in or create a free account to book. Your court and time are kept.</string>
+    <string name="booking_guest_register">Create account and book</string>
     <string name="booking_choose_another_time">Choose another time</string>
+    <string name="booking_item_error">Booking %1$d: %2$s</string>
     <string name="booking_conflict">This time is no longer available. Please choose another time.</string>
     <string name="booking_sport_unavailable">This court can no longer be booked.</string>
     <string name="booking_summary_unavailable">This court or time can no longer be booked at this venue.</string>
@@ -211,6 +229,7 @@
     <string name="play_filter_location_error">Enter a valid latitude, longitude and radius together. Radius must be between 0 and 100 km.</string>
     <string name="play_load_more">Load more</string>
     <string name="play_create_action">Create play request</string>
+    <string name="play_guest_create_action">Log in to create a play request</string>
     <string name="play_all_sports">All sports</string>
     <string name="play_skill_any">Any skill level</string>
     <string name="play_status_and_count">%1$s · %2$d of %3$d players accepted</string>
@@ -234,6 +253,7 @@
     <string name="play_participants_title">Join requests (host only)</string>
     <string name="play_participant_skill">%1$s · %2$s</string>
     <string name="play_join_action">Request to join</string>
+    <string name="play_guest_join_action">Log in to join</string>
     <string name="play_join_again_action">Request to join again</string>
     <string name="play_withdraw_action">Withdraw request</string>
     <string name="play_cancel_action">Cancel play request</string>
@@ -410,6 +430,18 @@
     <string name="error_server">Something went wrong on the server. Please try again later.</string>
     <string name="error_unknown">Something went wrong. Please try again.</string>
 
+    <plurals name="booking_summary_items">
+        <item quantity="one">%1$d booking</item>
+        <item quantity="other">%1$d bookings</item>
+    </plurals>
+    <plurals name="booking_choice_count">
+        <item quantity="one">%1$d booking</item>
+        <item quantity="other">%1$d bookings</item>
+    </plurals>
+    <plurals name="booking_choice_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <plurals name="booking_duration_minutes">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>

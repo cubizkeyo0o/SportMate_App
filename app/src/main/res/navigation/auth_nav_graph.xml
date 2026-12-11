@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Auth flow. Leaving it for the main flow happens only through MainActivity, once the session is
-    authenticated by the backend (global action in nav_graph.xml).
+    Auth flow, also used by guests (not signed in): Welcome, Login, Register, and the screens a guest
+    may browse - venues, the slot grid, the booking summary and play requests. They reuse the main
+    flow's fragments under their own destination ids, with the same action ids. Leaving this flow for
+    the main flow happens only through MainActivity, once the session is authenticated by the backend
+    (global action in nav_graph.xml); a booking chosen as a guest is then reopened there.
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -18,6 +21,17 @@
         <action
             android:id="@+id/action_welcome_to_register"
             app:destination="@id/registerFragment" />
+        <action
+            android:id="@+id/action_welcome_to_courts"
+            app:destination="@id/guestCourtsFragment">
+            <argument
+                android:name="bookingMode"
+                android:defaultValue="true"
+                app:argType="boolean" />
+        </action>
+        <action
+            android:id="@+id/action_welcome_to_play_requests"
+            app:destination="@id/guestPlayRequestsFragment" />
     </fragment>
 
     <fragment
@@ -44,5 +58,103 @@
             android:id="@+id/action_register_to_login"
             app:destination="@id/loginFragment"
             app:popUpTo="@id/welcomeFragment" />
+    </fragment>
+
+    <!-- Any guest screen can ask the guest to sign in or create an account. -->
+    <action
+        android:id="@+id/action_guest_to_login"
+        app:destination="@id/loginFragment" />
+    <action
+        android:id="@+id/action_guest_to_register"
+        app:destination="@id/registerFragment" />
+
+    <!-- ===== Guest browsing: the same fragments as the main flow ===== -->
+
+    <fragment
+        android:id="@+id/guestCourtsFragment"
+        android:name="com.sportmate.app.presentation.courts.CourtsFragment"
+        android:label="@string/courts_title">
+        <argument
+            android:name="bookingMode"
+            android:defaultValue="false"
+            app:argType="boolean" />
+        <action
+            android:id="@+id/action_courts_to_court_detail"
+            app:destination="@id/guestCourtDetailFragment" />
+        <action
+            android:id="@+id/action_courts_to_book_court"
+            app:destination="@id/guestBookCourtFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/guestCourtDetailFragment"
+        android:name="com.sportmate.app.presentation.courts.CourtDetailFragment"
+        android:label="@string/court_detail_title">
+        <argument
+            android:name="courtId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_court_detail_to_book_court"
+            app:destination="@id/guestBookCourtFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/guestBookCourtFragment"
+        android:name="com.sportmate.app.presentation.booking.BookCourtFragment"
+        android:label="@string/book_court_title">
+        <argument
+            android:name="courtId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+        <argument
+            android:name="sportId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+        <action
+            android:id="@+id/action_book_court_to_summary"
+            app:destination="@id/guestBookingSummaryFragment" />
+    </fragment>
+
+    <!-- Shows the price; confirming asks the guest to sign in first. -->
+    <fragment
+        android:id="@+id/guestBookingSummaryFragment"
+        android:name="com.sportmate.app.presentation.booking.BookingSummaryFragment"
+        android:label="@string/booking_summary_title">
+        <argument
+            android:name="courtId"
+            app:argType="string" />
+        <!-- One entry per chosen booking, in the same order in each array. -->
+        <argument
+            android:name="courtUnitIds"
+            app:argType="string[]" />
+        <argument
+            android:name="dates"
+            app:argType="string[]" />
+        <argument
+            android:name="startTimes"
+            app:argType="string[]" />
+        <argument
+            android:name="endTimes"
+            app:argType="string[]" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/guestPlayRequestsFragment"
+        android:name="com.sportmate.app.presentation.playrequest.PlayRequestsFragment"
+        android:label="@string/play_requests_title">
+        <action
+            android:id="@+id/action_play_requests_to_detail"
+            app:destination="@id/guestPlayRequestDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/guestPlayRequestDetailFragment"
+        android:name="com.sportmate.app.presentation.playrequest.PlayRequestDetailFragment"
+        android:label="@string/play_detail_title">
+        <argument
+            android:name="playRequestId"
+            app:argType="string" />
     </fragment>
 </navigation>

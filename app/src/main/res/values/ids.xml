@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- View tags of the date strip: a day's label with and without the "has a choice" dot. -->
+    <item name="date_chip_label" type="id" />
+    <item name="date_chip_plain" type="id" />
+</resources>

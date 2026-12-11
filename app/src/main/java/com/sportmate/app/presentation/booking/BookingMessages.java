@@ -10,6 +10,8 @@ import com.sportmate.app.presentation.common.UiText;
 
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * User-facing text for booking failures. Booking rule violations come back as validation errors
@@ -17,6 +19,9 @@ import java.util.Map;
  * as is; other failures use the app's common error text.
  */
 final class BookingMessages {
+    /** A batch field name such as {@code items[2].starts_at}. */
+    private static final Pattern ITEM_FIELD = Pattern.compile("items\\[(\\d+)]");
+
     private BookingMessages() {
     }
 
@@ -31,6 +36,27 @@ final class BookingMessages {
             default:
                 return fieldMessageOrCommon(error);
         }
+    }
+
+    /**
+     * Creating several bookings together. The backend's conflict message names the court and time that
+     * is taken, and a validation error is reported for its booking (by its number in the summary).
+     */
+    @NonNull
+    static UiText forCreateMany(@NonNull AppError error) {
+        if (error.getKind() == AppError.Kind.CONFLICT && error.getMessage() != null && !error.getMessage().isEmpty()) {
+            return UiText.raw(error.getMessage());
+        }
+        if (error.getKind() == AppError.Kind.VALIDATION) {
+            for (Map.Entry<String, List<String>> entry : error.getFieldErrors().entrySet()) {
+                Matcher item = ITEM_FIELD.matcher(entry.getKey());
+                if (item.lookingAt() && entry.getValue() != null && !entry.getValue().isEmpty()) {
+                    return UiText.of(R.string.booking_item_error, Integer.parseInt(item.group(1)) + 1,
+                            entry.getValue().get(0));
+                }
+            }
+        }
+        return forCreate(error);
     }
 
     /** Loading, paying for or cancelling an existing booking. */

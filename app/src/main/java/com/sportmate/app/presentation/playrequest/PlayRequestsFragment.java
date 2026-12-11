@@ -22,7 +22,9 @@ import com.sportmate.app.domain.model.PlayRequest;
 import com.sportmate.app.domain.model.PlayRequestPage;
 import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.presentation.common.ErrorMessages;
+import com.sportmate.app.presentation.common.GuestMode;
 import com.sportmate.app.presentation.common.UiState;
+import com.sportmate.app.presentation.session.SessionManager;
 
 import java.math.BigDecimal;
 import java.text.DateFormat;
@@ -31,10 +33,19 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
+import javax.inject.Inject;
+
 import dagger.hilt.android.AndroidEntryPoint;
 
+/**
+ * Discover, hosted and joined play requests. A guest only discovers (every open or full request);
+ * creating one asks them to log in.
+ */
 @AndroidEntryPoint
 public final class PlayRequestsFragment extends Fragment implements PlayRequestsAdapter.Listener {
+    @Inject
+    SessionManager sessionManager;
+
     private FragmentPlayRequestsBinding binding;
     private PlayRequestsViewModel viewModel;
     private PlayRequestsAdapter adapter;
@@ -62,8 +73,11 @@ public final class PlayRequestsFragment extends Fragment implements PlayRequests
         binding.toolbar.setNavigationOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
         binding.retryButton.setOnClickListener(v -> viewModel.retry());
         binding.loadMore.setOnClickListener(v -> viewModel.loadNextPage());
-        binding.createRequest.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_play_requests_to_create));
+        boolean guest = GuestMode.isGuest(sessionManager.getAuthState().getValue());
+        binding.modeGroup.setVisibility(guest ? View.GONE : View.VISIBLE);
+        binding.createRequest.setText(guest ? R.string.play_guest_create_action : R.string.play_create_action);
+        binding.createRequest.setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(
+                guest ? R.id.action_guest_to_login : R.id.action_play_requests_to_create));
         binding.dateFilter.setOnClickListener(v -> chooseFilterDate());
         binding.applyFilters.setOnClickListener(v -> applyFilters());
         binding.clearFilters.setOnClickListener(v -> clearFilters());

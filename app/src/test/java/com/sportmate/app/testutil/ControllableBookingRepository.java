@@ -4,6 +4,7 @@ import com.sportmate.app.domain.common.Cancellable;
 import com.sportmate.app.domain.common.ResultCallback;
 import com.sportmate.app.domain.model.Booking;
 import com.sportmate.app.domain.model.BookingStatus;
+import com.sportmate.app.domain.model.NewBooking;
 import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.domain.repository.BookingRepository;
 
@@ -16,6 +17,9 @@ import java.util.List;
  */
 public final class ControllableBookingRepository implements BookingRepository {
     public int createCalls;
+    public int createManyCalls;
+    public List<NewBooking> lastRequested;
+    public ResultCallback<List<Booking>> createManyCallback;
     public int getCalls;
     public int listCalls;
     public int payCalls;
@@ -57,6 +61,14 @@ public final class ControllableBookingRepository implements BookingRepository {
         lastStart = startsAtUtcMillis;
         lastEnd = endsAtUtcMillis;
         createCallback = callback;
+        return () -> cancelled++;
+    }
+
+    @Override
+    public Cancellable createBookings(List<NewBooking> requested, ResultCallback<List<Booking>> callback) {
+        createManyCalls++;
+        lastRequested = requested;
+        createManyCallback = callback;
         return () -> cancelled++;
     }
 

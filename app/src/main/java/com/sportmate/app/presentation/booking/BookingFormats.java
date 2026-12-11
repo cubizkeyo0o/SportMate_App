@@ -33,6 +33,20 @@ public final class BookingFormats {
         }
     }
 
+    /** A court-local {@code "yyyy-MM-dd"} as day and month, e.g. "05/10", like the date strip. */
+    @NonNull
+    static String shortDate(@NonNull String localDate, @NonNull Locale locale) {
+        SimpleDateFormat parser = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        parser.setTimeZone(TimeZone.getTimeZone("UTC"));
+        SimpleDateFormat output = new SimpleDateFormat("dd/MM", locale);
+        output.setTimeZone(TimeZone.getTimeZone("UTC"));
+        try {
+            return output.format(parser.parse(localDate));
+        } catch (ParseException e) {
+            return localDate;
+        }
+    }
+
     /** A UTC instant as date and 24-hour time in the court's zone, e.g. "Oct 5, 2026 14:35". */
     @NonNull
     static String courtDateTime(long utcMillis, @NonNull String timeZoneId, @NonNull Locale locale) {

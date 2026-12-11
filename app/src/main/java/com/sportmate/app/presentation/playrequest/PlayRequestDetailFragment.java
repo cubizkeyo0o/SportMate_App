@@ -22,17 +22,25 @@ import com.sportmate.app.domain.model.PlayRequest;
 import com.sportmate.app.domain.model.PlayRequestParticipant;
 import com.sportmate.app.domain.model.PlayRequestStatus;
 import com.sportmate.app.presentation.common.ErrorMessages;
+import com.sportmate.app.presentation.common.GuestMode;
 import com.sportmate.app.presentation.common.SportIcons;
 import com.sportmate.app.presentation.common.UiState;
+import com.sportmate.app.presentation.session.SessionManager;
 
 import java.util.List;
 import java.util.Locale;
 
+import javax.inject.Inject;
+
 import dagger.hilt.android.AndroidEntryPoint;
 
+// A guest sees the request like a player; joining asks them to log in.
 @AndroidEntryPoint
 public final class PlayRequestDetailFragment extends Fragment
         implements PlayRequestParticipantsAdapter.Listener {
+    @Inject
+    SessionManager sessionManager;
+
     private FragmentPlayRequestDetailBinding binding;
     private PlayRequestDetailViewModel viewModel;
     private PlayRequestParticipantsAdapter participantsAdapter;
@@ -59,7 +67,13 @@ public final class PlayRequestDetailFragment extends Fragment
         binding.participantsList.setAdapter(participantsAdapter);
         binding.toolbar.setNavigationOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
         binding.retryButton.setOnClickListener(v -> viewModel.load(requestId));
-        binding.joinButton.setOnClickListener(v -> viewModel.performAction(PlayRequestDetailViewModel.Action.JOIN, null));
+        binding.joinButton.setOnClickListener(v -> {
+            if (isGuest()) {
+                NavHostFragment.findNavController(this).navigate(R.id.action_guest_to_login);
+            } else {
+                viewModel.performAction(PlayRequestDetailViewModel.Action.JOIN, null);
+            }
+        });
         binding.withdrawButton.setOnClickListener(v -> viewModel.performAction(PlayRequestDetailViewModel.Action.WITHDRAW, null));
         binding.cancelButton.setOnClickListener(v -> confirmCancel());
         binding.completeButton.setOnClickListener(v -> confirmComplete());
@@ -146,8 +160,8 @@ public final class PlayRequestDetailFragment extends Fragment
             if (mine == null || mine == ParticipantStatus.REJECTED || mine == ParticipantStatus.WITHDRAWN) {
                 binding.joinButton.setVisibility(
                         requestStatus == PlayRequestStatus.OPEN ? View.VISIBLE : View.GONE);
-                binding.joinButton.setText(mine == null
-                        ? R.string.play_join_action : R.string.play_join_again_action);
+                binding.joinButton.setText(isGuest() ? R.string.play_guest_join_action
+                        : mine == null ? R.string.play_join_action : R.string.play_join_again_action);
                 binding.myStatus.setVisibility(mine == null && requestStatus == PlayRequestStatus.FULL
                         ? View.VISIBLE : View.GONE);
                 if (requestStatus == PlayRequestStatus.FULL) {
@@ -162,6 +176,10 @@ public final class PlayRequestDetailFragment extends Fragment
         }
         participantsAdapter.setRequestStatus(requestStatus);
         participantsAdapter.submitList(request.getParticipants());
+    }
+
+    private boolean isGuest() {
+        return GuestMode.isGuest(sessionManager.getAuthState().getValue());
     }
 
     private void renderParticipants(UiState<List<PlayRequestParticipant>> state) {

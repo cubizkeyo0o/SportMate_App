@@ -63,6 +63,30 @@ public final class SlotSelection {
         return new SlotSelection(id, from, to);
     }
 
+    /**
+     * The slots of the court unit from {@code startTime} to {@code endTime} (venue-local
+     * {@code "HH:mm"}), or null unless that whole range exists and is free.
+     */
+    @Nullable
+    static SlotSelection ofTimes(@NonNull CourtUnitSlots unit, @NonNull String startTime, @NonNull String endTime) {
+        List<Slot> slots = unit.getSlots();
+        int from = -1;
+        for (int i = 0; i < slots.size(); i++) {
+            if (from < 0 && slots.get(i).getStartTime().equals(startTime)) {
+                from = i;
+            }
+            if (from >= 0) {
+                if (!slots.get(i).isFree()) {
+                    return null;
+                }
+                if (slots.get(i).getEndTime().equals(endTime)) {
+                    return new SlotSelection(unit.getCourtUnitId(), from, i);
+                }
+            }
+        }
+        return null;
+    }
+
     boolean contains(@NonNull String courtUnitId, int index) {
         return this.courtUnitId.equals(courtUnitId) && index >= from && index <= to;
     }

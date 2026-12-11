@@ -78,46 +78,6 @@
 
                 <TextView
                     style="@style/Widget.SportMate.FieldLabel"
-                    android:text="@string/booking_label_court" />
-
-                <TextView
-                    android:id="@+id/court_value"
-                    style="@style/Widget.SportMate.FieldValue" />
-
-                <TextView
-                    style="@style/Widget.SportMate.FieldLabel"
-                    android:text="@string/booking_label_sport" />
-
-                <TextView
-                    android:id="@+id/sport_value"
-                    style="@style/Widget.SportMate.FieldValue" />
-
-                <TextView
-                    style="@style/Widget.SportMate.FieldLabel"
-                    android:text="@string/booking_label_date" />
-
-                <TextView
-                    android:id="@+id/date_value"
-                    style="@style/Widget.SportMate.FieldValue" />
-
-                <TextView
-                    style="@style/Widget.SportMate.FieldLabel"
-                    android:text="@string/booking_label_time" />
-
-                <TextView
-                    android:id="@+id/time_value"
-                    style="@style/Widget.SportMate.FieldValue" />
-
-                <TextView
-                    style="@style/Widget.SportMate.FieldLabel"
-                    android:text="@string/booking_label_duration" />
-
-                <TextView
-                    android:id="@+id/duration_value"
-                    style="@style/Widget.SportMate.FieldValue" />
-
-                <TextView
-                    style="@style/Widget.SportMate.FieldLabel"
                     android:text="@string/booking_label_time_zone" />
 
                 <TextView
@@ -125,12 +85,15 @@
                     style="@style/Widget.SportMate.FieldValue" />
 
                 <TextView
-                    style="@style/Widget.SportMate.FieldLabel"
-                    android:text="@string/booking_label_price_per_hour" />
+                    android:id="@+id/items_label"
+                    style="@style/Widget.SportMate.FieldLabel" />
 
-                <TextView
-                    android:id="@+id/price_value"
-                    style="@style/Widget.SportMate.FieldValue" />
+                <!-- One row per chosen booking: court and sport, day and time, estimated price. -->
+                <LinearLayout
+                    android:id="@+id/items_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
 
                 <TextView
                     android:id="@+id/estimate_value"
@@ -163,12 +126,62 @@
                     android:text="@string/booking_choose_another_time"
                     android:visibility="gone" />
 
+                <!-- For a guest this reads "Log in to book" and opens Login. -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/confirm_button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_lg"
                     android:text="@string/booking_confirm" />
+
+                <!-- Guests only. -->
+                <TextView
+                    android:id="@+id/guest_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:text="@string/booking_guest_note"
+                    android:textAppearance="@style/TextAppearance.SportMate.Body"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/register_button"
+                    style="@style/Widget.SportMate.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:text="@string/booking_guest_register"
+                    android:visibility="gone" />
+
+                <!-- After several bookings were created together: they are held, then paid together. -->
+                <LinearLayout
+                    android:id="@+id/held_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_lg"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/held_message"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.SportMate.Body" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pay_all_button"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_md" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/my_bookings_button"
+                        style="@style/Widget.SportMate.Button.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_sm"
+                        android:text="@string/booking_open_my_bookings" />
+                </LinearLayout>
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
                     android:id="@+id/submit_progress"

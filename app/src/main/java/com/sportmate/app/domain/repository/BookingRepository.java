@@ -3,6 +3,7 @@ package com.sportmate.app.domain.repository;
 import com.sportmate.app.domain.common.Cancellable;
 import com.sportmate.app.domain.common.ResultCallback;
 import com.sportmate.app.domain.model.Booking;
+import com.sportmate.app.domain.model.NewBooking;
 
 import java.util.List;
 
@@ -21,6 +22,12 @@ public interface BookingRepository {
             long startsAtUtcMillis,
             long endsAtUtcMillis,
             ResultCallback<Booking> callback);
+
+    /**
+     * Creates several Pending bookings of one venue at once, all or nothing. CONFLICT means one of
+     * them is already booked for part of its time, and none was created.
+     */
+    Cancellable createBookings(List<NewBooking> requested, ResultCallback<List<Booking>> callback);
 
     Cancellable getBooking(String bookingId, ResultCallback<Booking> callback);
 

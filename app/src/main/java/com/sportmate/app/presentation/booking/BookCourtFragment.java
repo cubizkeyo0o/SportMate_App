@@ -19,6 +19,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.chip.Chip;
+import com.google.android.material.snackbar.Snackbar;
 import com.sportmate.app.R;
 import com.sportmate.app.databinding.FragmentBookCourtBinding;
 import com.sportmate.app.domain.common.AppError;
@@ -46,8 +47,8 @@ import dagger.hilt.android.AndroidEntryPoint;
 /**
  * The slot grid of one venue. Rows are the venue's courts (court units) of the chosen sport,
  * columns are 30-minute slots in the venue's local time. Free slots next to each other on one court
- * can be selected; the bar at the bottom shows the choice and
- * its total, and continues to the summary.
+ * make a choice; choices on several courts and days are kept together (days with a choice are marked
+ * in the date strip). The bar at the bottom shows them and their total, and continues to the summary.
  */
 @AndroidEntryPoint
 public final class BookCourtFragment extends Fragment {
@@ -96,9 +97,16 @@ public final class BookCourtFragment extends Fragment {
         viewModel.getSportId().observe(getViewLifecycleOwner(), this::renderSportChoice);
         viewModel.getDate().observe(getViewLifecycleOwner(), this::renderDateChoice);
         viewModel.getAvailability().observe(getViewLifecycleOwner(), this::renderAvailability);
-        viewModel.getSelection().observe(getViewLifecycleOwner(), selection -> paintCells());
-        viewModel.getChoice().observe(getViewLifecycleOwner(), this::renderChoice);
+        viewModel.getSelections().observe(getViewLifecycleOwner(), selections -> paintCells());
+        viewModel.getChoices().observe(getViewLifecycleOwner(), this::renderChoices);
         viewModel.getShowSummary().observe(getViewLifecycleOwner(), this::openSummary);
+        viewModel.getChoicesRemoved().observe(getViewLifecycleOwner(), this::showChoicesRemoved);
+        viewModel.getLimitReached().observe(getViewLifecycleOwner(), event -> {
+            if (event.getContentIfNotHandled() != null) {
+                Snackbar.make(binding.getRoot(), getString(R.string.booking_choice_limit,
+                        BookCourtViewModel.MAX_CHOICES), Snackbar.LENGTH_LONG).show();
+            }
+        });
     }
 
     // ----- Sports and days -----
@@ -169,6 +177,8 @@ public final class BookCourtFragment extends Fragment {
             item.setTextColor(ContextCompat.getColorStateList(requireContext(), R.color.selector_date_chip_text));
             String top = i == 0 ? getString(R.string.booking_today) : weekday.format(day);
             item.setText(getString(R.string.booking_date_chip, top, dayMonth.format(day)));
+            item.setTag(R.id.date_chip_label, getString(R.string.booking_date_chip_chosen, top, dayMonth.format(day)));
+            item.setTag(R.id.date_chip_plain, getString(R.string.booking_date_chip, top, dayMonth.format(day)));
             item.setContentDescription(BookingFormats.date(date, java.text.DateFormat.FULL, locale));
             item.setTag(date);
             item.setOnClickListener(v -> viewModel.selectDate(date));
@@ -180,6 +190,21 @@ public final class BookCourtFragment extends Fragment {
         for (int i = 0; i < binding.dateStrip.getChildCount(); i++) {
             View child = binding.dateStrip.getChildAt(i);
             child.setSelected(child.getTag() != null && child.getTag().equals(date));
+        }
+    }
+
+    /** Marks the days that have a choice with a dot. */
+    private void markChosenDates() {
+        java.util.Set<String> chosen = viewModel.getChosenDates();
+        for (int i = 0; i < binding.dateStrip.getChildCount(); i++) {
+            View child = binding.dateStrip.getChildAt(i);
+            if (child instanceof TextView && child.getTag() instanceof String) {
+                Object label = child.getTag(chosen.contains((String) child.getTag())
+                        ? R.id.date_chip_label : R.id.date_chip_plain);
+                if (label instanceof String) {
+                    ((TextView) child).setText((String) label);
+                }
+            }
         }
     }
 
@@ -216,6 +241,16 @@ public final class BookCourtFragment extends Fragment {
     }
 
     private void buildGrid(CourtAvailability data) {
+        // Keep the scroll position when the grid is rebuilt for another day, so the same times stay
+        // in view.
+        int scrollX = binding.slotScroll.getScrollX();
+        int scrollY = binding.gridScroll.getScrollY();
+        binding.slotScroll.post(() -> {
+            if (binding != null) {
+                binding.slotScroll.scrollTo(scrollX, 0);
+                binding.gridScroll.scrollTo(0, scrollY);
+            }
+        });
         binding.courtColumn.removeAllViews();
         binding.slotRows.removeAllViews();
         cells.clear();
@@ -292,7 +327,7 @@ public final class BookCourtFragment extends Fragment {
         if (binding == null) {
             return;
         }
-        SlotSelection selection = viewModel.getSelection().getValue();
+        List<SlotSelection> selections = viewModel.getSelections().getValue();
         Locale locale = locale();
         for (int r = 0; r < rows.size() && r < cells.size(); r++) {
             CourtUnitSlots court = rows.get(r);
@@ -301,7 +336,12 @@ public final class BookCourtFragment extends Fragment {
             for (int i = 0; i < slots.size() && i < rowCells.size(); i++) {
                 Slot slot = slots.get(i);
                 TextView cell = rowCells.get(i);
-                boolean selected = selection != null && selection.contains(court.getCourtUnitId(), i);
+                boolean selected = false;
+                if (selections != null) {
+                    for (SlotSelection selection : selections) {
+                        selected |= selection.contains(court.getCourtUnitId(), i);
+                    }
+                }
                 String name = court.getName();
                 int background;
                 String description;
@@ -331,31 +371,68 @@ public final class BookCourtFragment extends Fragment {
 
     // ----- Selection -----
 
-    private void renderChoice(@Nullable BookCourtViewModel.Choice choice) {
-        binding.continueButton.setEnabled(choice != null);
-        binding.clearButton.setVisibility(choice == null ? View.GONE : View.VISIBLE);
-        binding.choiceTotal.setVisibility(choice == null ? View.GONE : View.VISIBLE);
-        if (choice == null) {
+    private void renderChoices(@Nullable List<BookCourtViewModel.Choice> choices) {
+        markChosenDates();
+        boolean none = choices == null || choices.isEmpty();
+        binding.continueButton.setEnabled(!none);
+        binding.clearButton.setVisibility(none ? View.GONE : View.VISIBLE);
+        binding.choiceTotal.setVisibility(none ? View.GONE : View.VISIBLE);
+        if (none) {
             binding.choiceText.setText(R.string.booking_choice_none);
             return;
         }
-        binding.choiceText.setText(getString(R.string.booking_choice,
-                choice.unit.getName(), choice.startTime(), choice.endTime()));
+        Locale locale = locale();
+        if (choices.size() == 1) {
+            BookCourtViewModel.Choice choice = choices.get(0);
+            binding.choiceText.setText(getString(R.string.booking_choice, choice.unit.getName(),
+                    BookingFormats.shortDate(choice.date, locale), choice.startTime(), choice.endTime()));
+        } else {
+            int days = viewModel.getChosenDates().size();
+            binding.choiceText.setText(getString(R.string.booking_choices,
+                    getResources().getQuantityString(R.plurals.booking_choice_count, choices.size(), choices.size()),
+                    getResources().getQuantityString(R.plurals.booking_choice_days, days, days)));
+        }
+        String currency = choices.get(0).unit.getCurrency();
         binding.choiceTotal.setText(getString(R.string.booking_choice_total,
-                MoneyFormats.amount(choice.total, choice.unit.getCurrency(), locale()), choice.unit.getCurrency()));
+                MoneyFormats.amount(BookCourtViewModel.total(choices), currency, locale), currency));
     }
 
-    private void openSummary(Event<BookCourtViewModel.Choice> event) {
-        BookCourtViewModel.Choice choice = event.getContentIfNotHandled();
-        if (choice == null) {
+    private void showChoicesRemoved(Event<List<BookCourtViewModel.Choice>> event) {
+        List<BookCourtViewModel.Choice> removed = event.getContentIfNotHandled();
+        if (removed == null || binding == null) {
             return;
+        }
+        List<String> names = new ArrayList<>();
+        for (BookCourtViewModel.Choice item : removed) {
+            names.add(getString(R.string.booking_choice_time, item.unit.getName(), item.startTime(), item.endTime()));
+        }
+        Snackbar.make(binding.getRoot(), getString(R.string.booking_choices_removed, TextUtils.join(", ", names)),
+                Snackbar.LENGTH_LONG).show();
+    }
+
+    private void openSummary(Event<List<BookCourtViewModel.Choice>> event) {
+        List<BookCourtViewModel.Choice> choices = event.getContentIfNotHandled();
+        if (choices == null) {
+            return;
+        }
+        int count = choices.size();
+        String[] unitIds = new String[count];
+        String[] dates = new String[count];
+        String[] starts = new String[count];
+        String[] ends = new String[count];
+        for (int i = 0; i < count; i++) {
+            BookCourtViewModel.Choice choice = choices.get(i);
+            unitIds[i] = choice.unit.getCourtUnitId();
+            dates[i] = choice.date;
+            starts[i] = choice.startTime();
+            ends[i] = choice.endTime();
         }
         Bundle args = new Bundle();
         args.putString(BookingSummaryViewModel.ARG_COURT_ID, viewModel.getCourtId());
-        args.putString(BookingSummaryViewModel.ARG_COURT_UNIT_ID, choice.unit.getCourtUnitId());
-        args.putString(BookingSummaryViewModel.ARG_DATE, choice.date);
-        args.putString(BookingSummaryViewModel.ARG_START_TIME, choice.startTime());
-        args.putString(BookingSummaryViewModel.ARG_END_TIME, choice.endTime());
+        args.putStringArray(BookingSummaryViewModel.ARG_COURT_UNIT_IDS, unitIds);
+        args.putStringArray(BookingSummaryViewModel.ARG_DATES, dates);
+        args.putStringArray(BookingSummaryViewModel.ARG_START_TIMES, starts);
+        args.putStringArray(BookingSummaryViewModel.ARG_END_TIMES, ends);
         NavHostFragment.findNavController(this).navigate(R.id.action_book_court_to_summary, args);
     }
 

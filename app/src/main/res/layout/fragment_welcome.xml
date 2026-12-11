@@ -100,24 +100,74 @@
                     app:drawableTopCompat="@drawable/ic_sports" />
             </LinearLayout>
 
+            <!-- The main action: guests can find a venue and see its free times right away; booking
+                 asks them to sign in. -->
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/login_button"
+                android:id="@+id/browse_courts_button"
                 style="@style/Widget.SportMate.Button.Volt"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="64dp"
                 android:layout_marginTop="@dimen/spacing_xl"
-                android:text="@string/action_login"
-                app:icon="@drawable/ic_arrow_forward"
-                app:iconGravity="end" />
+                android:text="@string/welcome_browse_courts"
+                android:textSize="18sp"
+                app:icon="@drawable/ic_stadium"
+                app:iconGravity="textStart"
+                app:iconSize="24dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xs"
+                android:gravity="center"
+                android:text="@string/welcome_browse_courts_hint"
+                android:textAppearance="@style/TextAppearance.SportMate.Label"
+                android:textColor="@color/sm_on_night_muted" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/register_button"
+                android:id="@+id/browse_games_button"
                 style="@style/Widget.SportMate.Button.Outlined.OnNight"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginTop="@dimen/spacing_md"
+                android:text="@string/welcome_browse_games"
+                app:icon="@drawable/ic_groups"
+                app:iconGravity="textStart" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_lg"
+                android:gravity="center"
+                android:text="@string/welcome_account_label"
+                android:textAppearance="@style/TextAppearance.SportMate.Label"
+                android:textColor="@color/sm_on_night_muted" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xs"
                 android:layout_marginBottom="@dimen/spacing_md"
-                android:text="@string/action_register" />
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/login_button"
+                    style="@style/Widget.SportMate.Button.Outlined.OnNight"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/spacing_xs"
+                    android:layout_weight="1"
+                    android:text="@string/action_login" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/register_button"
+                    style="@style/Widget.SportMate.Button.Outlined.OnNight"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_xs"
+                    android:layout_weight="1"
+                    android:text="@string/action_register" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </FrameLayout>

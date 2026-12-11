@@ -50,7 +50,12 @@ public class BookingSummaryViewModelTest {
 
         loaded();
 
-        BookingSummary summary = viewModel.getSummary().getValue().getData();
+        BookingSummaryViewModel.Summary all = viewModel.getSummary().getValue().getData();
+        assertEquals("Court A", all.courtName);
+        assertEquals("Asia/Ho_Chi_Minh", all.timeZoneId);
+        assertEquals(1, all.items.size());
+        assertEquals(new BigDecimal("300000.00"), all.estimatedTotal);
+        BookingSummary summary = all.items.get(0);
         assertEquals("Court A", summary.courtName);
         assertEquals("Court cs-2", summary.courtUnitName);
         assertEquals("Asia/Ho_Chi_Minh", summary.timeZoneId);
@@ -73,7 +78,7 @@ public class BookingSummaryViewModelTest {
                         new PricePeriod(Weekday.TUESDAY, "10:00", "12:00", new BigDecimal("900000"))))));
 
         // 10:00-10:30 at 200000/h + 10:30-11:30 at 300000/h = 100000 + 300000.
-        assertEquals(new BigDecimal("400000.00"), viewModel.getSummary().getValue().getData().estimatedTotal);
+        assertEquals(new BigDecimal("400000.00"), viewModel.getSummary().getValue().getData().items.get(0).estimatedTotal);
     }
 
     @Test
@@ -159,6 +164,103 @@ public class BookingSummaryViewModelTest {
         assertEquals(before, bookings.cancelled);
     }
 
+    @Test
+    public void severalBookingsAreSummedAndCreatedTogetherThenPaidTogether() {
+        viewModel = viewModelFor(new String[] {"cs-1", "cs-2"}, new String[] {"2099-10-05", "2099-10-06"});
+        loaded();
+
+        BookingSummaryViewModel.Summary all = viewModel.getSummary().getValue().getData();
+        assertEquals(2, all.items.size());
+        assertEquals("2099-10-06", all.items.get(1).date);
+        // 150000/h and 200000/h for 90 minutes.
+        assertEquals(new BigDecimal("525000.00"), all.estimatedTotal);
+
+        viewModel.confirm();
+        viewModel.confirm();
+        assertEquals(1, bookings.createManyCalls);
+        assertEquals(0, bookings.createCalls);
+        assertEquals(2, bookings.lastRequested.size());
+        assertEquals("cs-2", bookings.lastRequested.get(1).getCourtUnitId());
+        assertEquals(START_UTC + 24 * 3_600_000L, bookings.lastRequested.get(1).getStartsAtUtcMillis());
+
+        long start = START_UTC;
+        bookings.createManyCallback.onSuccess(Arrays.asList(
+                ControllableBookingRepository.booking("b-1", BookingStatus.PENDING, start, start + 5_400_000L),
+                ControllableBookingRepository.booking("b-2", BookingStatus.PENDING, start, start + 5_400_000L)));
+        assertTrue(viewModel.isCreated());
+        assertEquals(2, viewModel.getHeld().getValue().size());
+        assertNull(viewModel.getCreated().getValue());
+        viewModel.confirm();
+        assertEquals(1, bookings.createManyCalls);
+
+        viewModel.payAll();
+        viewModel.payAll();
+        assertTrue(viewModel.getPaying().getValue());
+        assertEquals(1, bookings.payCalls);
+        assertEquals("b-1", bookings.lastBookingId);
+        bookings.payCallback.onSuccess(
+                ControllableBookingRepository.booking("b-1", BookingStatus.CONFIRMED, start, start + 5_400_000L));
+        assertEquals(2, bookings.payCalls);
+        assertEquals("b-2", bookings.lastBookingId);
+        bookings.payCallback.onSuccess(
+                ControllableBookingRepository.booking("b-2", BookingStatus.CONFIRMED, start, start + 5_400_000L));
+
+        assertFalse(viewModel.getPaying().getValue());
+        BookingSummaryViewModel.PayResult result = viewModel.getPayResult().getValue().getContentIfNotHandled();
+        assertEquals(2, result.paid);
+        assertEquals(0, result.failed);
+        assertEquals(BookingStatus.CONFIRMED, viewModel.getHeld().getValue().get(1).getStatus());
+    }
+
+    @Test
+    public void aBookingThatCannotBePaidDoesNotStopTheOthersAndCanBeRetried() {
+        viewModel = viewModelFor(new String[] {"cs-1", "cs-2"}, new String[] {"2099-10-05", "2099-10-05"});
+        loaded();
+        viewModel.confirm();
+        long start = START_UTC;
+        bookings.createManyCallback.onSuccess(Arrays.asList(
+                ControllableBookingRepository.booking("b-1", BookingStatus.PENDING, start, start + 5_400_000L),
+                ControllableBookingRepository.booking("b-2", BookingStatus.PENDING, start, start + 5_400_000L)));
+
+        viewModel.payAll();
+        bookings.payCallback.onError(AppError.of(AppError.Kind.NETWORK));
+        bookings.payCallback.onSuccess(
+                ControllableBookingRepository.booking("b-2", BookingStatus.CONFIRMED, start, start + 5_400_000L));
+
+        BookingSummaryViewModel.PayResult result = viewModel.getPayResult().getValue().getContentIfNotHandled();
+        assertEquals(1, result.paid);
+        assertEquals(1, result.failed);
+        assertEquals(AppError.Kind.NETWORK, result.error.getKind());
+
+        // Paying again only pays what is still pending.
+        viewModel.payAll();
+        assertEquals(3, bookings.payCalls);
+        assertEquals("b-1", bookings.lastBookingId);
+    }
+
+    @Test
+    public void aConflictInABatchCreatesNothingAndCanBeRetried() {
+        viewModel = viewModelFor(new String[] {"cs-1", "cs-2"}, new String[] {"2099-10-05", "2099-10-06"});
+        loaded();
+        viewModel.confirm();
+
+        bookings.createManyCallback.onError(new AppError(AppError.Kind.CONFLICT, 409,
+                "Court cs-2 on 2099-10-06 10:00–11:30 is already booked for part of this time.", null));
+
+        assertFalse(viewModel.isCreated());
+        assertNull(viewModel.getHeld().getValue());
+        assertEquals(AppError.Kind.CONFLICT, viewModel.getCreateError().getValue().getKind());
+        viewModel.confirm();
+        assertEquals(2, bookings.createManyCalls);
+    }
+
+    @Test
+    public void mismatchedArgumentsAreNotFound() {
+        viewModel = viewModelFor(new String[] {"cs-1", "cs-2"}, new String[] {"2099-10-05"});
+
+        assertEquals(AppError.Kind.NOT_FOUND, viewModel.getSummary().getValue().getError().getKind());
+    }
+
     private void loaded() {
         courts.courtCallback.onSuccess(ControllableCourtDiscoveryRepository.court("c-1", "Court A"));
         courts.sportsCallback.onSuccess(Arrays.asList(
@@ -167,12 +269,21 @@ public class BookingSummaryViewModelTest {
     }
 
     private BookingSummaryViewModel viewModelFor(String courtUnitId) {
+        return viewModelFor(new String[] {courtUnitId}, new String[] {"2099-10-05"});
+    }
+
+    /** Every booking from 10:00 to 11:30 on its date. */
+    private BookingSummaryViewModel viewModelFor(String[] courtUnitIds, String[] dates) {
+        String[] starts = new String[courtUnitIds.length];
+        String[] ends = new String[courtUnitIds.length];
+        Arrays.fill(starts, "10:00");
+        Arrays.fill(ends, "11:30");
         Map<String, Object> args = new HashMap<>();
         args.put(BookingSummaryViewModel.ARG_COURT_ID, "c-1");
-        args.put(BookingSummaryViewModel.ARG_COURT_UNIT_ID, courtUnitId);
-        args.put(BookingSummaryViewModel.ARG_DATE, "2099-10-05");
-        args.put(BookingSummaryViewModel.ARG_START_TIME, "10:00");
-        args.put(BookingSummaryViewModel.ARG_END_TIME, "11:30");
+        args.put(BookingSummaryViewModel.ARG_COURT_UNIT_IDS, courtUnitIds);
+        args.put(BookingSummaryViewModel.ARG_DATES, dates);
+        args.put(BookingSummaryViewModel.ARG_START_TIMES, starts);
+        args.put(BookingSummaryViewModel.ARG_END_TIMES, ends);
         return new BookingSummaryViewModel(courts, bookings, new SavedStateHandle(args));
     }
 }

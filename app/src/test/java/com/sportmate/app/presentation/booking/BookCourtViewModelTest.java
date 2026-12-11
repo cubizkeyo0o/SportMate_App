@@ -2,12 +2,14 @@ package com.sportmate.app.presentation.booking;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import androidx.lifecycle.SavedStateHandle;
 
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.CourtUnit;
+import com.sportmate.app.domain.model.CourtUnitSlots;
 import com.sportmate.app.domain.model.Sport;
 import com.sportmate.app.presentation.common.Event;
 import com.sportmate.app.presentation.common.UiState;
@@ -82,25 +84,155 @@ public class BookCourtViewModelTest {
     }
 
     @Test
-    public void changingSportOrDayReloadsTheGridAndClearsTheSelection() {
+    public void choicesOnSeveralDaysAreKeptTogether() {
+        BookCourtViewModel viewModel = loadedGrid();
+        String today = viewModel.getDates().get(0);
+        String later = viewModel.getDates().get(3);
+        viewModel.tapSlot("cs-a", 0);
+        viewModel.tapSlot("cs-a", 1);
+
+        viewModel.selectDate(later);
+        assertEquals(2, courts.availabilityCalls);
+        assertEquals(later, courts.lastDate);
+        courts.availabilityCallback.onSuccess(SlotGridFixtures.grid(later,
+                SlotGridFixtures.court("a", "cs-a", "FFFF"),
+                SlotGridFixtures.court("b", "cs-b", "FFFF")));
+        // The other day's choice is kept but not shown on this day's grid.
+        assertTrue(viewModel.getSelections().getValue().isEmpty());
+        assertEquals(1, viewModel.getChoices().getValue().size());
+
+        viewModel.tapSlot("cs-b", 2);
+
+        List<BookCourtViewModel.Choice> choices = viewModel.getChoices().getValue();
+        assertEquals(2, choices.size());
+        assertChoice(choices.get(0), today, "cs-a", "08:00", "09:00");
+        assertChoice(choices.get(1), later, "cs-b", "09:00", "09:30");
+        assertEquals(new java.util.HashSet<>(Arrays.asList(today, later)), viewModel.getChosenDates());
+
+        // Back on the first day, its choice is shown again.
+        viewModel.selectDate(today);
+        courts.availabilityCallback.onSuccess(SlotGridFixtures.grid(today,
+                SlotGridFixtures.court("a", "cs-a", "FFFB"),
+                SlotGridFixtures.court("b", "cs-b", "FFFF")));
+        List<SlotSelection> shown = viewModel.getSelections().getValue();
+        assertEquals(1, shown.size());
+        assertEquals("cs-a", shown.get(0).courtUnitId);
+        assertEquals(0, shown.get(0).from);
+        assertEquals(1, shown.get(0).to);
+        assertEquals(2, viewModel.getChoices().getValue().size());
+        assertNull(viewModel.getChoicesRemoved().getValue());
+    }
+
+    @Test
+    public void aReloadedGridDropsChoicesThatAreNoLongerFree() {
+        BookCourtViewModel viewModel = loadedGrid();
+        viewModel.tapSlot("cs-a", 1);
+        viewModel.tapSlot("cs-b", 0);
+
+        viewModel.refresh();
+        courts.availabilityCallback.onSuccess(SlotGridFixtures.grid("2099-10-05",
+                SlotGridFixtures.court("a", "cs-a", "FBFB"),
+                SlotGridFixtures.court("b", "cs-b", "FFFF")));
+
+        List<BookCourtViewModel.Choice> removed = viewModel.getChoicesRemoved().getValue().getContentIfNotHandled();
+        assertEquals(1, removed.size());
+        assertEquals("cs-a", removed.get(0).unit.getCourtUnitId());
+        List<BookCourtViewModel.Choice> choices = viewModel.getChoices().getValue();
+        assertEquals(1, choices.size());
+        assertEquals("cs-b", choices.get(0).unit.getCourtUnitId());
+    }
+
+    @Test
+    public void severalCourtsAndTimesCanBeChosenOnOneDay() {
+        BookCourtViewModel viewModel = loadedGrid();
+
+        viewModel.tapSlot("cs-a", 0);
+        viewModel.tapSlot("cs-b", 0);
+        // Extends the last tapped choice, on court b.
+        viewModel.tapSlot("cs-b", 2);
+        // Court a is not the last tapped court: a new choice.
+        viewModel.tapSlot("cs-a", 2);
+
+        List<BookCourtViewModel.Choice> choices = viewModel.getChoices().getValue();
+        assertEquals(3, choices.size());
+        assertChoice(choices.get(0), "2099-10-05", "cs-a", "08:00", "08:30");
+        assertChoice(choices.get(1), "2099-10-05", "cs-b", "08:00", "09:30");
+        assertChoice(choices.get(2), "2099-10-05", "cs-a", "09:00", "09:30");
+        assertEquals(3, viewModel.getSelections().getValue().size());
+        // 50000 + 3 x 50000 + 80000.
+        assertEquals(new BigDecimal("280000.00"), BookCourtViewModel.total(choices));
+    }
+
+    @Test
+    public void tappingAChosenSlotShrinksOrRemovesItsChoice() {
+        BookCourtViewModel viewModel = loadedGrid();
+        viewModel.tapSlot("cs-b", 0);
+        viewModel.tapSlot("cs-b", 2);
+
+        viewModel.tapSlot("cs-b", 0);
+        assertChoice(viewModel.getChoices().getValue().get(0), "2099-10-05", "cs-b", "08:30", "09:30");
+        viewModel.tapSlot("cs-b", 1);
+        assertChoice(viewModel.getChoices().getValue().get(0), "2099-10-05", "cs-b", "09:00", "09:30");
+        viewModel.tapSlot("cs-b", 2);
+        assertTrue(viewModel.getChoices().getValue().isEmpty());
+    }
+
+    @Test
+    public void aChoiceNeverGrowsOverATakenOrChosenSlot() {
+        BookCourtViewModel viewModel = loadedGrid();
+        // Slot 3 of court a is booked.
+        viewModel.tapSlot("cs-a", 3);
+        assertTrue(viewModel.getChoices().getValue().isEmpty());
+
+        viewModel.tapSlot("cs-b", 1);
+        viewModel.tapSlot("cs-a", 0);
+        viewModel.tapSlot("cs-b", 3);
+        // Growing 3 back to 0 would cover the choice at 1: a new choice starts at 0.
+        viewModel.tapSlot("cs-b", 0);
+
+        List<BookCourtViewModel.Choice> choices = viewModel.getChoices().getValue();
+        assertEquals(4, choices.size());
+        assertChoice(choices.get(1), "2099-10-05", "cs-b", "08:00", "08:30");
+        assertChoice(choices.get(2), "2099-10-05", "cs-b", "08:30", "09:00");
+        assertChoice(choices.get(3), "2099-10-05", "cs-b", "09:30", "10:00");
+    }
+
+    @Test
+    public void atMostTwentyChoicesCanBeMade() {
+        BookCourtViewModel viewModel = viewModel(null, "2099-10-05");
+        loadUnits();
+        CourtUnitSlots[] many = new CourtUnitSlots[BookCourtViewModel.MAX_CHOICES + 1];
+        for (int i = 0; i < many.length; i++) {
+            many[i] = SlotGridFixtures.court("u" + i, "cs-" + i, "FF");
+        }
+        courts.availabilityCallback.onSuccess(SlotGridFixtures.grid("2099-10-05", many));
+
+        for (int i = 0; i < many.length; i++) {
+            viewModel.tapSlot("cs-" + i, 0);
+        }
+
+        assertEquals(BookCourtViewModel.MAX_CHOICES, viewModel.getChoices().getValue().size());
+        assertTrue(viewModel.getLimitReached().getValue().getContentIfNotHandled());
+    }
+
+    @Test
+    public void changingTheSportKeepsTheChoices() {
         BookCourtViewModel viewModel = loadedGrid();
         viewModel.tapSlot("cs-a", 0);
 
-        viewModel.selectDate(viewModel.getDates().get(3));
-
-        assertEquals(2, courts.availabilityCalls);
-        assertEquals(viewModel.getDates().get(3), courts.lastDate);
-        assertNull(viewModel.getSelection().getValue());
-        assertNull(viewModel.getChoice().getValue());
-
         viewModel.selectSport("s-2");
-        assertEquals(3, courts.availabilityCalls);
+        assertEquals(2, courts.availabilityCalls);
         assertEquals("s-2", courts.lastSportId);
+        courts.availabilityCallback.onSuccess(SlotGridFixtures.grid("2099-10-05",
+                SlotGridFixtures.court("t", "cs-t", "FFFF")));
+        assertTrue(viewModel.getSelections().getValue().isEmpty());
+        assertEquals(1, viewModel.getChoices().getValue().size());
+        assertNull(viewModel.getChoicesRemoved().getValue());
 
         // Choosing what is already chosen, or a day outside the strip, does nothing.
         viewModel.selectSport("s-2");
         viewModel.selectDate("1999-01-01");
-        assertEquals(3, courts.availabilityCalls);
+        assertEquals(2, courts.availabilityCalls);
     }
 
     @Test
@@ -110,7 +242,7 @@ public class BookCourtViewModelTest {
         viewModel.tapSlot("cs-a", 0);
         viewModel.tapSlot("cs-a", 2);
 
-        BookCourtViewModel.Choice choice = viewModel.getChoice().getValue();
+        BookCourtViewModel.Choice choice = viewModel.getChoices().getValue().get(0);
         assertEquals("cs-a", choice.unit.getCourtUnitId());
         assertEquals("08:00", choice.startTime());
         assertEquals("09:30", choice.endTime());
@@ -118,25 +250,26 @@ public class BookCourtViewModelTest {
         assertEquals(new BigDecimal("180000.00"), choice.total);
 
         viewModel.clearSelection();
-        assertNull(viewModel.getChoice().getValue());
+        assertTrue(viewModel.getChoices().getValue().isEmpty());
+        assertTrue(viewModel.getSelections().getValue().isEmpty());
     }
 
     @Test
-    public void continuingPassesTheChoiceOnce() {
+    public void continuingPassesEveryChoiceOnce() {
         BookCourtViewModel viewModel = loadedGrid();
         viewModel.continueToSummary();
         assertNull(viewModel.getShowSummary().getValue());
 
         viewModel.tapSlot("cs-b", 1);
+        viewModel.tapSlot("cs-a", 0);
         viewModel.continueToSummary();
 
-        Event<BookCourtViewModel.Choice> event = viewModel.getShowSummary().getValue();
-        BookCourtViewModel.Choice choice = event.getContentIfNotHandled();
-        assertEquals("cs-b", choice.unit.getCourtUnitId());
-        assertEquals("Court b", choice.unit.getName());
-        assertEquals("2099-10-05", choice.date);
-        assertEquals("08:30", choice.startTime());
-        assertEquals("09:00", choice.endTime());
+        Event<List<BookCourtViewModel.Choice>> event = viewModel.getShowSummary().getValue();
+        List<BookCourtViewModel.Choice> choices = event.getContentIfNotHandled();
+        assertEquals(2, choices.size());
+        assertChoice(choices.get(0), "2099-10-05", "cs-a", "08:00", "08:30");
+        assertChoice(choices.get(1), "2099-10-05", "cs-b", "08:30", "09:00");
+        assertEquals("Court b", choices.get(1).unit.getName());
         assertNull(event.getContentIfNotHandled());
     }
 
@@ -208,6 +341,14 @@ public class BookCourtViewModelTest {
 
         // The court units load and the grid load.
         assertEquals(2, courts.cancelled);
+    }
+
+    private static void assertChoice(BookCourtViewModel.Choice choice, String date, String courtUnitId,
+            String start, String end) {
+        assertEquals(date, choice.date);
+        assertEquals(courtUnitId, choice.unit.getCourtUnitId());
+        assertEquals(start, choice.startTime());
+        assertEquals(end, choice.endTime());
     }
 
     private BookCourtViewModel loadedGrid() {

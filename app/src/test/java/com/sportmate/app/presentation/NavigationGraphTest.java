@@ -113,9 +113,10 @@ public class NavigationGraphTest {
             assertEquals(optional[i], argument.getAttributeNS(ANDROID, "name"));
             assertEquals("true", argument.getAttributeNS(APP, "nullable"));
         }
-        assertRequiredStrings(destination(main, "@+id/bookingSummaryFragment"),
-                BookingSummaryViewModel.ARG_COURT_ID, BookingSummaryViewModel.ARG_COURT_UNIT_ID,
-                BookingSummaryViewModel.ARG_DATE, BookingSummaryViewModel.ARG_START_TIME, BookingSummaryViewModel.ARG_END_TIME);
+        assertRequiredStrings(destination(main, "@+id/bookingSummaryFragment"), BookingSummaryViewModel.ARG_COURT_ID);
+        assertRequiredArguments(destination(main, "@+id/bookingSummaryFragment"), "string[]",
+                BookingSummaryViewModel.ARG_COURT_UNIT_IDS, BookingSummaryViewModel.ARG_DATES,
+                BookingSummaryViewModel.ARG_START_TIMES, BookingSummaryViewModel.ARG_END_TIMES);
         assertRequiredStrings(destination(main, "@+id/bookingDetailFragment"), BookingDetailViewModel.ARG_BOOKING_ID);
     }
 
@@ -239,6 +240,70 @@ public class NavigationGraphTest {
         assertEquals(Collections.singletonList("MainActivity.java"), users);
     }
 
+    @Test
+    public void guestScreensMirrorTheMainScreensWithTheSameFragmentsActionsAndArguments() throws Exception {
+        Document auth = parse("auth_nav_graph.xml");
+        Document main = parse("main_nav_graph.xml");
+        String[][] pairs = {
+                {"@+id/guestCourtsFragment", "@+id/courtsFragment"},
+                {"@+id/guestCourtDetailFragment", "@+id/courtDetailFragment"},
+                {"@+id/guestBookCourtFragment", "@+id/bookCourtFragment"},
+                {"@+id/guestBookingSummaryFragment", "@+id/bookingSummaryFragment"},
+                {"@+id/guestPlayRequestsFragment", "@+id/playRequestsFragment"},
+                {"@+id/guestPlayRequestDetailFragment", "@+id/playRequestDetailFragment"},
+        };
+        for (String[] pair : pairs) {
+            Element guest = destination(auth, pair[0]);
+            Element signedIn = destination(main, pair[1]);
+            assertEquals(signedIn.getAttributeNS(ANDROID, "name"), guest.getAttributeNS(ANDROID, "name"));
+            assertEquals(pair[0], argumentNames(signedIn), argumentNames(guest));
+            // Every guest action exists on the signed-in screen too, so the shared fragment code works.
+            for (String action : actionIds(guest)) {
+                assertTrue(pair[0] + " " + action, actionIds(signedIn).contains(action));
+            }
+        }
+        assertAction(auth, "@+id/guestCourtsFragment", "@+id/action_courts_to_book_court", "@id/guestBookCourtFragment");
+        assertAction(auth, "@+id/guestBookCourtFragment", "@+id/action_book_court_to_summary",
+                "@id/guestBookingSummaryFragment");
+        assertAction(auth, "@+id/welcomeFragment", "@+id/action_welcome_to_courts", "@id/guestCourtsFragment");
+        assertAction(auth, "@+id/welcomeFragment", "@+id/action_welcome_to_play_requests",
+                "@id/guestPlayRequestsFragment");
+    }
+
+    @Test
+    public void guestsCannotReachAccountScreens() throws Exception {
+        List<String> auth = destinationIds("auth_nav_graph.xml");
+        for (String id : new String[] {"@+id/homeFragment", "@+id/myBookingsFragment", "@+id/bookingDetailFragment",
+                "@+id/createPlayRequestFragment", "@+id/editPlayRequestFragment", "@+id/managedCourtsFragment"}) {
+            assertFalse(id, auth.contains(id));
+        }
+        // No guest screen can create a booking or a play request: the summary has no way on to a booking.
+        Document graph = parse("auth_nav_graph.xml");
+        assertTrue(actionIds(destination(graph, "@+id/guestBookingSummaryFragment")).isEmpty());
+        assertFalse(actionIds(destination(graph, "@+id/guestPlayRequestsFragment"))
+                .contains("@+id/action_play_requests_to_create"));
+    }
+
+    private static Set<String> actionIds(Element destination) {
+        Set<String> ids = new HashSet<>();
+        NodeList actions = destination.getElementsByTagName("action");
+        for (int i = 0; i < actions.getLength(); i++) {
+            ids.add(((Element) actions.item(i)).getAttributeNS(ANDROID, "id"));
+        }
+        return ids;
+    }
+
+    private static Set<String> argumentNames(Element destination) {
+        Set<String> names = new HashSet<>();
+        NodeList children = destination.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Element && "argument".equals(((Element) children.item(i)).getTagName())) {
+                names.add(((Element) children.item(i)).getAttributeNS(ANDROID, "name"));
+            }
+        }
+        return names;
+    }
+
     private static boolean mentionsGlobalMain(Path path) {
         try {
             return new String(Files.readAllBytes(path), StandardCharsets.UTF_8).contains("action_global_main");
@@ -279,6 +344,10 @@ public class NavigationGraphTest {
 
     // Each named argument exists as a required (no default, not nullable) string.
     private static void assertRequiredStrings(Element destination, String... names) {
+        assertRequiredArguments(destination, "string", names);
+    }
+
+    private static void assertRequiredArguments(Element destination, String type, String... names) {
         NodeList children = destination.getElementsByTagName("argument");
         for (String name : names) {
             Element found = null;
@@ -291,7 +360,7 @@ public class NavigationGraphTest {
             if (found == null) {
                 throw new AssertionError("missing argument " + name);
             }
-            assertEquals("string", found.getAttributeNS(APP, "argType"));
+            assertEquals(type, found.getAttributeNS(APP, "argType"));
             assertFalse(found.hasAttributeNS(ANDROID, "defaultValue"));
             assertFalse("true".equals(found.getAttributeNS(APP, "nullable")));
         }

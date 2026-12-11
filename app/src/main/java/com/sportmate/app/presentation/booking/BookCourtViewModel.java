@@ -35,8 +35,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel;
 
 /**
  * The slot grid of one venue: pick a sport (of the venue's courts) and a day, see the venue's
- * courts of that sport as rows of 30-minute slots, and select consecutive free slots of one court.
- * The app opens it from the Book court list or the venue's details.
+ * courts of that sport as rows of 30-minute slots, and select free slots. The selection is a list of
+ * choices, each consecutive free slots of one court on one day; it is kept while the user moves
+ * between days and sports, so several courts, times and days can be booked together (all at one
+ * venue). The app opens it from the Book court list or the venue's details.
  */
 @HiltViewModel
 public final class BookCourtViewModel extends ViewModel {
@@ -47,7 +49,10 @@ public final class BookCourtViewModel extends ViewModel {
     /** How many days, from today, the date strip offers. */
     static final int DAYS_SHOWN = 14;
 
-    /** The selected slots, ready to continue to the summary. */
+    /** The most choices booked together; the backend accepts at most this many bookings at once. */
+    public static final int MAX_CHOICES = 20;
+
+    /** One choice: consecutive free slots of one court unit on one day, with their total. */
     public static final class Choice {
         public final CourtUnitSlots unit;
         public final String date;
@@ -78,9 +83,17 @@ public final class BookCourtViewModel extends ViewModel {
     private final MutableLiveData<String> sportId = new MutableLiveData<>();
     private final MutableLiveData<String> date = new MutableLiveData<>();
     private final MutableLiveData<UiState<CourtAvailability>> availability = new MutableLiveData<>();
-    private final MutableLiveData<SlotSelection> selection = new MutableLiveData<>();
-    private final MutableLiveData<Choice> choice = new MutableLiveData<>();
-    private final MutableLiveData<Event<Choice>> showSummary = new MutableLiveData<>();
+    private final MutableLiveData<List<SlotSelection>> selections =
+            new MutableLiveData<>(Collections.<SlotSelection>emptyList());
+    private final MutableLiveData<List<Choice>> choices = new MutableLiveData<>(Collections.<Choice>emptyList());
+    private final MutableLiveData<Event<List<Choice>>> showSummary = new MutableLiveData<>();
+    private final MutableLiveData<Event<List<Choice>>> choicesRemoved = new MutableLiveData<>();
+    private final MutableLiveData<Event<Boolean>> limitReached = new MutableLiveData<>();
+    /** Every choice, on any day or sport, ordered by day, start time and court. */
+    private final List<Choice> cart = new ArrayList<>();
+    /** The choice last tapped; tapping further on its court extends it. */
+    @Nullable
+    private Choice active;
     @Nullable
     private final String initialSportId;
     private Cancellable pendingSports;
@@ -133,19 +146,49 @@ public final class BookCourtViewModel extends ViewModel {
         return availability;
     }
 
-    /** The selected slots by index, or null. */
-    public LiveData<SlotSelection> getSelection() {
-        return selection;
+    /** The chosen slots on the shown grid (the day and sport shown), by index. */
+    public LiveData<List<SlotSelection>> getSelections() {
+        return selections;
     }
 
-    /** The selected slots with their total, or null when nothing is selected. */
-    public LiveData<Choice> getChoice() {
-        return choice;
+    /** Every choice, on any day, ordered by day, start time and court. Empty when nothing is chosen. */
+    public LiveData<List<Choice>> getChoices() {
+        return choices;
     }
 
-    /** Fires once when the user continues with a selection. */
-    public LiveData<Event<Choice>> getShowSummary() {
+    /** Fires once when choices were dropped because a reloaded grid shows their slots taken. */
+    public LiveData<Event<List<Choice>>> getChoicesRemoved() {
+        return choicesRemoved;
+    }
+
+    /** Fires once when a tap would add more than {@link #MAX_CHOICES} choices. */
+    public LiveData<Event<Boolean>> getLimitReached() {
+        return limitReached;
+    }
+
+    /** Fires once when the user continues with the choices. */
+    public LiveData<Event<List<Choice>>> getShowSummary() {
         return showSummary;
+    }
+
+    /** The sum of the choices' totals. */
+    @NonNull
+    public static BigDecimal total(@NonNull List<Choice> list) {
+        BigDecimal sum = BigDecimal.ZERO;
+        for (Choice item : list) {
+            sum = sum.add(item.total);
+        }
+        return sum;
+    }
+
+    /** The days with at least one choice. */
+    @NonNull
+    public Set<String> getChosenDates() {
+        Set<String> days = new HashSet<>();
+        for (Choice item : cart) {
+            days.add(item.date);
+        }
+        return days;
     }
 
     public void retry() {
@@ -160,7 +203,7 @@ public final class BookCourtViewModel extends ViewModel {
         }
     }
 
-    /** Reloads the grid, keeping the sport and day. */
+    /** Reloads the grid, keeping the sport, the day and the choices whose slots are still free. */
     public void refresh() {
         if (sportId.getValue() != null) {
             loadAvailability();
@@ -170,6 +213,7 @@ public final class BookCourtViewModel extends ViewModel {
     public void selectSport(@NonNull String id) {
         if (!id.equals(sportId.getValue())) {
             sportId.setValue(id);
+            // The choices stay: another sport's courts can be booked together with them.
             loadAvailability();
         }
     }
@@ -177,26 +221,61 @@ public final class BookCourtViewModel extends ViewModel {
     public void selectDate(@NonNull String value) {
         if (dates.contains(value) && !value.equals(date.getValue())) {
             date.setValue(value);
+            // The choices of other days stay, so several days can be booked together.
             loadAvailability();
         }
     }
 
-    /** Taps the slot at {@code index} of the court unit {@code courtUnitId}. */
+    /**
+     * Taps the slot at {@code index} of the court unit {@code courtUnitId} on the shown day. Tapping a
+     * chosen slot shrinks or removes its choice (see {@link SlotSelection#tap}); tapping a free slot
+     * on the court of the last tapped choice extends it when the slots between are free and not
+     * chosen; any other free slot starts a new choice.
+     */
     public void tapSlot(@NonNull String courtUnitId, int index) {
         CourtUnitSlots unit = unitOf(courtUnitId);
-        if (unit != null) {
-            setSelection(SlotSelection.tap(selection.getValue(), unit, index));
+        String day = date.getValue();
+        if (unit == null || day == null || index < 0 || index >= unit.getSlots().size()
+                || !unit.getSlots().get(index).isFree()) {
+            return;
         }
+        Choice hit = null;
+        for (Choice item : cart) {
+            if (item.date.equals(day) && rangeOf(item, unit) != null && rangeOf(item, unit).contains(courtUnitId, index)) {
+                hit = item;
+            }
+        }
+        if (hit != null) {
+            SlotSelection after = SlotSelection.tap(rangeOf(hit, unit), unit, index);
+            cart.remove(hit);
+            active = after == null ? null : add(unit, day, after);
+        } else {
+            SlotSelection extended = active != null && active.date.equals(day)
+                    && active.unit.getCourtUnitId().equals(courtUnitId)
+                    ? extend(rangeOf(active, unit), unit, index, day) : null;
+            if (extended != null) {
+                cart.remove(active);
+                active = add(unit, day, extended);
+            } else if (cart.size() >= MAX_CHOICES) {
+                limitReached.setValue(new Event<>(true));
+                return;
+            } else {
+                active = add(unit, day, new SlotSelection(courtUnitId, index, index));
+            }
+        }
+        publish();
     }
 
+    /** Removes every choice, on every day. */
     public void clearSelection() {
-        setSelection(null);
+        cart.clear();
+        active = null;
+        publish();
     }
 
     public void continueToSummary() {
-        Choice current = choice.getValue();
-        if (current != null) {
-            showSummary.setValue(new Event<>(current));
+        if (!cart.isEmpty()) {
+            showSummary.setValue(new Event<>(Collections.unmodifiableList(new ArrayList<>(cart))));
         }
     }
 
@@ -252,14 +331,15 @@ public final class BookCourtViewModel extends ViewModel {
             return;
         }
         cancel(pendingAvailability);
-        setSelection(null);
         int generation = ++availabilityGeneration;
         availability.setValue(UiState.loading());
+        publish();
         pendingAvailability = courts.getAvailability(courtId, sport, day, new ResultCallback<CourtAvailability>() {
             @Override
             public void onSuccess(CourtAvailability result) {
                 if (generation == availabilityGeneration) {
                     availability.setValue(UiState.success(result));
+                    reconcile(result, day);
                 }
             }
 
@@ -267,30 +347,130 @@ public final class BookCourtViewModel extends ViewModel {
             public void onError(@NonNull AppError error) {
                 if (generation == availabilityGeneration) {
                     availability.setValue(UiState.error(error));
+                    publish();
                 }
             }
         });
     }
 
-    private void setSelection(@Nullable SlotSelection value) {
-        selection.setValue(value);
-        CourtUnitSlots unit = value == null ? null : unitOf(value.courtUnitId);
-        List<Slot> chosen = unit == null ? Collections.emptyList() : value.slotsOf(unit);
-        choice.setValue(chosen.isEmpty() ? null : new Choice(unit, date.getValue(), chosen));
+    /**
+     * Brings the day's choices on the grid's courts up to date with the new grid: their slots and
+     * prices are taken from it, and choices whose slots are no longer all free are removed.
+     */
+    private void reconcile(CourtAvailability grid, String day) {
+        List<Choice> removed = new ArrayList<>();
+        for (Choice item : new ArrayList<>(cart)) {
+            CourtUnitSlots unit = item.date.equals(day) ? find(grid, item.unit.getCourtUnitId()) : null;
+            if (unit == null) {
+                continue;
+            }
+            SlotSelection range = SlotSelection.ofTimes(unit, item.startTime(), item.endTime());
+            cart.remove(item);
+            if (range == null) {
+                removed.add(item);
+                if (item == active) {
+                    active = null;
+                }
+            } else {
+                Choice fresh = add(unit, day, range);
+                if (item == active) {
+                    active = fresh;
+                }
+            }
+        }
+        publish();
+        if (!removed.isEmpty()) {
+            choicesRemoved.setValue(new Event<>(Collections.unmodifiableList(removed)));
+        }
+    }
+
+    /** Adds the slots of {@code range} on {@code unit} as a choice, in order, and returns it. */
+    private Choice add(CourtUnitSlots unit, String day, SlotSelection range) {
+        Choice item = new Choice(unit, day, Collections.unmodifiableList(new ArrayList<>(range.slotsOf(unit))));
+        cart.add(item);
+        Collections.sort(cart, (a, b) -> {
+            int byDate = a.date.compareTo(b.date);
+            if (byDate != 0) {
+                return byDate;
+            }
+            int byStart = a.startTime().compareTo(b.startTime());
+            return byStart != 0 ? byStart : a.unit.getName().compareTo(b.unit.getName());
+        });
+        return item;
+    }
+
+    /**
+     * {@code range} grown to include {@code index}, or null when a slot in between is not free or is
+     * part of another choice of that day.
+     */
+    @Nullable
+    private SlotSelection extend(@Nullable SlotSelection range, CourtUnitSlots unit, int index, String day) {
+        if (range == null) {
+            return null;
+        }
+        int from = Math.min(range.from, index);
+        int to = Math.max(range.to, index);
+        for (int i = from; i <= to; i++) {
+            if (!unit.getSlots().get(i).isFree()) {
+                return null;
+            }
+            for (Choice other : cart) {
+                SlotSelection otherRange = other == active || !other.date.equals(day) ? null : rangeOf(other, unit);
+                if (otherRange != null && otherRange.contains(unit.getCourtUnitId(), i)) {
+                    return null;
+                }
+            }
+        }
+        return new SlotSelection(unit.getCourtUnitId(), from, to);
+    }
+
+    /** The choice's slots on {@code unit}'s row of the shown grid, or null if it is on another court. */
+    @Nullable
+    private static SlotSelection rangeOf(Choice item, CourtUnitSlots unit) {
+        if (!item.unit.getCourtUnitId().equals(unit.getCourtUnitId())) {
+            return null;
+        }
+        List<Slot> slots = unit.getSlots();
+        for (int i = 0; i < slots.size(); i++) {
+            if (slots.get(i).getStartTime().equals(item.startTime())) {
+                return new SlotSelection(unit.getCourtUnitId(), i, i + item.slots.size() - 1);
+            }
+        }
+        return null;
+    }
+
+    /** Publishes the choices, and the shown grid's selections when it is loaded. */
+    private void publish() {
+        choices.setValue(Collections.unmodifiableList(new ArrayList<>(cart)));
+        List<SlotSelection> shown = new ArrayList<>();
+        UiState<CourtAvailability> state = availability.getValue();
+        String day = date.getValue();
+        if (state != null && state.getStatus() == UiState.Status.SUCCESS && state.getData() != null) {
+            for (Choice item : cart) {
+                CourtUnitSlots unit = item.date.equals(day) ? find(state.getData(), item.unit.getCourtUnitId()) : null;
+                SlotSelection range = unit == null ? null : rangeOf(item, unit);
+                if (range != null) {
+                    shown.add(range);
+                }
+            }
+        }
+        selections.setValue(Collections.unmodifiableList(shown));
     }
 
     @Nullable
-    private CourtUnitSlots unitOf(String courtUnitId) {
-        UiState<CourtAvailability> state = availability.getValue();
-        if (state == null || state.getData() == null) {
-            return null;
-        }
-        for (CourtUnitSlots unit : state.getData().getUnits()) {
+    private static CourtUnitSlots find(CourtAvailability grid, String courtUnitId) {
+        for (CourtUnitSlots unit : grid.getUnits()) {
             if (unit.getCourtUnitId().equals(courtUnitId)) {
                 return unit;
             }
         }
         return null;
+    }
+
+    @Nullable
+    private CourtUnitSlots unitOf(String courtUnitId) {
+        UiState<CourtAvailability> state = availability.getValue();
+        return state == null || state.getData() == null ? null : find(state.getData(), courtUnitId);
     }
 
     /** Today and the following days on the phone's calendar; the backend checks the court's. */

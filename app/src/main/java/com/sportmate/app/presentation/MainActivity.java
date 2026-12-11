@@ -19,11 +19,14 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.sportmate.app.R;
 import com.sportmate.app.presentation.session.AuthState;
+import com.sportmate.app.presentation.session.PendingBooking;
 import com.sportmate.app.presentation.session.SessionViewModel;
 
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+
+import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -33,6 +36,9 @@ import dagger.hilt.android.AndroidEntryPoint;
  */
 @AndroidEntryPoint
 public final class MainActivity extends AppCompatActivity {
+    @Inject
+    PendingBooking pendingBooking;
+
     /** Screens with a dark hero at the top: the status bar area is dark with light icons. */
     private static final Set<Integer> HERO_DESTINATIONS = new HashSet<>(Arrays.asList(
             R.id.splashFragment, R.id.welcomeFragment, R.id.homeFragment));
@@ -68,6 +74,12 @@ public final class MainActivity extends AppCompatActivity {
         int flow = currentFlow();
         if (state.getStatus() == AuthState.Status.AUTHENTICATED && flow != R.id.main_nav_graph) {
             navController.navigate(R.id.action_global_main);
+            // A guest who chose a booking and then signed in goes straight back to its summary,
+            // above Home, to confirm it.
+            Bundle summaryArgs = pendingBooking.take();
+            if (summaryArgs != null) {
+                navController.navigate(R.id.bookingSummaryFragment, summaryArgs);
+            }
         } else if (state.getStatus() == AuthState.Status.UNAUTHENTICATED && flow != R.id.auth_nav_graph) {
             navController.navigate(R.id.action_global_auth);
         }

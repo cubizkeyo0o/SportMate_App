@@ -8,6 +8,7 @@ import com.sportmate.app.data.remote.api.BookingApi;
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.Booking;
 import com.sportmate.app.domain.model.BookingStatus;
+import com.sportmate.app.domain.model.NewBooking;
 import com.sportmate.app.testutil.BlockingCallback;
 import com.sportmate.app.testutil.BookingJson;
 import com.sportmate.app.testutil.FakeTokenStorage;
@@ -18,6 +19,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -287,6 +289,27 @@ public class BookingRepositoryImplTest {
 
         assertEquals(AppError.Kind.VALIDATION, error.getKind());
         assertEquals("Booking has not ended yet.", error.getFieldErrors().get("status").get(0));
+    }
+
+    @Test
+    public void createBookingsPostsEveryBookingAsOneBatch() throws Exception {
+        server.enqueue(json(201, "[" + BookingJson.pending() + "," + BookingJson.pending() + "]"));
+
+        BlockingCallback<List<Booking>> callback = new BlockingCallback<>();
+        repository.createBookings(Arrays.asList(
+                new NewBooking(BookingJson.COURT_UNIT_ID, START, END),
+                new NewBooking(BookingJson.COURT_UNIT_ID, START + 86_400_000L, END + 86_400_000L)), callback);
+        List<Booking> created = callback.await().result();
+
+        assertEquals(2, created.size());
+        RecordedRequest request = server.takeRequest();
+        assertEquals("POST", request.getMethod());
+        assertEquals("/api/v1/bookings/batch", request.getPath());
+        assertEquals("{\"items\":["
+                + "{\"court_unit_id\":\"" + BookingJson.COURT_UNIT_ID + "\",\"starts_at\":\"2099-10-05T03:00:00Z\","
+                + "\"ends_at\":\"2099-10-05T04:30:00Z\"},"
+                + "{\"court_unit_id\":\"" + BookingJson.COURT_UNIT_ID + "\",\"starts_at\":\"2099-10-06T03:00:00Z\","
+                + "\"ends_at\":\"2099-10-06T04:30:00Z\"}]}", request.getBody().readUtf8());
     }
 
     private BlockingCallback<Booking> create() throws InterruptedException {

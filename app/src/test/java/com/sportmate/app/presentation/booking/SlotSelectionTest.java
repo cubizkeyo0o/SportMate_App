@@ -67,6 +67,20 @@ public class SlotSelectionTest {
         assertTrue(selection.slotsOf(B).isEmpty());
     }
 
+    @Test
+    public void ofTimesFindsTheSameTimesWhenEverySlotIsFree() {
+        // Slots start at 08:00 and last 30 minutes.
+        assertRange(SlotSelection.ofTimes(B, "09:00", "10:30"), "cs-b", 2, 4);
+        assertRange(SlotSelection.ofTimes(A, "08:00", "08:30"), "cs-a", 0, 0);
+    }
+
+    @Test
+    public void ofTimesIsNullWhenASlotIsTakenOrTheTimesAreNotOnTheGrid() {
+        assertNull(SlotSelection.ofTimes(A, "09:00", "10:00"));
+        assertNull(SlotSelection.ofTimes(A, "07:00", "08:30"));
+        assertNull(SlotSelection.ofTimes(B, "11:00", "12:00"));
+    }
+
     private static void assertRange(SlotSelection selection, String courtUnitId, int from, int to) {
         assertEquals(courtUnitId, selection.courtUnitId);
         assertEquals(from, selection.from);

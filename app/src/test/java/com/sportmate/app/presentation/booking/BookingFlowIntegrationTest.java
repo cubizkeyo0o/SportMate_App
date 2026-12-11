@@ -68,7 +68,8 @@ public class BookingFlowIntegrationTest {
     @Test
     public void createPayAndCancel() throws Exception {
         BookingSummaryViewModel summary = summary();
-        BookingSummary data = LiveDataTestUtil.await(summary.getSummary(), s -> s.getStatus() == UiState.Status.SUCCESS).getData();
+        BookingSummaryViewModel.Summary data =
+                LiveDataTestUtil.await(summary.getSummary(), s -> s.getStatus() == UiState.Status.SUCCESS).getData();
         assertEquals(new BigDecimal("225000.00"), data.estimatedTotal);
 
         summary.confirm();
@@ -118,10 +119,10 @@ public class BookingFlowIntegrationTest {
     private BookingSummaryViewModel summary() {
         Map<String, Object> args = new HashMap<>();
         args.put(BookingSummaryViewModel.ARG_COURT_ID, BookingJson.COURT_ID);
-        args.put(BookingSummaryViewModel.ARG_COURT_UNIT_ID, BookingJson.COURT_UNIT_ID);
-        args.put(BookingSummaryViewModel.ARG_DATE, "2099-10-05");
-        args.put(BookingSummaryViewModel.ARG_START_TIME, "10:00");
-        args.put(BookingSummaryViewModel.ARG_END_TIME, "11:30");
+        args.put(BookingSummaryViewModel.ARG_COURT_UNIT_IDS, new String[] {BookingJson.COURT_UNIT_ID});
+        args.put(BookingSummaryViewModel.ARG_DATES, new String[] {"2099-10-05"});
+        args.put(BookingSummaryViewModel.ARG_START_TIMES, new String[] {"10:00"});
+        args.put(BookingSummaryViewModel.ARG_END_TIMES, new String[] {"11:30"});
         return new BookingSummaryViewModel(courts, bookings, new SavedStateHandle(args));
     }
 

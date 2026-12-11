@@ -101,24 +101,31 @@
         <argument
             android:name="courtId"
             app:argType="string" />
+        <!-- One entry per chosen booking, in the same order in each array. -->
         <argument
-            android:name="courtUnitId"
-            app:argType="string" />
+            android:name="courtUnitIds"
+            app:argType="string[]" />
         <argument
-            android:name="date"
-            app:argType="string" />
+            android:name="dates"
+            app:argType="string[]" />
         <argument
-            android:name="startTime"
-            app:argType="string" />
+            android:name="startTimes"
+            app:argType="string[]" />
         <argument
-            android:name="endTime"
-            app:argType="string" />
+            android:name="endTimes"
+            app:argType="string[]" />
         <!-- The summary and the slot grid are removed once the booking exists, so Back cannot
              lead to creating it again. Back from the booking returns to where booking started
              (the court, or Home). -->
         <action
             android:id="@+id/action_summary_to_booking_detail"
             app:destination="@id/bookingDetailFragment"
+            app:popUpTo="@id/bookCourtFragment"
+            app:popUpToInclusive="true" />
+        <!-- After several bookings were created and paid together. -->
+        <action
+            android:id="@+id/action_summary_to_my_bookings"
+            app:destination="@id/myBookingsFragment"
             app:popUpTo="@id/bookCourtFragment"
             app:popUpToInclusive="true" />
     </fragment>

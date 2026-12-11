@@ -2,6 +2,7 @@ package com.sportmate.app.data.remote.api;
 
 import com.sportmate.app.data.remote.dto.BookingResponseDto;
 import com.sportmate.app.data.remote.dto.CreateBookingRequestDto;
+import com.sportmate.app.data.remote.dto.CreateBookingsRequestDto;
 
 import java.util.List;
 
@@ -19,6 +20,13 @@ public interface BookingApi {
     /** 201 with a Pending booking that holds the court until {@code hold_expires_at_utc}. */
     @POST("api/v1/bookings")
     Call<BookingResponseDto> create(@Body CreateBookingRequestDto request);
+
+    /**
+     * 201 with the Pending bookings, in request order. All or nothing: 400 or 409 creates none. The
+     * bookings must be of one venue.
+     */
+    @POST("api/v1/bookings/batch")
+    Call<List<BookingResponseDto>> createMany(@Body CreateBookingsRequestDto request);
 
     /** The caller's own bookings, ordered by start time. */
     @GET("api/v1/bookings/me")
