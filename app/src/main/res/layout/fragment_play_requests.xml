@@ -46,6 +46,16 @@
             android:text="@string/play_requests_tab_joined" />
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
+    <!-- Outside the filter card, so it stays visible on the Hosted and Joined tabs too. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/create_request"
+        style="@style/Widget.SportMate.Button.Tonal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_md"
+        android:layout_marginTop="@dimen/spacing_xs"
+        android:text="@string/play_create_action" />
+
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/filter_card"
         style="@style/Widget.SportMate.Card"
@@ -57,8 +67,45 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="@dimen/spacing_sm">
+            android:orientation="vertical">
+
+            <!-- Tapping the header shows or hides the filters; they start hidden so the list keeps the screen. -->
+            <LinearLayout
+                android:id="@+id/filter_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/spacing_md">
+
+                <TextView
+                    android:id="@+id/filter_summary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/play_filters_none"
+                    android:textAppearance="@style/TextAppearance.SportMate.LabelLarge" />
+
+                <ImageView
+                    android:id="@+id/filter_chevron"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_expand_more" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/filter_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/spacing_sm"
+                android:paddingBottom="@dimen/spacing_sm"
+                android:visibility="gone">
 
             <Spinner
                 android:id="@+id/sport_filter"
@@ -144,13 +191,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/play_filter_apply" />
             </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/create_request"
-                style="@style/Widget.SportMate.Button.Tonal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/play_create_action" />
+            </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

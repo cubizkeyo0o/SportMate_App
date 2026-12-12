@@ -57,6 +57,9 @@ public final class CreatePlayRequestFragment extends Fragment {
         binding.retryButton.setOnClickListener(v -> viewModel.retryProfiles());
         initializeTimeChoices();
         configureSkillOptions();
+        if (savedInstanceState == null) {
+            binding.spotsInput.setText("1");
+        }
         binding.startButton.setOnClickListener(v -> chooseDateTime(true));
         binding.endButton.setOnClickListener(v -> chooseDateTime(false));
         binding.createButton.setOnClickListener(v -> submit());
@@ -192,18 +195,22 @@ public final class CreatePlayRequestFragment extends Fragment {
         String spotsText = text(binding.spotsInput);
         BigDecimal latitude = parseDecimal(text(binding.latitudeInput));
         BigDecimal longitude = parseDecimal(text(binding.longitudeInput));
+        if (title.isEmpty() || title.length() > 150) {
+            showFormError(R.string.play_create_title_invalid);
+            return;
+        }
         int spots;
         try {
             spots = Integer.parseInt(spotsText);
         } catch (NumberFormatException exception) {
-            showFormError(R.string.play_create_validation);
+            spots = 0;
+        }
+        if (spots < 1 || spots > 255) {
+            showFormError(R.string.play_create_spots_invalid);
             return;
         }
-
-        if (title.isEmpty() || title.length() > 150
-                || spots < 1 || spots > 255
-                || !validCoordinate(latitude, 90) || !validCoordinate(longitude, 180)) {
-            showFormError(R.string.play_create_validation);
+        if (!validCoordinate(latitude, 90) || !validCoordinate(longitude, 180)) {
+            showFormError(R.string.play_create_coordinates_invalid);
             return;
         }
         long startMillis = startsAt.getTimeInMillis();
@@ -220,7 +227,7 @@ public final class CreatePlayRequestFragment extends Fragment {
         SkillLevel min = selectedSkill(binding.minSkill.getSelectedItemPosition());
         SkillLevel max = selectedSkill(binding.maxSkill.getSelectedItemPosition());
         if (min != null && max != null && min.ordinal() > max.ordinal()) {
-            showFormError(R.string.play_create_validation);
+            showFormError(R.string.play_create_skill_order_invalid);
             return;
         }
 

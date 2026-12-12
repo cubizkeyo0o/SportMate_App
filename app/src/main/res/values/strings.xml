@@ -220,6 +220,13 @@
     <string name="play_requests_empty">No matching play requests found.</string>
     <string name="play_hosted_empty">You have not created any play requests yet.</string>
     <string name="play_joined_empty">You have not joined any play requests yet.</string>
+    <string name="play_filters_none">Filters</string>
+    <plurals name="play_filters_active">
+        <item quantity="one">Filters · %d active</item>
+        <item quantity="other">Filters · %d active</item>
+    </plurals>
+    <string name="play_filters_show">Show filters</string>
+    <string name="play_filters_hide">Hide filters</string>
     <string name="play_filter_date">Any date</string>
     <string name="play_filter_clear">Clear filters</string>
     <string name="play_filter_apply">Search</string>
@@ -284,6 +291,10 @@
     <string name="play_location_note">Coordinates are required for distance matching and are hidden from other players. Enter decimal degrees.</string>
     <string name="play_field_location_name">Location name (optional)</string>
     <string name="play_create_validation">Enter a title, valid date/time, positive player count, valid coordinates and an ordered skill range.</string>
+    <string name="play_create_title_invalid">Enter a title of up to 150 characters.</string>
+    <string name="play_create_spots_invalid">Enter how many more players you need, from 1 to 255.</string>
+    <string name="play_create_coordinates_invalid">Enter the latitude (−90 to 90) and longitude (−180 to 180) in decimal degrees with at most 6 decimals, for example 10.776900 and 106.700900.</string>
+    <string name="play_create_skill_order_invalid">The minimum skill level cannot be higher than the maximum.</string>
     <string name="play_create_no_profile">Add an active sport and skill level to My Profile before creating a play request.</string>
     <string name="play_choose_any_skill">No minimum</string>
     <string name="play_choose_any_max_skill">No maximum</string>

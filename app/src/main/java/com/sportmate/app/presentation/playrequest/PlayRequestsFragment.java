@@ -43,6 +43,9 @@ import dagger.hilt.android.AndroidEntryPoint;
  */
 @AndroidEntryPoint
 public final class PlayRequestsFragment extends Fragment implements PlayRequestsAdapter.Listener {
+    private static final String STATE_FILTERS_EXPANDED = "filters_expanded";
+    private static final String STATE_ACTIVE_FILTERS = "active_filters";
+
     @Inject
     SessionManager sessionManager;
 
@@ -52,6 +55,8 @@ public final class PlayRequestsFragment extends Fragment implements PlayRequests
     private final List<Sport> sports = new ArrayList<>();
     @Nullable private Calendar selectedDate;
     private boolean restoringMode;
+    private boolean filtersExpanded;
+    private int activeFilterCount;
 
     @Nullable
     @Override
@@ -78,6 +83,12 @@ public final class PlayRequestsFragment extends Fragment implements PlayRequests
         binding.createRequest.setText(guest ? R.string.play_guest_create_action : R.string.play_create_action);
         binding.createRequest.setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(
                 guest ? R.id.action_guest_to_login : R.id.action_play_requests_to_create));
+        if (savedInstanceState != null) {
+            filtersExpanded = savedInstanceState.getBoolean(STATE_FILTERS_EXPANDED);
+            activeFilterCount = savedInstanceState.getInt(STATE_ACTIVE_FILTERS);
+        }
+        binding.filterHeader.setOnClickListener(v -> setFiltersExpanded(!filtersExpanded));
+        setFiltersExpanded(filtersExpanded);
         binding.dateFilter.setOnClickListener(v -> chooseFilterDate());
         binding.applyFilters.setOnClickListener(v -> applyFilters());
         binding.clearFilters.setOnClickListener(v -> clearFilters());
@@ -98,6 +109,13 @@ public final class PlayRequestsFragment extends Fragment implements PlayRequests
         if (viewModel != null) {
             viewModel.refresh();
         }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_FILTERS_EXPANDED, filtersExpanded);
+        outState.putInt(STATE_ACTIVE_FILTERS, activeFilterCount);
     }
 
     @Override
@@ -130,6 +148,18 @@ public final class PlayRequestsFragment extends Fragment implements PlayRequests
                 : mode == PlayRequestsViewModel.MODE_PARTICIPATING
                 ? R.string.play_joined_empty
                 : R.string.play_requests_empty);
+    }
+
+    private void setFiltersExpanded(boolean expanded) {
+        filtersExpanded = expanded;
+        binding.filterBody.setVisibility(expanded ? View.VISIBLE : View.GONE);
+        binding.filterChevron.setRotation(expanded ? 180f : 0f);
+        binding.filterSummary.setText(activeFilterCount == 0
+                ? getString(R.string.play_filters_none)
+                : getResources().getQuantityString(
+                        R.plurals.play_filters_active, activeFilterCount, activeFilterCount));
+        binding.filterHeader.setContentDescription(binding.filterSummary.getText() + ". "
+                + getString(expanded ? R.string.play_filters_hide : R.string.play_filters_show));
     }
 
     private void renderSports(UiState<List<Sport>> state) {
@@ -231,6 +261,10 @@ public final class PlayRequestsFragment extends Fragment implements PlayRequests
                 ? null
                 : sports.get(binding.sportFilter.getSelectedItemPosition() - 1).getId();
         viewModel.setFilters(selectedSportId, start, end, lat, lon, radius);
+        activeFilterCount = (selectedSportId == null ? 0 : 1)
+                + (selectedDate == null ? 0 : 1)
+                + (anyLocation ? 1 : 0);
+        setFiltersExpanded(false);
     }
 
     private void clearFilters() {
@@ -242,6 +276,8 @@ public final class PlayRequestsFragment extends Fragment implements PlayRequests
         binding.radiusFilter.setText(null);
         binding.filterError.setVisibility(View.GONE);
         viewModel.setFilters(null, null, null, null, null, null);
+        activeFilterCount = 0;
+        setFiltersExpanded(filtersExpanded);
     }
 
     private static String text(android.widget.EditText input) {
