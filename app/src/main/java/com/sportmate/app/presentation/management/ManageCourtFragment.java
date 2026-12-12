@@ -46,7 +46,7 @@ import dagger.hilt.android.AndroidEntryPoint;
 
 /**
  * One managed venue: its details (edited on their own screen), its courts (court units: name,
- * sport and price), its weekly operating hours, and a way to its bookings. Court units and periods
+ * sport and price), its weekly operating hours, and ways to its bookings and its photos and videos. Court units and periods
  * are added and edited in dialogs.
  */
 @AndroidEntryPoint
@@ -86,6 +86,7 @@ public final class ManageCourtFragment extends Fragment
         binding.hoursRetryButton.setOnClickListener(v -> viewModel.retryHours());
         binding.editButton.setOnClickListener(v -> openEdit());
         binding.bookingsButton.setOnClickListener(v -> openBookings());
+        binding.mediaButton.setOnClickListener(v -> openMedia());
         binding.addSportButton.setOnClickListener(v -> showAddSportDialog());
         binding.addHourButton.setOnClickListener(v -> showHourDialog(null));
 
@@ -193,6 +194,17 @@ public final class ManageCourtFragment extends Fragment
         args.putString(CourtBookingsViewModel.ARG_COURT_ID, court.getId());
         args.putString(CourtBookingsViewModel.ARG_COURT_NAME, court.getCourt().getName());
         NavHostFragment.findNavController(this).navigate(R.id.action_manage_court_to_court_bookings, args);
+    }
+
+    private void openMedia() {
+        ManagedCourt court = currentCourt();
+        if (court == null) {
+            return;
+        }
+        Bundle args = new Bundle();
+        args.putString(CourtMediaViewModel.ARG_COURT_ID, court.getId());
+        args.putString(CourtMediaViewModel.ARG_COURT_NAME, court.getCourt().getName());
+        NavHostFragment.findNavController(this).navigate(R.id.action_manage_court_to_court_media, args);
     }
 
     // --- Court units ---

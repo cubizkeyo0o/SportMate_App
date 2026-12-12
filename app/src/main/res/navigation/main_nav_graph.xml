@@ -217,6 +217,22 @@
         <action
             android:id="@+id/action_manage_court_to_price_periods"
             app:destination="@id/pricePeriodsFragment" />
+        <action
+            android:id="@+id/action_manage_court_to_court_media"
+            app:destination="@id/courtMediaFragment" />
+    </fragment>
+
+    <!-- Photos and videos of the venue and its courts. -->
+    <fragment
+        android:id="@+id/courtMediaFragment"
+        android:name="com.sportmate.app.presentation.management.CourtMediaFragment"
+        android:label="@string/media_manage_title">
+        <argument
+            android:name="courtId"
+            app:argType="string" />
+        <argument
+            android:name="courtName"
+            app:argType="string" />
     </fragment>
 
     <!-- Prices by time of one court-sport. Name, default price and currency are display only. -->

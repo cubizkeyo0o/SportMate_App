@@ -20,6 +20,7 @@ public final class Court {
     private final String timeZoneId;
     private final CourtStatus status;
     private final List<Sport> sports;
+    private final List<CourtMedia> media;
 
     public Court(
             @NonNull String id,
@@ -45,6 +46,22 @@ public final class Court {
             @NonNull String timeZoneId,
             @NonNull CourtStatus status,
             @NonNull List<Sport> sports) {
+        this(id, name, description, address, city, latitude, longitude, timeZoneId, status, sports,
+                Collections.emptyList());
+    }
+
+    public Court(
+            @NonNull String id,
+            @NonNull String name,
+            @Nullable String description,
+            @NonNull String address,
+            @NonNull String city,
+            @NonNull BigDecimal latitude,
+            @NonNull BigDecimal longitude,
+            @NonNull String timeZoneId,
+            @NonNull CourtStatus status,
+            @NonNull List<Sport> sports,
+            @NonNull List<CourtMedia> media) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -55,6 +72,7 @@ public final class Court {
         this.timeZoneId = timeZoneId;
         this.status = status;
         this.sports = sports;
+        this.media = media;
     }
 
     @NonNull
@@ -107,5 +125,22 @@ public final class Court {
     @NonNull
     public List<Sport> getSports() {
         return sports;
+    }
+
+    /** Photos and videos of the venue itself, in display order; empty when there are none. */
+    @NonNull
+    public List<CourtMedia> getMedia() {
+        return media;
+    }
+
+    /** The venue's first photo or video preview, shown on its card; null when it has none. */
+    @Nullable
+    public CourtMedia getCover() {
+        for (CourtMedia item : media) {
+            if (item.getKind() != MediaKind.UNKNOWN && item.getPreviewUrl() != null) {
+                return item;
+            }
+        }
+        return null;
     }
 }

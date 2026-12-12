@@ -68,6 +68,19 @@
                 android:paddingHorizontal="@dimen/screen_padding"
                 android:paddingBottom="@dimen/screen_padding">
 
+                <!-- Photos and videos of the venue; hidden when it has none. -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/media_gallery"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:layout_marginBottom="@dimen/spacing_md"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
                 <!-- Court information -->
                 <TextView
                     android:id="@+id/court_name"

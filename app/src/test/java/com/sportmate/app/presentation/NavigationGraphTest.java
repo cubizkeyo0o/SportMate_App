@@ -11,6 +11,7 @@ import com.sportmate.app.presentation.booking.BookingSummaryViewModel;
 import com.sportmate.app.presentation.courts.CourtDetailViewModel;
 import com.sportmate.app.presentation.management.CourtBookingsViewModel;
 import com.sportmate.app.presentation.management.CourtFormViewModel;
+import com.sportmate.app.presentation.management.CourtMediaViewModel;
 import com.sportmate.app.presentation.management.ManageCourtViewModel;
 import com.sportmate.app.presentation.management.PricePeriodsViewModel;
 import com.sportmate.app.presentation.playrequest.EditPlayRequestViewModel;
@@ -146,7 +147,7 @@ public class NavigationGraphTest {
     public void courtManagementIsOnlyInTheMainGraphAndPassesIdsExplicitly() throws Exception {
         for (String graph : new String[] {"auth_nav_graph.xml", "nav_graph.xml"}) {
             for (String id : new String[] {"@+id/managedCourtsFragment", "@+id/manageCourtFragment",
-                    "@+id/courtFormFragment", "@+id/courtBookingsFragment"}) {
+                    "@+id/courtFormFragment", "@+id/courtBookingsFragment", "@+id/courtMediaFragment"}) {
                 assertFalse(destinationIds(graph).contains(id));
             }
         }
@@ -166,6 +167,9 @@ public class NavigationGraphTest {
                 PricePeriodsViewModel.ARG_CURRENCY);
         assertRequiredStrings(destination(main, "@+id/courtBookingsFragment"),
                 CourtBookingsViewModel.ARG_COURT_ID, CourtBookingsViewModel.ARG_COURT_NAME);
+        assertAction(main, "@+id/manageCourtFragment", "@+id/action_manage_court_to_court_media", "@id/courtMediaFragment");
+        assertRequiredStrings(destination(main, "@+id/courtMediaFragment"),
+                CourtMediaViewModel.ARG_COURT_ID, CourtMediaViewModel.ARG_COURT_NAME);
 
         // The form creates without a court id, so its argument is optional.
         Element formArgument = childElement(destination(main, "@+id/courtFormFragment"), "argument");

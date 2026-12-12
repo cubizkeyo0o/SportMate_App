@@ -120,6 +120,15 @@
                         android:layout_weight="1"
                         android:text="@string/manage_action_bookings" />
                 </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/media_button"
+                    style="@style/Widget.SportMate.Button.Tonal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:text="@string/media_manage_title"
+                    app:icon="@drawable/ic_image" />
             </LinearLayout>
 
             <LinearLayout

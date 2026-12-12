@@ -18,6 +18,7 @@ import com.sportmate.app.databinding.ItemCourtUnitBinding;
 import com.sportmate.app.databinding.ItemOperatingDayBinding;
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.Court;
+import com.sportmate.app.domain.model.CourtMedia;
 import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.presentation.common.ErrorMessages;
@@ -25,22 +26,32 @@ import com.sportmate.app.presentation.common.MoneyFormats;
 import com.sportmate.app.presentation.common.SportIcons;
 import com.sportmate.app.presentation.booking.BookCourtViewModel;
 import com.sportmate.app.presentation.common.UiState;
+import com.sportmate.app.presentation.media.ImageLoader;
+import com.sportmate.app.presentation.media.MediaActions;
+import com.sportmate.app.presentation.media.MediaGalleryAdapter;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 
+import javax.inject.Inject;
+
 import dagger.hilt.android.AndroidEntryPoint;
 
 /**
- * A venue's information, its courts (court units, each of one sport) and its weekly operating
+ * A venue's photos and videos, its information, its courts (court units, each of one sport, with their
+ * own photos) and its weekly operating
  * hours. Hours are shown in the venue's local time exactly as configured; nothing is converted to
  * the device time zone.
  */
 @AndroidEntryPoint
 public final class CourtDetailFragment extends Fragment {
+    @Inject
+    ImageLoader imageLoader;
+
     private FragmentCourtDetailBinding binding;
     private CourtDetailViewModel viewModel;
+    private MediaGalleryAdapter galleryAdapter;
 
     @Nullable
     @Override
@@ -60,6 +71,8 @@ public final class CourtDetailFragment extends Fragment {
         binding.sportsRetryButton.setOnClickListener(v -> viewModel.retrySports());
         binding.hoursRetryButton.setOnClickListener(v -> viewModel.retryOperatingHours());
         binding.bookButton.setOnClickListener(v -> openBooking());
+        galleryAdapter = MediaGalleryAdapter.large(imageLoader, this::openMedia);
+        binding.mediaGallery.setAdapter(galleryAdapter);
 
         viewModel.getCourt().observe(getViewLifecycleOwner(), this::renderCourt);
         viewModel.getSports().observe(getViewLifecycleOwner(), this::renderSports);
@@ -90,6 +103,10 @@ public final class CourtDetailFragment extends Fragment {
         NavHostFragment.findNavController(this).navigate(R.id.action_court_detail_to_book_court, args);
     }
 
+    private void openMedia(CourtMedia media) {
+        MediaActions.open(this, media);
+    }
+
     private void renderCourt(UiState<Court> state) {
         UiState.Status status = state.getStatus();
         binding.progress.setVisibility(status == UiState.Status.LOADING ? View.VISIBLE : View.GONE);
@@ -111,6 +128,8 @@ public final class CourtDetailFragment extends Fragment {
             return;
         }
         binding.toolbar.setTitle(court.getName());
+        binding.mediaGallery.setVisibility(court.getMedia().isEmpty() ? View.GONE : View.VISIBLE);
+        galleryAdapter.submitList(court.getMedia());
         binding.courtName.setText(court.getName());
         binding.courtStatus.setText(CourtFormats.statusLabel(court.getStatus()));
         String description = court.getDescription();
@@ -156,6 +175,12 @@ public final class CourtDetailFragment extends Fragment {
                     : getString(R.string.court_unit_price_range,
                             MoneyFormats.amount(range[0], sport.getCurrency(), locale),
                             MoneyFormats.amount(range[1], sport.getCurrency(), locale), sport.getCurrency()));
+            if (!sport.getMedia().isEmpty()) {
+                MediaGalleryAdapter unitMedia = MediaGalleryAdapter.small(imageLoader, this::openMedia);
+                row.unitMedia.setAdapter(unitMedia);
+                row.unitMedia.setVisibility(View.VISIBLE);
+                unitMedia.submitList(sport.getMedia());
+            }
             binding.sportsContainer.addView(row.getRoot());
         }
     }

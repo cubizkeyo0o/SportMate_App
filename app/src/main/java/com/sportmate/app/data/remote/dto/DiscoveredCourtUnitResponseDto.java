@@ -24,4 +24,7 @@ public final class DiscoveredCourtUnitResponseDto {
     /** Weekly prices overriding {@link #pricePerHour}. */
     @SerializedName("price_periods")
     public List<PricePeriodResponseDto> pricePeriods;
+    /** Photos and videos of this court unit, in display order. */
+    @SerializedName("media")
+    public List<MediaResponseDto> media;
 }

@@ -23,8 +23,11 @@ import com.sportmate.app.presentation.booking.BookCourtViewModel;
 import com.sportmate.app.presentation.common.ErrorMessages;
 import com.sportmate.app.presentation.common.SportIcons;
 import com.sportmate.app.presentation.common.UiState;
+import com.sportmate.app.presentation.media.ImageLoader;
 
 import java.util.List;
+
+import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -36,6 +39,9 @@ import dagger.hilt.android.AndroidEntryPoint;
 public final class CourtsFragment extends Fragment implements CourtsAdapter.Listener {
     /** Optional navigation argument; true for the Book court entry. */
     public static final String ARG_BOOKING_MODE = "bookingMode";
+
+    @Inject
+    ImageLoader imageLoader;
 
     private FragmentCourtsBinding binding;
     private CourtsAdapter adapter;
@@ -59,7 +65,7 @@ public final class CourtsFragment extends Fragment implements CourtsAdapter.List
             binding.toolbar.setTitle(R.string.book_court_title);
             binding.toolbar.setSubtitle(R.string.courts_booking_subtitle);
         }
-        adapter = new CourtsAdapter(this);
+        adapter = new CourtsAdapter(this, imageLoader);
         binding.courtList.setAdapter(adapter);
         binding.retryButton.setOnClickListener(v -> viewModel.retry());
         binding.sportChips.setOnCheckedStateChangeListener((group, checkedIds) -> {

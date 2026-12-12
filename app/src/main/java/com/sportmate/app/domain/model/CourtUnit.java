@@ -17,6 +17,7 @@ public final class CourtUnit {
     private final BigDecimal pricePerHour;
     private final String currency;
     private final List<PricePeriod> pricePeriods;
+    private final List<CourtMedia> media;
 
     public CourtUnit(
             @NonNull String id,
@@ -34,12 +35,24 @@ public final class CourtUnit {
             @NonNull BigDecimal pricePerHour,
             @NonNull String currency,
             @NonNull List<PricePeriod> pricePeriods) {
+        this(id, name, sport, pricePerHour, currency, pricePeriods, Collections.emptyList());
+    }
+
+    public CourtUnit(
+            @NonNull String id,
+            @NonNull String name,
+            @NonNull Sport sport,
+            @NonNull BigDecimal pricePerHour,
+            @NonNull String currency,
+            @NonNull List<PricePeriod> pricePeriods,
+            @NonNull List<CourtMedia> media) {
         this.id = id;
         this.name = name;
         this.sport = sport;
         this.pricePerHour = pricePerHour;
         this.currency = currency;
         this.pricePeriods = pricePeriods;
+        this.media = media;
     }
 
     /** The court unit id, which identifies what is booked. */
@@ -75,5 +88,11 @@ public final class CourtUnit {
     @NonNull
     public List<PricePeriod> getPricePeriods() {
         return pricePeriods;
+    }
+
+    /** Photos and videos of this court, in display order. */
+    @NonNull
+    public List<CourtMedia> getMedia() {
+        return media;
     }
 }

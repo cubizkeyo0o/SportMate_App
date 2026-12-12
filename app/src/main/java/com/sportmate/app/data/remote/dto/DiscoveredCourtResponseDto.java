@@ -30,4 +30,7 @@ public final class DiscoveredCourtResponseDto {
     /** Sports of the venue's bookable court units, by name. */
     @SerializedName("sports")
     public List<SportResponseDto> sports;
+    /** Photos and videos of the venue itself (not of its court units), in display order. */
+    @SerializedName("media")
+    public List<MediaResponseDto> media;
 }

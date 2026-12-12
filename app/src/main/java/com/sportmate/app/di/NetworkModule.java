@@ -1,5 +1,7 @@
 package com.sportmate.app.di;
 
+import android.content.Context;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.sportmate.app.BuildConfig;
@@ -7,6 +9,7 @@ import com.sportmate.app.data.remote.api.AuthApi;
 import com.sportmate.app.data.remote.api.BookingApi;
 import com.sportmate.app.data.remote.api.CourtDiscoveryApi;
 import com.sportmate.app.data.remote.api.CourtManagementApi;
+import com.sportmate.app.data.remote.api.CourtMediaApi;
 import com.sportmate.app.data.remote.api.HealthApi;
 import com.sportmate.app.data.remote.api.PlayRequestApi;
 import com.sportmate.app.data.remote.api.SportApi;
@@ -14,6 +17,7 @@ import com.sportmate.app.data.remote.api.UserApi;
 import com.sportmate.app.data.remote.interceptor.AuthInterceptor;
 import com.sportmate.app.data.remote.interceptor.TokenAuthenticator;
 
+import java.io.File;
 import java.util.concurrent.TimeUnit;
 
 import javax.inject.Named;
@@ -22,7 +26,9 @@ import javax.inject.Singleton;
 import dagger.Module;
 import dagger.Provides;
 import dagger.hilt.InstallIn;
+import dagger.hilt.android.qualifiers.ApplicationContext;
 import dagger.hilt.components.SingletonComponent;
+import okhttp3.Cache;
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;
@@ -32,6 +38,8 @@ import retrofit2.converter.gson.GsonConverterFactory;
 @Module
 @InstallIn(SingletonComponent.class)
 public final class NetworkModule {
+    private static final long IMAGE_CACHE_BYTES = 50L * 1024 * 1024;
+
     private NetworkModule() {
     }
 
@@ -74,6 +82,19 @@ public final class NetworkModule {
         OkHttpClient.Builder builder = baseClientBuilder();
         addDebugLogging(builder);
         return builder.build();
+    }
+
+    /**
+     * Client for photos (uploaded ones and those on other sites): no access token is ever sent with
+     * them, and they are cached on disk so a gallery does not download them again.
+     */
+    @Provides
+    @Singleton
+    @Named("images")
+    public static OkHttpClient provideImageOkHttpClient(@ApplicationContext Context context) {
+        return baseClientBuilder()
+                .cache(new Cache(new File(context.getCacheDir(), "images"), IMAGE_CACHE_BYTES))
+                .build();
     }
 
     private static OkHttpClient.Builder baseClientBuilder() {
@@ -170,5 +191,11 @@ public final class NetworkModule {
     @Singleton
     public static CourtManagementApi provideCourtManagementApi(Retrofit retrofit) {
         return retrofit.create(CourtManagementApi.class);
+    }
+
+    @Provides
+    @Singleton
+    public static CourtMediaApi provideCourtMediaApi(Retrofit retrofit) {
+        return retrofit.create(CourtMediaApi.class);
     }
 }

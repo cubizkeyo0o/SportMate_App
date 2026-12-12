@@ -10,6 +10,21 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+    <!-- The venue's first photo or video preview; hidden when it has none. -->
+    <ImageView
+        android:id="@+id/court_cover"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/court_cover_height"
+        android:background="@color/sm_surface_variant"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:padding="@dimen/spacing_md">
 
@@ -77,5 +92,6 @@
             android:importantForAccessibility="no"
             android:src="@drawable/ic_chevron_right"
             app:tint="?attr/colorOutline" />
+    </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -3,4 +3,6 @@
     <!-- View tags of the date strip: a day's label with and without the "has a choice" dot. -->
     <item name="date_chip_label" type="id" />
     <item name="date_chip_plain" type="id" />
+    <!-- View tag of ImageLoader: the image an ImageView is waiting for. -->
+    <item name="image_loader_key" type="id" />
 </resources>

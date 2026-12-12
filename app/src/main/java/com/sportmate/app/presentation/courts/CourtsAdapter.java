@@ -5,16 +5,19 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.sportmate.app.databinding.ItemCourtBinding;
 import com.sportmate.app.domain.model.Court;
+import com.sportmate.app.domain.model.CourtMedia;
+import com.sportmate.app.presentation.media.ImageLoader;
 
 import java.util.Objects;
 
-/** Discoverable venues with the sports of their courts; tapping one opens its details. */
+/** Discoverable venues with their cover photo and the sports of their courts; tapping one opens its details. */
 final class CourtsAdapter extends ListAdapter<Court, CourtsAdapter.ViewHolder> {
     interface Listener {
         void onCourtSelected(Court court);
@@ -32,15 +35,24 @@ final class CourtsAdapter extends ListAdapter<Court, CourtsAdapter.ViewHolder> {
                     && oldItem.getCity().equals(newItem.getCity())
                     && oldItem.getAddress().equals(newItem.getAddress())
                     && Objects.equals(oldItem.getDescription(), newItem.getDescription())
-                    && CourtFormats.sportNames(oldItem).equals(CourtFormats.sportNames(newItem));
+                    && CourtFormats.sportNames(oldItem).equals(CourtFormats.sportNames(newItem))
+                    && Objects.equals(coverUrl(oldItem), coverUrl(newItem));
         }
     };
 
     private final Listener listener;
+    private final ImageLoader imageLoader;
 
-    CourtsAdapter(Listener listener) {
+    CourtsAdapter(Listener listener, ImageLoader imageLoader) {
         super(DIFF);
         this.listener = listener;
+        this.imageLoader = imageLoader;
+    }
+
+    @Nullable
+    private static String coverUrl(Court court) {
+        CourtMedia cover = court.getCover();
+        return cover == null ? null : cover.getPreviewUrl();
     }
 
     @NonNull
@@ -54,6 +66,9 @@ final class CourtsAdapter extends ListAdapter<Court, CourtsAdapter.ViewHolder> {
         Court court = getItem(position);
         ItemCourtBinding binding = holder.binding;
         binding.courtName.setText(court.getName());
+        String cover = coverUrl(court);
+        binding.courtCover.setVisibility(cover == null ? View.GONE : View.VISIBLE);
+        imageLoader.load(binding.courtCover, cover, binding.getRoot().getResources().getDisplayMetrics().widthPixels);
         binding.courtCity.setText(court.getCity());
         binding.courtAddress.setText(court.getAddress());
         String sports = CourtFormats.sportNames(court);

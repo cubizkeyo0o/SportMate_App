@@ -26,4 +26,13 @@
     <dimen name="slot_court_column_width">104dp</dimen>
     <dimen name="slot_legend_swatch">14dp</dimen>
     <dimen name="date_chip_width">56dp</dimen>
+
+    <!-- Photos and videos -->
+    <dimen name="court_cover_height">148dp</dimen>
+    <dimen name="media_gallery_width">248dp</dimen>
+    <dimen name="media_gallery_height">156dp</dimen>
+    <dimen name="media_unit_width">128dp</dimen>
+    <dimen name="media_unit_height">84dp</dimen>
+    <dimen name="media_manage_width">112dp</dimen>
+    <dimen name="media_manage_height">74dp</dimen>
 </resources>

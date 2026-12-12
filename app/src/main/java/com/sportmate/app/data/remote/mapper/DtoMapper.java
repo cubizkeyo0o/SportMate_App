@@ -16,6 +16,7 @@ import com.sportmate.app.data.remote.dto.PlayRequestResponseDto;
 import com.sportmate.app.data.remote.dto.PricePeriodResponseDto;
 import com.sportmate.app.data.remote.dto.DiscoveredCourtResponseDto;
 import com.sportmate.app.data.remote.dto.DiscoveredCourtUnitResponseDto;
+import com.sportmate.app.data.remote.dto.MediaResponseDto;
 import com.sportmate.app.data.remote.dto.DiscoveredOperatingHourResponseDto;
 import com.sportmate.app.data.remote.dto.SportResponseDto;
 import com.sportmate.app.data.remote.dto.SportSummaryResponseDto;
@@ -25,6 +26,7 @@ import com.sportmate.app.domain.model.Booking;
 import com.sportmate.app.domain.model.BookingStatus;
 import com.sportmate.app.domain.model.Court;
 import com.sportmate.app.domain.model.CourtAvailability;
+import com.sportmate.app.domain.model.CourtMedia;
 import com.sportmate.app.domain.model.CourtOwner;
 import com.sportmate.app.domain.model.CourtUnitSlots;
 import com.sportmate.app.domain.model.CourtUnit;
@@ -33,6 +35,7 @@ import com.sportmate.app.domain.model.ManagedCourt;
 import com.sportmate.app.domain.model.ManagedCourtUnit;
 import com.sportmate.app.domain.model.ManagedOperatingHour;
 import com.sportmate.app.domain.model.ManagedPricePeriod;
+import com.sportmate.app.domain.model.MediaKind;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.model.ParticipantStatus;
 import com.sportmate.app.domain.model.PlayRequest;
@@ -279,7 +282,8 @@ public final class DtoMapper {
                 dto.longitude,
                 required(dto.timeZoneId, "time_zone_id"),
                 toCourtStatus(dto.status),
-                dto.sports == null ? Collections.emptyList() : toSports(dto.sports));
+                dto.sports == null ? Collections.emptyList() : toSports(dto.sports),
+                dto.media == null ? Collections.emptyList() : toMediaList(dto.media));
     }
 
     @NonNull
@@ -301,9 +305,41 @@ public final class DtoMapper {
                     toSport(dto.sport),
                     dto.pricePerHour,
                     required(dto.currency, "currency"),
-                    Collections.unmodifiableList(periods)));
+                    Collections.unmodifiableList(periods),
+                    dto.media == null ? Collections.emptyList() : toMediaList(dto.media)));
         }
         return Collections.unmodifiableList(units);
+    }
+
+    /** Items of a kind this app does not know are left out. */
+    @NonNull
+    public static List<CourtMedia> toMediaList(@NonNull List<MediaResponseDto> dtos) {
+        List<CourtMedia> media = new ArrayList<>(dtos.size());
+        for (MediaResponseDto dto : dtos) {
+            CourtMedia item = toMedia(dto);
+            if (item.getKind() != MediaKind.UNKNOWN) {
+                media.add(item);
+            }
+        }
+        return Collections.unmodifiableList(media);
+    }
+
+    @NonNull
+    public static CourtMedia toMedia(@Nullable MediaResponseDto dto) {
+        if (dto == null) {
+            throw new IllegalStateException("media is incomplete");
+        }
+        MediaKind kind = "image".equals(dto.kind) ? MediaKind.IMAGE
+                : "video".equals(dto.kind) ? MediaKind.VIDEO
+                : MediaKind.UNKNOWN;
+        return new CourtMedia(
+                required(dto.id, "id"),
+                dto.courtUnitId,
+                kind,
+                required(dto.url, "url"),
+                dto.thumbnailUrl,
+                dto.caption,
+                dto.credit);
     }
 
     @NonNull

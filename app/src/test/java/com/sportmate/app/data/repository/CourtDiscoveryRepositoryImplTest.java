@@ -8,9 +8,11 @@ import com.sportmate.app.data.remote.api.CourtDiscoveryApi;
 import com.sportmate.app.domain.common.AppError;
 import com.sportmate.app.domain.model.Court;
 import com.sportmate.app.domain.model.CourtAvailability;
+import com.sportmate.app.domain.model.CourtMedia;
 import com.sportmate.app.domain.model.CourtUnitSlots;
 import com.sportmate.app.domain.model.CourtUnit;
 import com.sportmate.app.domain.model.CourtStatus;
+import com.sportmate.app.domain.model.MediaKind;
 import com.sportmate.app.domain.model.OperatingHour;
 import com.sportmate.app.domain.model.PricePeriod;
 import com.sportmate.app.domain.model.Slot;
@@ -183,6 +185,53 @@ public class CourtDiscoveryRepositoryImplTest {
         assertEquals("VND", sports.get(0).getCurrency());
         assertEquals(new BigDecimal("12.75"), sports.get(1).getPricePerHour());
         assertEquals("USD", sports.get(1).getCurrency());
+    }
+
+    @Test
+    public void venueAndCourtUnitMediaAreMappedInOrderAndUnknownKindsAreLeftOut() throws Exception {
+        String venue = court(COURT_ID, "Court A", "null");
+        server.enqueue(json("[" + venue.substring(0, venue.length() - 1) + ",\"media\":["
+                + "{\"id\":\"m-1\",\"court_unit_id\":null,\"kind\":\"image\",\"url\":\"/api/v1/media/a.jpg\","
+                + "\"thumbnail_url\":null,\"caption\":\"Main hall\",\"credit\":null,\"sort_order\":1},"
+                + "{\"id\":\"m-2\",\"court_unit_id\":null,\"kind\":\"panorama\",\"url\":\"https://example.com/p\","
+                + "\"sort_order\":2},"
+                + "{\"id\":\"m-3\",\"court_unit_id\":null,\"kind\":\"video\","
+                + "\"url\":\"https://www.youtube.com/watch?v=abcdefghijk\","
+                + "\"thumbnail_url\":\"https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg\",\"sort_order\":3}]}]"));
+
+        Court court = courts().result().get(0);
+
+        assertEquals(2, court.getMedia().size());
+        CourtMedia photo = court.getMedia().get(0);
+        assertEquals("m-1", photo.getId());
+        assertNull(photo.getCourtUnitId());
+        assertEquals(MediaKind.IMAGE, photo.getKind());
+        assertEquals("/api/v1/media/a.jpg", photo.getPreviewUrl());
+        assertEquals("Main hall", photo.getCaption());
+        CourtMedia video = court.getMedia().get(1);
+        assertEquals(MediaKind.VIDEO, video.getKind());
+        assertEquals("https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg", video.getPreviewUrl());
+        assertEquals("m-1", court.getCover().getId());
+
+        server.enqueue(json("[{\"id\":\"cs-1\",\"name\":\"Court 1\",\"sport\":{\"id\":\"s-1\",\"name\":\"Badminton\","
+                + "\"slug\":\"badminton\"},\"price_per_hour\":150000.00,\"currency\":\"VND\",\"media\":["
+                + "{\"id\":\"m-9\",\"court_unit_id\":\"cs-1\",\"kind\":\"image\","
+                + "\"url\":\"https://images.pexels.com/photos/1/p.jpeg\",\"credit\":\"Pexels\",\"sort_order\":1}]}]"));
+        BlockingCallback<List<CourtUnit>> units = new BlockingCallback<>();
+        repository.getCourtUnits(COURT_ID, units);
+        CourtMedia unitPhoto = units.await().result().get(0).getMedia().get(0);
+        assertEquals("cs-1", unitPhoto.getCourtUnitId());
+        assertEquals("Pexels", unitPhoto.getCredit());
+    }
+
+    @Test
+    public void courtsWithoutMediaHaveNoCover() throws Exception {
+        server.enqueue(json("[" + court(COURT_ID, "Court A", "null") + "]"));
+
+        Court court = courts().result().get(0);
+
+        assertTrue(court.getMedia().isEmpty());
+        assertNull(court.getCover());
     }
 
     @Test
